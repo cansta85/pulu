@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#202224">
+<title>Pulu Assistant</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#202224;color:#e8eaed;font:16px/1.45 system-ui,sans-serif;overflow:hidden}
+#pulu{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#202224}
+#setup,#wait{position:fixed;inset:0;display:grid;place-items:center;padding:20px}
+#setup[hidden],#wait[hidden],#pulu[hidden]{display:none}
+.card{width:min(560px,100%);background:#383b3f;border:1px solid #4a4e53;border-radius:12px;padding:20px}
+.card img{width:64px;height:64px;float:left;margin:0 14px 8px 0}
+h1{font-size:20px;margin:4px 0 6px}
+p{margin:6px 0;color:#c4c7cc}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input{width:100%;padding:10px;border-radius:8px;border:1px solid #5a5f66;background:#202224;color:#e8eaed;font:inherit}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+button{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid #5a5f66;background:#2b2e31;color:#e8eaed;font:inherit;cursor:pointer}
+button.primary{background:#2f6447;border-color:#50a878}
+#err{color:#f2b84b;min-height:1.4em}
+#wait .card{text-align:center}
+#wait img{float:none;margin:0 auto 8px;display:block}
+</style>
+</head>
+<body>
+<iframe id="pulu" title="Pulu Assistant" hidden
+  allow="fullscreen; clipboard-read; clipboard-write; microphone; autoplay; screen-wake-lock"
+  allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+<div id="wait" hidden><div class="card"><img src="icon-192.png" alt=""><h1>Pulu käynnistyy…</h1>
+<p id="wait-text">Ladataan Pulua Google Apps Scriptistä.</p>
+<div class="row" style="justify-content:center"><button id="wait-settings" type="button">Vaihda osoite</button></div></div></div>
+
+<form id="setup" hidden><div class="card"><img src="icon-192.png" alt="">
+<h1>Pulu Assistant</h1>
+<p>Tämä on Pulun asennettava kuori. Liitä Pulun Apps Script -osoite (päättyy <code>/exec</code>). Osoite tallentuu vain tähän laitteeseen.</p>
+<label for="url">Pulun osoite</label>
+<input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" required>
+<p id="err" role="status"></p>
+<div class="row"><button id="cancel" type="button" hidden>Peruuta</button><button class="primary" type="submit">Tallenna ja avaa</button></div>
+</div></form>
+
+<script>
+'use strict';
+const KEY='pulu-kuori-url-v1';
+const VALID=/^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+|macros)\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+const $=id=>document.getElementById(id);
+let waitTimer=0;
+function saved(){try{const u=localStorage.getItem(KEY)||'';return VALID.test(u)?u:'';}catch(_){return '';}}
+function showSetup(msg){
+  clearTimeout(waitTimer);
+  $('pulu').hidden=true;$('wait').hidden=true;$('setup').hidden=false;
+  $('url').value=saved();$('cancel').hidden=!saved();$('err').textContent=msg||'';
+  $('url').focus();
+}
+function openPulu(){
+  const url=saved();
+  if(!url)return showSetup();
+  $('setup').hidden=true;$('wait').hidden=false;
+  $('wait-text').textContent='Ladataan Pulua Google Apps Scriptistä.';
+  const frame=$('pulu');
+  frame.onload=()=>{clearTimeout(waitTimer);$('wait').hidden=true;frame.hidden=false;frame.focus();};
+  waitTimer=setTimeout(()=>{$('wait-text').textContent='Lataus kestää. Jos Pulu ei aukea, tarkista osoite ja että olet kirjautunut Googleen tässä selaimessa.';},20000);
+  if(frame.src!==url)frame.src=url;
+}
+$('setup').onsubmit=e=>{
+  e.preventDefault();
+  const url=$('url').value.trim().split(/[?#]/)[0].replace(/\/dev$/,'/exec');
+  if(!VALID.test(url)){$('err').textContent='Osoitteen pitää olla muotoa https://script.google.com/macros/s/…/exec';return;}
+  try{localStorage.setItem(KEY,url);}catch(_){$('err').textContent='Selain esti tallennuksen.';return;}
+  history.replaceState(null,'',location.pathname);openPulu();
+};
+$('cancel').onclick=openPulu;
+$('wait-settings').onclick=()=>showSetup();
+if(location.hash==='#asetukset')showSetup();else openPulu();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
