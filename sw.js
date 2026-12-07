@@ -1,6 +1,6 @@
 // Pulun kuoren service worker: välimuistissa vain kuoren omat tiedostot.
 // Pulun sisältö (script.google.com) haetaan aina verkosta, sitä ei tallenneta.
-const CACHE = 'pulu-kuori-v1';
+const CACHE = 'pulu-kuori-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', event => {
@@ -17,7 +17,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   // Verkko ensin, jotta kuoren päivitykset tulevat heti; välimuisti vain verkon puuttuessa.
-  event.respondWith(fetch(event.request)
+  // no-cache: ohitetaan GitHub Pagesin 10 min selainvälimuisti, jotta kuoren päivitys tulee heti.
+  event.respondWith(fetch(event.request, { cache: 'no-cache' })
     .then(response => {
       if (response.ok) {
         const copy = response.clone();
