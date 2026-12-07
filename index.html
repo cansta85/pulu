@@ -49,11 +49,23 @@ button.primary{background:#2f6447;border-color:#50a878}
 
 <script>
 'use strict';
-const KEY='pulu-kuori-url-v1';
+const KEY='pulu-kuori-url-v1', USER_KEY='pulu-kuori-user-v1';
 const VALID=/^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+|macros)\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const $=id=>document.getElementById(id);
 let waitTimer=0;
 function saved(){try{const u=localStorage.getItem(KEY)||'';return VALID.test(u)?u:'';}catch(_){return '';}}
+/* Käyttäjälinkki ?u=<käyttäjä>&k=<avain>[&s=<Pulun julkaisutunnus>]: tallennetaan tähän laitteeseen ja poistetaan osoiteriviltä. */
+function savedUser(){try{const a=JSON.parse(localStorage.getItem(USER_KEY)||'null');return a&&/^[a-z]{1,20}$/.test(a.u)&&/^[A-Za-z0-9_-]{16,200}$/.test(a.k)?a:null;}catch(_){return null;}}
+function frameUrl(){const url=saved(),a=savedUser();return a?url+'?u='+encodeURIComponent(a.u)+'&k='+encodeURIComponent(a.k):url;}
+(()=>{
+  const q=new URLSearchParams(location.search),u=q.get('u'),k=q.get('k'),s=q.get('s');
+  if(!u&&!k&&!s)return;
+  try{
+    if(u&&k&&/^[a-z]{1,20}$/.test(u)&&/^[A-Za-z0-9_-]{16,200}$/.test(k))localStorage.setItem(USER_KEY,JSON.stringify({u,k}));
+    if(s&&/^[A-Za-z0-9_-]{20,}$/.test(s))localStorage.setItem(KEY,'https://script.google.com/macros/s/'+s+'/exec');
+  }catch(_){}
+  history.replaceState(null,'',location.pathname+location.hash);
+})();
 function showSetup(msg){
   clearTimeout(waitTimer);
   $('pulu').hidden=true;$('wait').hidden=true;$('setup').hidden=false;
@@ -68,7 +80,8 @@ function openPulu(){
   const frame=$('pulu');
   frame.onload=()=>{clearTimeout(waitTimer);$('wait').hidden=true;frame.hidden=false;frame.focus();};
   waitTimer=setTimeout(()=>{$('wait-text').textContent='Lataus kestää. Jos Pulu ei aukea, tarkista osoite ja että olet kirjautunut Googleen tässä selaimessa.';},20000);
-  if(frame.src!==url)frame.src=url;
+  const src=frameUrl();
+  if(frame.src!==src)frame.src=src;
 }
 $('setup').onsubmit=e=>{
   e.preventDefault();
@@ -81,7 +94,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=3;
+const SHELL_VERSION=4;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* Kuuntelu jatkuu taukojen yli: selain lopettaa tunnistuksen hiljaisuuteen, joten se käynnistetään
