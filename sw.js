@@ -1,6 +1,6 @@
 // Pulun kuoren service worker: välimuistissa vain kuoren omat tiedostot.
 // Pulun sisältö (script.google.com) haetaan aina verkosta, sitä ei tallenneta.
-const CACHE = 'pulu-kuori-v2';
+const CACHE = 'pulu-kuori-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', event => {

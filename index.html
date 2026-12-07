@@ -81,10 +81,40 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=2;
+const SHELL_VERSION=3;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* Kuuntelu jatkuu taukojen yli: selain lopettaa tunnistuksen hiljaisuuteen, joten se käynnistetään
+   uudelleen, kunnes käyttäjä painaa mikkiä tai on ollut hiljaa SILENCE_MS. */
+const SILENCE_MS=60000;
 let speech=null;
+function listen(lang,reply){
+  let heard='',stopped=false,rec=null,started=false,done=false,last=Date.now();
+  const ctl={stop(){stopped=true;if(rec)rec.stop();else finish();},abort(){stopped=true;if(rec)rec.abort();else finish();}};
+  function finish(){if(done)return;done=true;if(speech===ctl)speech=null;reply({type:'end'});}
+  function run(){
+    const r=new SR();rec=r;let fatal=false;
+    r.lang=lang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    r.onstart=()=>{if(!started){started=true;reply({type:'start'});}};
+    r.onresult=ev=>{
+      let fin='',interim='';
+      for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)fin+=x[0].transcript;else interim+=x[0].transcript;}
+      if(fin.trim())heard=(heard+' '+fin.trim()).trim();
+      if(fin.trim()||interim.trim())last=Date.now();
+      reply({type:'result',final:heard,interim:interim.trim()?' '+interim.trim():''});
+    };
+    r.onerror=ev=>{const e=ev.error||'unknown';if(e==='no-speech'||e==='aborted')return;fatal=true;reply({type:'error',error:e});};
+    r.onend=()=>{
+      if(rec===r)rec=null;
+      if(!stopped&&!fatal&&Date.now()-last<SILENCE_MS){setTimeout(()=>{if(stopped){finish();return;}try{run();}catch(_){reply({type:'error',error:'start'});finish();}},150);return;}
+      finish();
+    };
+    r.start();
+  }
+  speech=ctl;
+  try{run();}catch(_){reply({type:'error',error:'start'});finish();}
+  return ctl;
+}
 addEventListener('message',e=>{
   const d=e.data;
   if(!d||d.pulu!=='mic'||!e.source)return;
@@ -99,18 +129,7 @@ addEventListener('message',e=>{
   reply({type:'ack'});
   if(!SR){reply({type:'error',error:'unsupported'});reply({type:'end'});return;}
   if(speech)speech.abort();
-  const r=new SR();speech=r;
-  r.lang=typeof d.lang==='string'?d.lang:'fi-FI';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-  let heard='';
-  r.onstart=()=>reply({type:'start'});
-  r.onresult=ev=>{
-    let interim='';
-    for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)heard+=x[0].transcript;else interim+=x[0].transcript;}
-    reply({type:'result',final:heard,interim});
-  };
-  r.onerror=ev=>reply({type:'error',error:ev.error||'unknown'});
-  r.onend=()=>{if(speech===r)speech=null;reply({type:'end'});};
-  try{r.start();}catch(err){speech=null;reply({type:'error',error:'start'});reply({type:'end'});}
+  listen(typeof d.lang==='string'?d.lang:'fi-FI',reply);
 });
 if(location.hash==='#asetukset')showSetup();else openPulu();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
