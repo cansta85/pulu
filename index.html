@@ -79,6 +79,32 @@ $('setup').onsubmit=e=>{
 };
 $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
+/* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
+   lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
+const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let speech=null;
+addEventListener('message',e=>{
+  const d=e.data;
+  if(!PULU_ORIGIN.test(e.origin)||!d||d.pulu!=='mic'||!e.source)return;
+  const reply=msg=>{try{e.source.postMessage(Object.assign({pulu:'mic'},msg),e.origin);}catch(_){}};
+  if(d.cmd==='stop'){if(speech)speech.stop();return;}
+  if(d.cmd!=='start')return;
+  if(!SR){reply({type:'error',error:'unsupported'});reply({type:'end'});return;}
+  if(speech)speech.abort();
+  const r=new SR();speech=r;
+  r.lang=typeof d.lang==='string'?d.lang:'fi-FI';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  let heard='';
+  r.onstart=()=>reply({type:'start'});
+  r.onresult=ev=>{
+    let interim='';
+    for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal)heard+=x[0].transcript;else interim+=x[0].transcript;}
+    reply({type:'result',final:heard,interim});
+  };
+  r.onerror=ev=>reply({type:'error',error:ev.error||'unknown'});
+  r.onend=()=>{if(speech===r)speech=null;reply({type:'end'});};
+  try{r.start();}catch(err){speech=null;reply({type:'error',error:'start'});reply({type:'end'});}
+});
 if(location.hash==='#asetukset')showSetup();else openPulu();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
