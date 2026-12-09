@@ -94,12 +94,14 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=4;
+const SHELL_VERSION=5;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* Kuuntelu jatkuu taukojen yli: selain lopettaa tunnistuksen hiljaisuuteen, joten se käynnistetään
    uudelleen, kunnes käyttäjä painaa mikkiä tai on ollut hiljaa SILENCE_MS. */
 const SILENCE_MS=60000;
+/* Puhelimessa jokainen uudelleenkäynnistys soittaa aloitus- ja lopetusäänen: siellä yksi puhejakso, tauko lopettaa. */
+const MOBILE=!!(navigator.userAgentData&&navigator.userAgentData.mobile)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 let speech=null;
 function listen(lang,reply){
   let heard='',stopped=false,rec=null,started=false,done=false,last=Date.now();
@@ -119,7 +121,7 @@ function listen(lang,reply){
     r.onerror=ev=>{const e=ev.error||'unknown';if(e==='no-speech'||e==='aborted')return;fatal=true;reply({type:'error',error:e});};
     r.onend=()=>{
       if(rec===r)rec=null;
-      if(!stopped&&!fatal&&Date.now()-last<SILENCE_MS){setTimeout(()=>{if(stopped){finish();return;}try{run();}catch(_){reply({type:'error',error:'start'});finish();}},150);return;}
+      if(!MOBILE&&!stopped&&!fatal&&Date.now()-last<SILENCE_MS){setTimeout(()=>{if(stopped){finish();return;}try{run();}catch(_){reply({type:'error',error:'start'});finish();}},150);return;}
       finish();
     };
     r.start();
