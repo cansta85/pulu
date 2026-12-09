@@ -94,7 +94,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=5;
+const SHELL_VERSION=6;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* Kuuntelu jatkuu taukojen yli: selain lopettaa tunnistuksen hiljaisuuteen, joten se käynnistetään
@@ -130,6 +130,34 @@ function listen(lang,reply){
   try{run();}catch(_){reply({type:'error',error:'start'});finish();}
   return ctl;
 }
+/* Nauhoitus (v6): puhelimessa kuori nauhoittaa äänen itse koko ajan ilman Androidin puheentunnistuksen
+   aloitus-/lopetusääniä ja antaa sen Pululle, joka muuttaa sen tekstiksi pilvessä. */
+let recording=null;
+const RECORD_MAX_MS=15*60000;
+async function record(reply){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){reply({type:'error',error:'unsupported'});reply({type:'end'});return;}
+  const ctl={stopped:false,discard:false,rec:null,stream:null,timer:0,
+    stop(){ctl.stopped=true;clearTimeout(ctl.timer);if(ctl.rec&&ctl.rec.state!=='inactive')ctl.rec.stop();else if(!ctl.rec)done();},
+    abort(){ctl.discard=true;ctl.stop();}};
+  recording=ctl;
+  function done(){if(recording===ctl)recording=null;try{ctl.stream&&ctl.stream.getTracks().forEach(t=>t.stop());}catch(_){}reply({type:'end'});}
+  try{ctl.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});}
+  catch(err){if(recording===ctl)recording=null;reply({type:'error',error:err&&err.name==='NotAllowedError'?'not-allowed':'audio-capture'});reply({type:'end'});return;}
+  if(ctl.stopped){done();return;}
+  const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'];
+  const type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const rec=ctl.rec=new MediaRecorder(ctl.stream,type?{mimeType:type,audioBitsPerSecond:32000}:undefined);
+  const chunks=[];
+  rec.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data);};
+  rec.onstop=async()=>{
+    try{if(!ctl.discard&&chunks.length){const blob=new Blob(chunks,{type:rec.mimeType||type||'audio/webm'});
+      reply({type:'audio',mime:blob.type,data:await blob.arrayBuffer()});}}catch(_){reply({type:'error',error:'audio-capture'});}
+    done();
+  };
+  rec.start(1000);
+  ctl.timer=setTimeout(()=>ctl.stop(),RECORD_MAX_MS);
+  reply({type:'start',mode:'record'});
+}
 addEventListener('message',e=>{
   const d=e.data;
   if(!d||d.pulu!=='mic'||!e.source)return;
@@ -139,7 +167,9 @@ addEventListener('message',e=>{
     return;
   }
   const reply=msg=>{try{e.source.postMessage(Object.assign({pulu:'mic',v:SHELL_VERSION},msg),e.origin);}catch(_){}};
-  if(d.cmd==='stop'){if(speech)speech.stop();return;}
+  if(d.cmd==='stop'){if(speech)speech.stop();if(recording)recording.stop();return;}
+  if(d.cmd==='cancel'){if(speech)speech.abort();if(recording)recording.abort();return;}
+  if(d.cmd==='record'){reply({type:'ack'});if(speech)speech.abort();if(recording)recording.abort();record(reply);return;}
   if(d.cmd!=='start')return;
   reply({type:'ack'});
   if(!SR){reply({type:'error',error:'unsupported'});reply({type:'end'});return;}
