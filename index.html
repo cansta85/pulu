@@ -31,7 +31,7 @@ button.primary{background:#2f6447;border-color:#50a878}
 </head>
 <body>
 <iframe id="pulu" title="Pulu Assistant" hidden
-  allow="fullscreen; clipboard-read; clipboard-write; microphone; autoplay; screen-wake-lock"
+  allow="fullscreen; clipboard-read; clipboard-write; microphone; autoplay; screen-wake-lock; local-network-access; local-network"
   allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 
 <div id="wait" hidden><div class="card"><img src="icon-192.png" alt=""><h1>Pulu käynnistyy…</h1>
@@ -94,7 +94,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=6;
+const SHELL_VERSION=7;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* Kuuntelu jatkuu taukojen yli: selain lopettaa tunnistuksen hiljaisuuteen, joten se käynnistetään
