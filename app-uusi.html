@@ -71,7 +71,7 @@
 @media(max-width:850px){.shell{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--line);padding:6px 12px}aside p{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap}main{padding:7px}.panel{padding:10px}header{padding:7px 12px}}
 #messages > *{flex:none}
 
-#storage-warning{margin:0;padding:4px 12px;background:#572f25;color:#fff}#send{white-space:nowrap}#notes .bar{margin-bottom:10px}#electric iframe{background:#363842}#notes button{min-height:42px}#electric .panel-actions{padding:6px 12px}#electric{display:grid;grid-template-rows:minmax(0,1fr)}
+#storage-warning{margin:0;padding:4px 12px;background:#572f25;color:#fff}#send{white-space:nowrap}#notes .bar{margin-bottom:10px}#electric iframe{background:#27282b}#notes button{min-height:42px}#electric .panel-actions{padding:6px 12px}#electric{display:grid;grid-template-rows:minmax(0,1fr)}
 @media(max-width:520px){header strong{font-size:18px}#connection{font-size:12px}small{font-size:12px}.bar{gap:6px}h1{font-size:20px}.panel{padding:8px}#composer textarea{font-size:16px}#composer .bar{align-items:flex-start}#note-title{max-width:100%}#note-form label:first-child{width:100%}}
 .mobile-nav{display:none}@media(max-width:850px){.mobile-nav{display:flex;align-items:center;gap:8px}.mobile-nav select{flex:1;min-width:0}aside nav{display:none}}#memory-list span{overflow-wrap:anywhere}#backups p{max-width:65ch}#ntfy-alert:not(:empty){border:1px solid var(--green);padding:8px;margin:6px 0}#ntfy-settings input{max-width:100%}#ntfy-settings summary{cursor:pointer}#encrypted-import{margin:8px 0}#encrypted-import input{max-width:100%}#encrypted-import summary{cursor:pointer}#vaio-notes-list{list-style:none;padding:0}#vaio-notes-list li{padding:7px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#copy-topic,#verify-test{min-height:42px}#cloud-list{list-style:none;padding:0}#cloud-list li{padding:8px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#cloud-list strong{flex:1;min-width:145px}#cloud-form{margin:8px 0}#cloud-form input,#cloud-config input{max-width:100%}#cloud-list button,#cloud-refresh,#cloud-toggle{min-height:42px}:root{--surface:#292b2e;--panel:#303236;--card:#383b3f;--control:#393c40;--active:#555a61;--line:#53565c;--muted:#b9bdc2;--green:#50d49a}
 body{font-family:"DejaVu Sans",system-ui,sans-serif;font-size:15px;line-height:1.45}header{padding:9px 16px}header strong{font-size:21px}header small{font-size:12px}#connection{color:var(--muted);background:#303236;border:1px solid var(--line);border-radius:3px;padding:4px 8px}
@@ -872,6 +872,13 @@ const tabs = [
  ['Sää','weather'], ['Ostoslistat','shopping'], ['Lue ääneen','read-aloud'], ['Keskusteluhistoria','history'],
  ['Asetukset','settings'], ['Muisti','memory'], ['Muistettavat','notes',true]
 ];
+/* Sähkö-näkymä (oma sisäsivu): teeman tyylit ja pylväiden värit lisätään sivuun avattaessa. */
+const PULU_ELECTRIC_THEME="/* Teema Oliivi */:root{--bg:#27282b;--panel:#2d2f32;--panel2:#36383c;--line:#3a3d41;--text:#e9eae4;--muted:#a2a598;--cheap:#a9c46a;--normal:#d8b45c;--high:#c9716f;--now:#8fb8de;--pulu-card:#2d2f32;--pulu-input:#1d1e21}body{background:#27282b;color:var(--text)}.top{border-bottom:1px solid #3a3d41}.day{background:linear-gradient(180deg,#303236,#2a2c2f);border:1px solid rgba(255,255,255,.05);border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.045)}.card{background:linear-gradient(180deg,#36383c,#2e3033);border:1px solid rgba(255,255,255,.05);border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04)}.card .label{color:var(--muted);letter-spacing:.04em}.chart-box{background:#1d1e21;border:1px solid #34373b;border-radius:12px;box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}.top button,button{background:linear-gradient(180deg,#36383c,#2d2f32);border:1px solid #42454a;border-radius:10px;box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04)}button:hover{background:linear-gradient(180deg,#3b3d41,#313337);border-color:#555a4c}button:active{box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}button:focus-visible{outline:none;border-color:#8ea052;box-shadow:0 0 0 1px #8ea052,0 0 10px rgba(190,215,100,.35)}.notice{background:#3a2a29;border:1px solid #7a4a46;border-left:3px solid var(--high);border-radius:10px}.tooltip{background:#2a2c2fee;border:1px solid #8ea052;border-radius:8px;box-shadow:0 0 10px rgba(190,215,100,.25)}.hoverline b{color:#d4e59a}.footer a{color:#c6d986}.sw{border-radius:4px}";
+function puluElectricDoc(){
+ const map={"'#86e0c7'":"'#a9c46a'","'#ffe083'":"'#d8b45c'","'#ff98a8'":"'#c9716f'","'#5aa7ff'":"'#8fb8de'"};
+ let d=electricity;for(const [a,b] of Object.entries(map))d=d.split(a).join(b);
+ return d.replace('</head>','<style>'+PULU_ELECTRIC_THEME+'</style></head>');
+}
 const PULU_NOTES_TAB=tabs.findIndex(t=>t[1]==='notes'), PULU_CAL_TAB=tabs.findIndex(t=>t[1]==='calendar');
 /* Näkymänappien järjestys (Muisti ennen Asetuksia). Indeksit ja F-näppäimet pysyvät ennallaan. */
 const PULU_NAV_ORDER=tabs.map((t,i)=>i).filter(i=>!tabs[i][2]).sort((a,b)=>{const r=i=>tabs[i][1]==='memory'?7.5:i;return r(a)-r(b);});
@@ -1081,7 +1088,7 @@ function openTab(i) {
  if (id==='calendar') {renderCalendar();if(window.puluGoogleBg)window.puluGoogleBg(30000);}
  if (id==='electric') {
  const frame=$('electric').querySelector('iframe');
- if (!frame.hasAttribute('srcdoc')) frame.srcdoc=electricity;
+ if (!frame.hasAttribute('srcdoc')) frame.srcdoc=puluElectricDoc();
  }
  if (id==='notes') showNotes();
  if (id==='memory') showMemory();
@@ -4340,7 +4347,7 @@ function puluWeekdaySave(id,days){
  for(const b of $('nav').children)for(const n of b.childNodes)if(n.nodeType===3&&n.nodeValue==='Keskusteluhistoria')n.nodeValue='Keskustelu­historia';
  const efr=document.querySelector('#electric iframe');
  if(efr){const deco=()=>{try{const d=efr.contentDocument;if(!d)return;
-  if(!d.getElementById('pulu-ico-style')){const st=d.createElement('style');st.id='pulu-ico-style';st.textContent='.view-ico svg{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:.35em;color:#50d49a}';d.head&&d.head.append(st);}
+  if(!d.getElementById('pulu-ico-style')){const st=d.createElement('style');st.id='pulu-ico-style';st.textContent='.view-ico svg{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:.35em;color:#a9bd63}';d.head&&d.head.append(st);}
   decorateHeading(d,'electric');}catch(_){}};efr.addEventListener('load',deco);deco();}
  window.puluDockBuild();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.puluDockSettings().mode==='auto')window.puluDockBuild();});
@@ -4930,13 +4937,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tabs[acti
 if(tabs[active]?.[1]==='tasks')puluTaskRender();
 </script>
 <style id="pulu-chat-row-style">body #slots{display:flex!important;justify-content:space-between;align-items:center;gap:6px;max-width:none;flex-wrap:nowrap}body #chat-left,body #chat-right{display:flex;align-items:center;gap:6px;min-width:0}body #chat-left{gap:10px}body #chat-left button{min-height:44px;white-space:nowrap;padding:0 16px}body #chat-right button{width:46px;height:44px;min-width:0;min-height:0;margin:0;padding:0;line-height:0;display:flex;align-items:center;justify-content:center;flex:none}body #chat-right #chat-undo[hidden]{display:none}body #chat-right #chat-tidy.busy{animation:pulu-mic .9s ease-in-out infinite}body form#composer{display:block;position:relative}body form#composer textarea{display:block;width:100%;height:84px;line-height:1.4;margin:0}body form#composer #mic-overlay{position:absolute;left:0;right:0;top:0;height:84px}body form#composer #chat-status{display:block;margin-top:3px}.pulu-help{width:min(calc(100% - 24px),640px)!important;max-height:85dvh;overflow:auto}.pulu-help-body h1{font-size:20px;margin:0 0 6px}.pulu-help-body h2{font-size:16px;margin:12px 0 4px}.pulu-help-body ul{margin:4px 0;padding-left:20px}.pulu-help-body li{margin:3px 0}.pulu-help-body p{margin:8px 0}.pulu-help .pulu-ask-buttons{display:flex;justify-content:flex-end;margin-top:10px}</style><style id="pulu-dock-style">#pulu-status-chip{display:none}@media(min-width:851px){body>#pulu-topbar{grid-template-columns:auto minmax(0,1fr)!important;align-items:stretch}body #pulu-topbar #pulu-brand{display:flex!important;align-items:center;gap:8px;padding:0 14px 0 6px;background:transparent;border:0}body #pulu-topbar #pulu-brand img{width:52px;height:52px}body #pulu-topbar #pulu-brand strong{font:800 19px/1.1 system-ui,sans-serif;white-space:nowrap}body #pulu-topbar #pulu-brand small{display:none}}@media(min-width:851px) and (max-width:1200px){body #pulu-topbar #pulu-brand strong{display:none}body #pulu-topbar #pulu-brand{padding:0 8px 0 4px}}@media(max-width:850px){body #pulu-mobile-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:3px 2px max(3px,env(safe-area-inset-bottom))}body #pulu-mobile-dock .dock-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 0 2px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;line-height:1.1}body #pulu-mobile-dock .dock-tab span{display:block}body #pulu-mobile-dock .dock-tab[aria-current=true]{color:var(--green)}body #pulu-mobile-dock .dock-tab[aria-current=true] span::after{content:"";display:block;width:22px;height:3px;border-radius:2px;background:var(--green);margin:3px auto 0}body #pulu-mobile-dock .dock-tab:hover:not(:disabled){background:transparent;color:var(--text)}body #pulu-topbar #pulu-brand{display:none}body #pulu-status-chip{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:3px 0;border:0;border-radius:0;background:transparent;color:var(--text);text-align:left}body #pulu-status-chip:hover:not(:disabled){background:transparent}#pulu-status-chip img{width:28px;height:28px}#pulu-status-chip strong{font-size:15px}#pulu-status-sum{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}#pulu-status-chip img,#pulu-status-chip strong,#pulu-status-chip svg{flex:none}#pulu-status-chip svg{color:var(--muted);transition:transform .2s}#pulu-status-chip[aria-expanded=true] svg{transform:rotate(180deg)}body>#pulu-topbar{border-bottom:1px solid var(--line)}body #pulu-mobile-dock{overflow:visible}body #pulu-mobile-dock .dock-tab.dock-center{position:relative;margin:-8px -6px 0;min-height:62px;border:3px solid var(--line);border-radius:16px;background:var(--green);color:var(--mint-ink);font-size:12px;font-weight:700;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}body #pulu-mobile-dock .dock-tab.dock-center svg{width:38px;height:38px}body #pulu-mobile-dock .dock-tab.dock-center:hover:not(:disabled){background:var(--green);color:var(--mint-ink)}body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true]{color:var(--mint-ink);border-color:var(--mint-ink)}body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true] span::after{display:none}}/* Mikki päällä: selvästi sykkivä tausta ja leviävä rengas */@keyframes pulu-mic-on{0%,100%{background:#2f6447;color:#fff;box-shadow:0 0 0 0 rgba(80,212,154,.75)}50%{background:#7ff0be;color:#102820;box-shadow:0 0 0 10px rgba(80,212,154,0)}}body #chat-mic[aria-pressed=true],body form#composer #chat-mic[aria-pressed=true]{border-color:var(--green)!important;animation:pulu-mic-on 1.8s ease-in-out infinite!important}@media(prefers-reduced-motion:reduce){body #chat-mic[aria-pressed=true]{animation-duration:3s!important}}</style><style id="pulu-dock-menu-style">#pulu-view-list button{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left}#pulu-view-list button svg{flex:none;color:var(--muted)}#pulu-view-list button[aria-current=true] svg{color:var(--green)}.dock-modes{display:grid;gap:6px;margin:6px 0 10px}.dock-modes label{display:flex;align-items:center;gap:8px}#dock-fav select:disabled{opacity:.55}</style><style id="pulu-view-ico-style">.view-ico svg{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:.35em;color:var(--green)}.nav-ico{display:inline-flex;flex:none}#nav button{overflow-wrap:normal;word-break:normal;hyphens:manual}#nav button kbd{display:none}.nav-ico svg{width:18px;height:18px}@media(max-width:850px){.nav-ico{display:none}}</style><style id="pulu-theme-oliivi">/* Teema "Oliivi" (pehmeä tumma, kohokortit, oliivinvihreä korostus ja hehku). Poista tämä lohko = vanha ulkoasu. */
-:root{--bg:#141517;--surface:#1b1c1e;--panel:#1f2022;--card:#242528;--control:#26282b;--active:#2e3033;--line:#323438;
+:root{--bg:#1c1d20;--surface:#222326;--panel:#27282b;--card:#2d2f32;--control:#2f3134;--active:#36383b;--line:#3a3d41;
  --text:#e9eae4;--muted:#a2a598;--green:#a9bd63;--mint-ink:#151a0b;
  --ol-fill:#5f6c38;--ol-fill2:#4c572c;--ol-deep:#2d331d;--ol-edge:#8ea052;--ol-glow:rgba(190,215,100,.35);
  --sh-raise:0 4px 10px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.045);
  --sh-low:0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04);
  --sh-inset:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.03)}
-body{background:radial-gradient(120% 80% at 50% 0%,#1c1d20 0%,var(--bg) 70%) fixed;color:var(--text)}
+body{background:radial-gradient(120% 80% at 50% 0%,#25262a 0%,var(--bg) 70%) fixed;color:var(--text)}
 ::selection{background:var(--ol-fill)}
 /* Ylä- ja alapalkit */
 body>#pulu-topbar{background:linear-gradient(#1d1e21,#18191b);border-bottom:1px solid #0c0d0e;box-shadow:0 2px 8px rgba(0,0,0,.4)}
@@ -4944,21 +4951,23 @@ body #pulu-mobile-dock{background:linear-gradient(#1b1c1f,#151618);border-top:1p
 body #pulu-topbar .top-card{background:var(--card);border:1px solid rgba(255,255,255,.04);border-radius:10px;box-shadow:var(--sh-low)}
 /* Kortit ja paneelit */
 .panel{border:1px solid rgba(255,255,255,.04);border-radius:16px;background:var(--panel);box-shadow:var(--sh-raise)}
-.pulu-card,#cloud-list li{background:linear-gradient(180deg,#27292c,#222326);border:1px solid rgba(255,255,255,.045);border-radius:14px;box-shadow:var(--sh-raise)}
+.pulu-card,#cloud-list li{background:linear-gradient(180deg,#303236,#2a2c2f);border:1px solid rgba(255,255,255,.05);border-radius:14px;box-shadow:var(--sh-raise)}
 body #weather .pulu-card,body #weather .view-heading,body #calendar .pulu-card{border-radius:14px}
 #weather-hours,#weather-hour-list .wx-hour{border-color:rgba(255,255,255,.05)!important;background:var(--card)!important;border-radius:12px!important;box-shadow:var(--sh-low)}
 dialog,dialog.pulu-ask{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.7)}
 /* Painikkeet: kohonnut pinta, painettuna upotettu + oliivihehku */
-button,select{background:linear-gradient(180deg,#2b2d30,#232528);border:1px solid #36393d;border-radius:10px;box-shadow:var(--sh-low);color:var(--text);transition:box-shadow .15s,border-color .15s,background .15s}
-button:hover:not(:disabled){background:linear-gradient(180deg,#303236,#27292c);border-color:#4a4f45}
-button:active:not(:disabled){box-shadow:var(--sh-inset);background:#1e1f22}
+button,select{background:linear-gradient(180deg,#36383c,#2d2f32);border:1px solid #42454a;border-radius:10px;box-shadow:var(--sh-low);color:var(--text);transition:box-shadow .15s,border-color .15s,background .15s}
+button:hover:not(:disabled){background:linear-gradient(180deg,#3b3d41,#313337);border-color:#555a4c}
+button:active:not(:disabled){box-shadow:var(--sh-inset);background:#24262a}
 button:focus-visible,select:focus-visible{outline:none;border-color:var(--ol-edge);box-shadow:0 0 0 1px var(--ol-edge),0 0 10px var(--ol-glow)}
 button:disabled{opacity:.45;box-shadow:none}
-button.primary,button.primary:hover:not(:disabled),#memory-entry summary,body #pulu-mobile-dock .dock-tab.dock-center,body #pulu-mobile-dock .dock-tab.dock-center:hover:not(:disabled){
+button.primary,button.primary:hover:not(:disabled),#memory-entry summary{
  background:linear-gradient(180deg,var(--ol-fill),var(--ol-fill2));color:#f1f5e2;border-color:var(--ol-edge);box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12),0 0 8px rgba(169,189,99,.18)}
-body #pulu-mobile-dock .dock-tab.dock-center{border:1px solid var(--ol-edge)}
-body #pulu-mobile-dock .dock-tab.dock-center,body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true]{color:#f1f5e2}
-body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true]{border-color:#c6d986;box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12),0 0 14px var(--ol-glow)}
+/* Keskustelu alapalkissa samankokoisena kuin muut (pitkä painallus = puhu säilyy) */
+body #pulu-mobile-dock .dock-tab.dock-center,body #pulu-mobile-dock .dock-tab.dock-center:hover:not(:disabled){margin:0;min-height:54px;border:0;border-radius:10px;background:transparent;color:var(--muted);box-shadow:none;font-size:11px;font-weight:600}
+body #pulu-mobile-dock .dock-tab.dock-center svg{width:24px;height:24px}
+body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true]{color:#c6d986;border:0;box-shadow:none}
+body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true] span::after{display:block}
 /* Valittu (sivu, tilannappi, keskustelupaikka, päivä) */
 #nav button[aria-current=true],#slots button[aria-pressed=true],#task-scope button[aria-pressed=true],body #weather #weather-days button[aria-pressed=true],#cal-grid>button[aria-pressed=true],#cloud-days label:has(input:checked){
  background:linear-gradient(180deg,#2f3520,var(--ol-deep));color:#d4e59a;border-color:var(--ol-edge);font-weight:700;box-shadow:var(--sh-inset),0 0 0 1px rgba(142,160,82,.5),0 0 12px var(--ol-glow)}
@@ -4970,12 +4979,12 @@ body #pulu-mobile-dock .dock-tab[aria-current=true] span::after{background:var(-
 #chat-mic[aria-pressed=true]{border-color:var(--ol-edge);background:var(--ol-deep)}
 @keyframes pulu-mic{0%,100%{box-shadow:0 0 0 0 rgba(169,189,99,.0)}50%{box-shadow:0 0 0 4px rgba(169,189,99,.35)}}
 /* Kentät: upotettu pinta, kohdistettuna oliivireuna */
-input,textarea{background:#18191b;border:1px solid #2c2e32;border-radius:10px;box-shadow:var(--sh-inset);color:var(--text)}
+input,textarea{background:#1d1e21;border:1px solid #34373b;border-radius:10px;box-shadow:var(--sh-inset);color:var(--text)}
 input::placeholder,textarea::placeholder{color:#7b7e74}
 input:focus,textarea:focus{outline:none;border-color:var(--ol-edge);box-shadow:var(--sh-inset),0 0 0 1px rgba(142,160,82,.6),0 0 10px var(--ol-glow)}
 input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--ol-fill);box-shadow:none}
 /* Listat ja viestit */
-#task-list li,#shop-list li,#cal-upcoming article{background:linear-gradient(180deg,#26282b,#212225);border:1px solid rgba(255,255,255,.045);border-radius:12px;box-shadow:var(--sh-low)}
+#task-list li,#shop-list li,#cal-upcoming article{background:linear-gradient(180deg,#2f3134,#292a2d);border:1px solid rgba(255,255,255,.045);border-radius:12px;box-shadow:var(--sh-low)}
 #task-list li.task-lifted{background:#2b2e31;border-color:var(--ol-edge);box-shadow:0 10px 24px #000c,0 0 12px var(--ol-glow)}
 #task-list li.task-press{background:#1f2023}
 .bubble{background:var(--card);border:1px solid rgba(255,255,255,.05);border-radius:14px;box-shadow:var(--sh-low)}
