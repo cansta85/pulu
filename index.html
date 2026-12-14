@@ -54,12 +54,13 @@ button.primary{background:#2f6447;border-color:#50a878}
 <label for="url">Pulun osoite</label>
 <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" required>
 <p id="err" role="status"></p>
-<div class="row"><button id="cancel" type="button" hidden>Peruuta</button><button class="primary" type="submit">Tallenna ja avaa</button></div>
+<p id="mode-line" style="clear:both;margin-top:12px"></p>
+<div class="row"><button id="mode-toggle" type="button">Vaihda tila</button><button id="cancel" type="button" hidden>Peruuta</button><button class="primary" type="submit">Tallenna ja avaa</button></div>
 </div></form>
 
 <script>
 'use strict';
-const KEY='pulu-kuori-url-v1', USER_KEY='pulu-kuori-user-v1';
+const KEY='pulu-kuori-url-v1', USER_KEY='pulu-kuori-user-v1', MODE_KEY='pulu-kuori-mode-v1';
 const VALID=/^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+|macros)\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const $=id=>document.getElementById(id);
 let waitTimer=0;
@@ -67,10 +68,17 @@ function saved(){try{const u=localStorage.getItem(KEY)||'';return VALID.test(u)?
 /* Käyttäjälinkki ?u=<käyttäjä>&k=<avain>[&s=<Pulun julkaisutunnus>]: tallennetaan tähän laitteeseen ja poistetaan osoiteriviltä. */
 function savedUser(){try{const a=JSON.parse(localStorage.getItem(USER_KEY)||'null');return a&&/^[a-z]{1,20}$/.test(a.u)&&/^[A-Za-z0-9_-]{16,200}$/.test(a.k)?a:null;}catch(_){return null;}}
 function frameUrl(){const url=saved(),a=savedUser();return a?url+'?u='+encodeURIComponent(a.u)+'&k='+encodeURIComponent(a.k):url;}
+/* Nopea tila (?tila=nopea): Pulun sivu (app.html) tulee tästä kuoresta ja aloitustiedot tämän laitteen välimuistista;
+   tiedot haetaan ja tallennetaan Apps Scriptin rajapinnalla. ?tila=vanha palauttaa Apps Script -sivun. Vaatii käyttäjälinkin. */
+function mode(){try{return localStorage.getItem(MODE_KEY)==='nopea'?'nopea':'vanha';}catch(_){return 'vanha';}}
+function fast(){return mode()==='nopea'&&!!savedUser()&&!!saved();}
+const bootKey=()=>'pulu-boot-'+(savedUser()||{}).u;
+function hasBoot(){try{const b=JSON.parse(localStorage.getItem(bootKey())||'null');return !!(b&&b.state&&b.shared);}catch(_){return false;}}
 (()=>{
-  const q=new URLSearchParams(location.search),u=q.get('u'),k=q.get('k'),s=q.get('s');
-  if(!u&&!k&&!s)return;
+  const q=new URLSearchParams(location.search),u=q.get('u'),k=q.get('k'),s=q.get('s'),tila=q.get('tila');
+  if(!u&&!k&&!s&&!tila)return;
   try{
+    if(tila==='nopea'||tila==='vanha')localStorage.setItem(MODE_KEY,tila);
     if(u&&k&&/^[a-z]{1,20}$/.test(u)&&/^[A-Za-z0-9_-]{16,200}$/.test(k))localStorage.setItem(USER_KEY,JSON.stringify({u,k}));
     if(s&&/^[A-Za-z0-9_-]{20,}$/.test(s))localStorage.setItem(KEY,'https://script.google.com/macros/s/'+s+'/exec');
   }catch(_){}
@@ -117,13 +125,13 @@ addEventListener('hashchange',()=>{launch(location.href);clearLaunchUrl();});
 if('launchQueue' in window)window.launchQueue.setConsumer(p=>{if(p&&p.targetURL)launch(p.targetURL);});
 addEventListener('message',e=>{
   const d=e.data;
-  if(!d||d.pulu!=='shell'||d.cmd!=='hello'||!e.source||!PULU_ORIGIN.test(e.origin))return;
-  puluPort={source:e.source,origin:e.origin};loadMeasured(d);deliverAction();
+  if(!d||d.pulu!=='shell'||d.cmd!=='hello'||!e.source||!fromPulu(e))return;
+  puluPort={source:e.source,origin:e.origin};loadMeasured(Object.assign({},d,{nopea:e.origin===location.origin}));deliverAction();
 });
 function showSetup(msg){
   clearTimeout(waitTimer);
   $('pulu').hidden=true;$('wait').hidden=true;$('setup').hidden=false;
-  $('url').value=saved();$('cancel').hidden=!saved();$('err').textContent=msg||'';
+  $('url').value=saved();$('cancel').hidden=!saved();$('err').textContent=msg||'';modeLine();
   $('url').focus();
 }
 /* Latausmittari: aika kuoren käynnistyksestä siihen, kun Pulu on valmis (hello). Jos Pulu kertoo oman aloitushetkensä
@@ -133,13 +141,14 @@ const LOAD_KEY='pulu-kuori-lataus-v1';
 const T={frame:0,done:false,hide:0};
 const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
 function loadLog(){try{const a=JSON.parse(localStorage.getItem(LOAD_KEY)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}}
-function loadLine(x){return sec(x.total)+(x.google!=null?' (Google '+sec(x.google)+', Pulu '+sec(x.pulu)+')':'')+(x.puhu?' · Puhu':'');}
+function loadLine(x){return sec(x.total)+(x.nopea?' · nopea tila':x.google!=null?' (Google '+sec(x.google)+', Pulu '+sec(x.pulu)+')':'')+(x.puhu?' · Puhu':'');}
 function loadMeasured(d){
   if(T.done||!T.frame)return;T.done=true;
   const now=performance.now(), x={at:Date.now(),total:Math.round(now)};
   const t0=Number(d&&d.t0),t=Number(d&&d.t);
   if(t0>0&&t>=0){const start=t0-performance.timeOrigin;if(start>=T.frame&&start<=now){x.google=Math.round(start-T.frame);x.pulu=Math.round(now-start);}}
   if(pendingPuhu)x.puhu=1;
+  if(d&&d.nopea)x.nopea=1;
   const log=[x,...loadLog()].slice(0,20);try{localStorage.setItem(LOAD_KEY,JSON.stringify(log));}catch(_){}
   const el=$('load-time');el.textContent='Pulu valmis '+loadLine(x);el.hidden=false;el.dataset.open='';
   clearTimeout(T.hide);T.hide=setTimeout(()=>{el.hidden=true;},6000);
@@ -150,16 +159,34 @@ $('load-time').onclick=()=>{
   el.dataset.open='1';el.textContent='Latausajat (uusin ensin):\n'+loadLog().slice(0,10).map(x=>new Date(x.at).toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit'})+'  '+loadLine(x)).join('\n');
   T.hide=setTimeout(()=>{el.hidden=true;},20000);
 };
+function modeLine(){
+  $('mode-line').textContent=mode()==='nopea'?(savedUser()?'Nopea tila on käytössä: Pulu avautuu tämän laitteen tiedoista ja päivittyy taustalla.':'Nopea tila on valittu, mutta se tarvitsee käyttäjälinkin (?u=…&k=…). Nyt käytetään Apps Script -sivua.'):'Käytössä Apps Script -sivu (vanha tila).';
+  $('mode-toggle').textContent=mode()==='nopea'?'Vaihda vanhaan tilaan':'Vaihda nopeaan tilaan';
+}
+$('mode-toggle').onclick=()=>{try{localStorage.setItem(MODE_KEY,mode()==='nopea'?'vanha':'nopea');}catch(_){}modeLine();};
+let bootFetch=null;
 function openPulu(){
   const url=saved();
   if(!url)return showSetup();
   $('setup').hidden=true;$('wait').hidden=false;
-  $('wait-text').textContent='Ladataan Pulua Google Apps Scriptistä.';
-  const frame=$('pulu');
+  const frame=$('pulu'),useFast=fast();
+  $('wait-text').textContent=useFast?'Avataan Pulua.':'Ladataan Pulua Google Apps Scriptistä.';
   frame.onload=()=>{clearTimeout(waitTimer);$('wait').hidden=true;frame.hidden=false;frame.focus();};
   waitTimer=setTimeout(()=>{$('wait-text').textContent='Lataus kestää. Jos Pulu ei aukea, tarkista osoite ja että olet kirjautunut Googleen tässä selaimessa.';},20000);
-  const src=frameUrl();
-  if(frame.src!==src){frame.src=src;if(!T.frame)T.frame=performance.now();}
+  if(!T.frame)T.frame=performance.now();
+  const show=src=>{if(frame.src!==src)frame.src=src;};
+  if(!useFast)return show(frameUrl());
+  const app=new URL('app.html',location.href).href;
+  if(hasBoot())return show(app);
+  // Ensimmäinen avaus tällä laitteella: haetaan tiedot ennen sivua, ettei Pulu käynnisty tyhjillä tiedoilla.
+  $('wait-text').textContent='Haetaan Pulun tiedot ensimmäistä kertaa tälle laitteelle…';
+  if(bootFetch)return;
+  bootFetch=apiCall('apiBoot').then(r=>{
+    localStorage.setItem(bootKey(),JSON.stringify(r.result));show(app);
+  }).catch(e=>{
+    $('wait-text').textContent='Nopea tila ei onnistunut ('+String(e&&e.message||e)+'). Avataan Apps Script -sivu.';
+    show(frameUrl());
+  }).finally(()=>{bootFetch=null;});
 }
 $('setup').onsubmit=e=>{
   e.preventDefault();
@@ -172,8 +199,10 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=12;
+const SHELL_VERSION=13;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
+/* Viesti Pululta: Apps Scriptin sisältöalue tai nopean tilan app.html tästä kuoresta (sama alkuperä, oma kehys). */
+function fromPulu(e){return PULU_ORIGIN.test(e.origin)||(e.origin===location.origin&&!!e.source&&e.source===$('pulu').contentWindow);}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* Kuuntelu jatkuu taukojen yli: selain lopettaa tunnistuksen hiljaisuuteen, joten se käynnistetään
    uudelleen, kunnes käyttäjä painaa mikkiä tai on ollut hiljaa SILENCE_MS. */
@@ -257,7 +286,7 @@ function preRecord(){
 addEventListener('message',e=>{
   const d=e.data;
   if(!d||d.pulu!=='mic'||!e.source)return;
-  if(!PULU_ORIGIN.test(e.origin)){
+  if(!fromPulu(e)){
     // Vain vianetsintään: kerrotaan hylätty alkuperä, ei muuta tietoa.
     try{e.source.postMessage({pulu:'mic',type:'error',error:'origin',origin:String(e.origin)},'*');}catch(_){}
     return;
