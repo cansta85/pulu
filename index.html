@@ -66,6 +66,41 @@ function frameUrl(){const url=saved(),a=savedUser();return a?url+'?u='+encodeURI
   }catch(_){}
   history.replaceState(null,'',location.pathname+location.hash);
 })();
+/* Pikakuvakkeet (?avaa=puhu|ostoslista|kalenteri|muistettavat) ja Androidin jakaminen (?title=&text=&url=).
+   Pyyntö välitetään Pululle, kun se on kertonut olevansa valmis (hello). Osoiteriviltä parametrit poistetaan. */
+const ACTIONS=['puhu','ostoslista','kalenteri','muistettavat'];
+let pendingAction=null,puluPort=null,lastLaunch='',lastLaunchAt=0;
+function parseLaunch(href){
+  let q;try{q=new URL(href,location.href).searchParams;}catch(_){return null;}
+  const avaa=q.get('avaa');
+  if(ACTIONS.includes(avaa))return {avaa};
+  const parts=['title','text','url'].map(k=>String(q.get(k)||'').trim()).filter(Boolean);
+  if(!parts.length)return null;
+  // Android laittaa usein linkin myös text-kenttään: ei toisteta samaa riviä.
+  const uniq=[];
+  for(const x of parts){if(uniq.some(y=>y.includes(x)))continue;for(let i=uniq.length-1;i>=0;i--)if(x.includes(uniq[i]))uniq.splice(i,1);uniq.push(x);}
+  return {jaa:uniq.join('\n').slice(0,4000)};
+}
+function deliverAction(){
+  if(!pendingAction||!puluPort)return;
+  try{puluPort.source.postMessage(Object.assign({pulu:'shell',type:'action',v:SHELL_VERSION},pendingAction),puluPort.origin);pendingAction=null;}catch(_){}
+}
+function launch(href){
+  // Sama käynnistys voi tulla heti kahta reittiä (osoite + launchQueue): ohitetaan vain 2 s sisällä.
+  if(href===lastLaunch&&Date.now()-lastLaunchAt<2000)return;lastLaunch=href;lastLaunchAt=Date.now();
+  const a=parseLaunch(href);
+  if(!a)return;
+  pendingAction=a;deliverAction();
+}
+launch(location.href);
+if(['avaa','title','text','url'].some(k=>new URLSearchParams(location.search).has(k)))history.replaceState(null,'',location.pathname+location.hash);
+// Jo avoinna oleva sovellus (launch_handler focus-existing): ei ladata Pulua uudelleen.
+if('launchQueue' in window)window.launchQueue.setConsumer(p=>{if(p&&p.targetURL)launch(p.targetURL);});
+addEventListener('message',e=>{
+  const d=e.data;
+  if(!d||d.pulu!=='shell'||d.cmd!=='hello'||!e.source||!PULU_ORIGIN.test(e.origin))return;
+  puluPort={source:e.source,origin:e.origin};deliverAction();
+});
 function showSetup(msg){
   clearTimeout(waitTimer);
   $('pulu').hidden=true;$('wait').hidden=true;$('setup').hidden=false;
@@ -94,7 +129,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=7;
+const SHELL_VERSION=8;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* Kuuntelu jatkuu taukojen yli: selain lopettaa tunnistuksen hiljaisuuteen, joten se käynnistetään
