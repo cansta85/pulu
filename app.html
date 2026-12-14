@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulu Assistant</title>
-<meta name="theme-color" content="#202224">
+<script>/* Teema tältä laitteelta ennen piirtoa (asetus: Asetukset → Ulkoasu). */(()=>{let t="oliivi";try{const v=localStorage.getItem("pw:pulu-theme-v1");if(v==="oliivi"||v==="vaahtokarkki"||v==="ruusuinen"||v==="perus")t=v;}catch(_){}document.documentElement.dataset.teema=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="vaahtokarkki"?"#f7e9e4":t==="ruusuinen"?"#fde6f0":t==="perus"?"#202224":"#18191b";if(t==="vaahtokarkki"||t==="ruusuinen")document.documentElement.style.colorScheme="light";})();</script>
+<meta name="theme-color" content="#18191b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -71,7 +72,7 @@
 @media(max-width:850px){.shell{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--line);padding:6px 12px}aside p{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap}main{padding:7px}.panel{padding:10px}header{padding:7px 12px}}
 #messages > *{flex:none}
 
-#storage-warning{margin:0;padding:4px 12px;background:#572f25;color:#fff}#send{white-space:nowrap}#notes .bar{margin-bottom:10px}#electric iframe{background:#363842}#notes button{min-height:42px}#electric .panel-actions{padding:6px 12px}#electric{display:grid;grid-template-rows:minmax(0,1fr)}
+#storage-warning{margin:0;padding:4px 12px;background:#572f25;color:#fff}#send{white-space:nowrap}#notes .bar{margin-bottom:10px}#electric iframe{background:#27282b}#notes button{min-height:42px}#electric .panel-actions{padding:6px 12px}#electric{display:grid;grid-template-rows:minmax(0,1fr)}
 @media(max-width:520px){header strong{font-size:18px}#connection{font-size:12px}small{font-size:12px}.bar{gap:6px}h1{font-size:20px}.panel{padding:8px}#composer textarea{font-size:16px}#composer .bar{align-items:flex-start}#note-title{max-width:100%}#note-form label:first-child{width:100%}}
 .mobile-nav{display:none}@media(max-width:850px){.mobile-nav{display:flex;align-items:center;gap:8px}.mobile-nav select{flex:1;min-width:0}aside nav{display:none}}#memory-list span{overflow-wrap:anywhere}#backups p{max-width:65ch}#ntfy-alert:not(:empty){border:1px solid var(--green);padding:8px;margin:6px 0}#ntfy-settings input{max-width:100%}#ntfy-settings summary{cursor:pointer}#encrypted-import{margin:8px 0}#encrypted-import input{max-width:100%}#encrypted-import summary{cursor:pointer}#vaio-notes-list{list-style:none;padding:0}#vaio-notes-list li{padding:7px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#copy-topic,#verify-test{min-height:42px}#cloud-list{list-style:none;padding:0}#cloud-list li{padding:8px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#cloud-list strong{flex:1;min-width:145px}#cloud-form{margin:8px 0}#cloud-form input,#cloud-config input{max-width:100%}#cloud-list button,#cloud-refresh,#cloud-toggle{min-height:42px}:root{--surface:#292b2e;--panel:#303236;--card:#383b3f;--control:#393c40;--active:#555a61;--line:#53565c;--muted:#b9bdc2;--green:#50d49a}
 body{font-family:"DejaVu Sans",system-ui,sans-serif;font-size:15px;line-height:1.45}header{padding:9px 16px}header strong{font-size:21px}header small{font-size:12px}#connection{color:var(--muted);background:#303236;border:1px solid var(--line);border-radius:3px;padding:4px 8px}
@@ -490,6 +491,16 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
  <p>Asetukset tallennetaan tähän selaimeen. Ne eivät muuta VAIO-Pulun asetuksia.</p>
  <button id="settings-graph-open" type="button">F5&nbsp; Avaa sää</button>
 </article>
+<article class="pulu-card" id="settings-theme-page" data-settings-page="theme" hidden>
+ <h2>Ulkoasu</h2>
+ <p>Valinta koskee vain tätä laitetta.</p>
+ <div class="theme-choices" role="radiogroup" aria-label="Teema">
+  <label class="theme-choice"><input type="radio" name="pulu-theme" value="oliivi"><span class="theme-swatch" style="background:linear-gradient(135deg,#2d2f32 0 55%,#5f6c38 55% 80%,#a9bd63 80%)"></span><span><b>Tumma-oliivi</b><small>Tumma, kohokortit ja oliivinvihreä hehku</small></span></label>
+  <label class="theme-choice"><input type="radio" name="pulu-theme" value="vaahtokarkki"><span class="theme-swatch" style="background:linear-gradient(135deg,#fffaf6 0 50%,#f6c9c2 50% 75%,#9ed9bd 75%)"></span><span><b>Vaalea-vaahtokarkki</b><small>Vaalea pastelli: persikka, minttu ja salvia</small></span></label>
+  <label class="theme-choice"><input type="radio" name="pulu-theme" value="ruusuinen"><span class="theme-swatch" style="background:linear-gradient(135deg,#fef1f7 0 45%,#ffc9e2 45% 65%,#ea8eab 65% 85%,#5a0016 85%)"></span><span><b>Ruusuinen</b><small>Vaaleanpunainen: puuterinen ruusu ja bordeaux</small></span></label>
+  <label class="theme-choice"><input type="radio" name="pulu-theme" value="perus"><span class="theme-swatch" style="background:linear-gradient(135deg,#303236 0 60%,#50d49a 60%)"></span><span><b>Alkuperäinen</b><small>Pulun aiempi tumma ulkoasu</small></span></label>
+ </div>
+</article>
 <article class="pulu-card" id="settings-dock-page" data-settings-page="dock" hidden>
  <h2>Alapalkki</h2>
  <p>Puhelinnäkymän alapalkissa Keskustelu on aina ensimmäisenä. Kolme seuraavaa paikkaa valitaan näin:</p>
@@ -602,7 +613,7 @@ function serverCall(name,...args){
  });
 }
 /* Välimuistit pysyvät tällä laitteella, kaikki muu synkronoidaan Driveen. */
-const PULU_LOCAL_ONLY=new Set(['pulu-weather-home-v1','pulu-sahko-volton-v2','pulu-news-local-v1','pulu-portable-probe','pulu-google-web-client-v1','pulu-local-ai-v1']);
+const PULU_LOCAL_ONLY=new Set(['pulu-theme-v1','pulu-weather-home-v1','pulu-sahko-volton-v2','pulu-news-local-v1','pulu-portable-probe','pulu-google-web-client-v1','pulu-local-ai-v1']);
 const puluLocalOnly=k=>PULU_LOCAL_ONLY.has(k)||k.startsWith('pulu-cloud-v1-');
 const PuluStore=(()=>{
  const data=Object.assign(Object.create(null),PULU_BOOT.state&&PULU_BOOT.state.data||{});
@@ -872,6 +883,19 @@ const tabs = [
  ['Sää','weather'], ['Ostoslistat','shopping'], ['Lue ääneen','read-aloud'], ['Keskusteluhistoria','history'],
  ['Asetukset','settings'], ['Muisti','memory'], ['Muistettavat','notes',true]
 ];
+/* Sähkö-näkymä (oma sisäsivu): teeman tyylit ja pylväiden värit lisätään sivuun avattaessa. */
+const PULU_ELECTRIC_VAALEA="/* Teema Vaalea-vaahtokarkki */:root{--bg:#f6e9e4;--panel:#fffaf6;--panel2:#fffaf6;--line:#ead8d0;--text:#3b4741;--muted:#7f877f;--cheap:#6cc49a;--normal:#f0c463;--high:#ee8f88;--now:#9a8ade;--pulu-card:#fffaf6;--pulu-input:#fdf6f2}body{background:#f6e9e4;color:var(--text)}.top{border-bottom:1px solid #ead8d0}.day{background:linear-gradient(180deg,#fffcf9,#fdf3ee);border:1px solid #f1e1da;border-radius:16px;box-shadow:0 6px 16px rgba(160,115,100,.16),0 1px 3px rgba(160,115,100,.14),inset 0 1px 0 #fff}.card{background:linear-gradient(180deg,#fffdfb,#fbf0eb);border:1px solid #f0e0d9;border-radius:14px;box-shadow:0 3px 8px rgba(160,115,100,.14),inset 0 1px 0 #fff}.card .label{color:var(--muted);letter-spacing:.04em}.chart-box{background:#fdf6f2;border:1px solid #ead8d0;border-radius:14px;box-shadow:inset 0 2px 5px rgba(160,115,100,.18)}.top button,button{background:linear-gradient(180deg,#fffdfb,#f7ece7);border:1px solid #ead8d0;border-radius:14px;color:var(--text);box-shadow:0 3px 8px rgba(160,115,100,.14),inset 0 1px 0 #fff}button:hover{background:#fff}button:active{box-shadow:inset 0 2px 5px rgba(160,115,100,.22)}button:focus-visible{outline:none;border-color:#8fcfb0;box-shadow:0 0 0 2px #bfe8d3}.notice{background:#fde6e1;color:#7a3b33;border:1px solid #f2c3bb;border-left:3px solid var(--high);border-radius:12px}.tooltip{background:#fffaf6f0;color:var(--text);border:1px solid #8fcfb0;border-radius:10px;box-shadow:0 4px 12px rgba(120,80,70,.2)}.hoverline b{color:#3f6f58}.footer a{color:#3f6f58}.sw{border-radius:4px}";
+const PULU_ELECTRIC_RUUSU="/* Teema Ruusuinen */:root{--bg:#fbe3ee;--panel:#fff7fb;--panel2:#fff7fb;--line:#f3c9da;--text:#5a0016;--muted:#9b5a73;--cheap:#6cbf9a;--normal:#f0c463;--high:#d9577f;--now:#9a8ade;--pulu-card:#fff7fb;--pulu-input:#fff4f9}body{background:#fbe3ee;color:var(--text)}.top{border-bottom:1px solid #f3c9da}.day{background:linear-gradient(180deg,#fffafd,#fdeef5);border:1px solid #f5d3e2;border-radius:16px;box-shadow:0 6px 16px rgba(190,90,130,.16),0 1px 3px rgba(190,90,130,.14),inset 0 1px 0 #fff}.card{background:linear-gradient(180deg,#fffbfd,#fbf0eb);border:1px solid #f5d3e2;border-radius:14px;box-shadow:0 3px 8px rgba(190,90,130,.14),inset 0 1px 0 #fff}.card .label{color:var(--muted);letter-spacing:.04em}.chart-box{background:#fff4f9;border:1px solid #f3c9da;border-radius:14px;box-shadow:inset 0 2px 5px rgba(190,90,130,.18)}.top button,button{background:linear-gradient(180deg,#fffbfd,#fbe6ef);border:1px solid #f3c9da;border-radius:14px;color:var(--text);box-shadow:0 3px 8px rgba(190,90,130,.14),inset 0 1px 0 #fff}button:hover{background:#fff}button:active{box-shadow:inset 0 2px 5px rgba(190,90,130,.22)}button:focus-visible{outline:none;border-color:#ea8eab;box-shadow:0 0 0 2px #ffc9e2}.notice{background:#fff0f6;color:#7a3b33;border:1px solid #f2a9c6;border-left:3px solid var(--high);border-radius:12px}.tooltip{background:#fff7fbf0;color:var(--text);border:1px solid #ea8eab;border-radius:10px;box-shadow:0 4px 12px rgba(140,40,80,.2)}.hoverline b{color:#9c2f5f}.footer a{color:#9c2f5f}.sw{border-radius:4px}";
+const PULU_ELECTRIC_THEMES={oliivi:"/* Teema Oliivi */:root{--bg:#27282b;--panel:#2d2f32;--panel2:#36383c;--line:#3a3d41;--text:#e9eae4;--muted:#a2a598;--cheap:#a9c46a;--normal:#d8b45c;--high:#c9716f;--now:#8fb8de;--pulu-card:#2d2f32;--pulu-input:#1d1e21}body{background:#27282b;color:var(--text)}.top{border-bottom:1px solid #3a3d41}.day{background:linear-gradient(180deg,#303236,#2a2c2f);border:1px solid rgba(255,255,255,.05);border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.045)}.card{background:linear-gradient(180deg,#36383c,#2e3033);border:1px solid rgba(255,255,255,.05);border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04)}.card .label{color:var(--muted);letter-spacing:.04em}.chart-box{background:#1d1e21;border:1px solid #34373b;border-radius:12px;box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}.top button,button{background:linear-gradient(180deg,#36383c,#2d2f32);border:1px solid #42454a;border-radius:10px;box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04)}button:hover{background:linear-gradient(180deg,#3b3d41,#313337);border-color:#555a4c}button:active{box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}button:focus-visible{outline:none;border-color:#8ea052;box-shadow:0 0 0 1px #8ea052,0 0 10px rgba(190,215,100,.35)}.notice{background:#3a2a29;border:1px solid #7a4a46;border-left:3px solid var(--high);border-radius:10px}.tooltip{background:#2a2c2fee;border:1px solid #8ea052;border-radius:8px;box-shadow:0 0 10px rgba(190,215,100,.25)}.hoverline b{color:#d4e59a}.footer a{color:#c6d986}.sw{border-radius:4px}",
+ vaahtokarkki:PULU_ELECTRIC_VAALEA,ruusuinen:PULU_ELECTRIC_RUUSU};
+function puluElectricDoc(){
+ const t=document.documentElement.dataset.teema;if(!PULU_ELECTRIC_THEMES[t])return electricity;
+ const map=t==='ruusuinen'?{"'#86e0c7'":"'#6cbf9a'","'#ffe083'":"'#f0c463'","'#ff98a8'":"'#d9577f'","'#5aa7ff'":"'#9a8ade'","'#a5a8b0'":"'#e3a9c1'","'#e6e8ef'":"'#8a4a63'"}
+  :t==='vaahtokarkki'?{"'#86e0c7'":"'#6cc49a'","'#ffe083'":"'#f0c463'","'#ff98a8'":"'#ee8f88'","'#5aa7ff'":"'#9a8ade'","'#a5a8b0'":"'#c9b9b3'","'#e6e8ef'":"'#5d665f'"}
+  :{"'#86e0c7'":"'#a9c46a'","'#ffe083'":"'#d8b45c'","'#ff98a8'":"'#c9716f'","'#5aa7ff'":"'#8fb8de'"};
+ let d=electricity;for(const [a,b] of Object.entries(map))d=d.split(a).join(b);
+ return d.replace('</head>','<style>'+PULU_ELECTRIC_THEMES[t]+'</style></head>');
+}
 const PULU_NOTES_TAB=tabs.findIndex(t=>t[1]==='notes'), PULU_CAL_TAB=tabs.findIndex(t=>t[1]==='calendar');
 /* Näkymänappien järjestys (Muisti ennen Asetuksia). Indeksit ja F-näppäimet pysyvät ennallaan. */
 const PULU_NAV_ORDER=tabs.map((t,i)=>i).filter(i=>!tabs[i][2]).sort((a,b)=>{const r=i=>tabs[i][1]==='memory'?7.5:i;return r(a)-r(b);});
@@ -1081,7 +1105,7 @@ function openTab(i) {
  if (id==='calendar') {renderCalendar();if(window.puluGoogleBg)window.puluGoogleBg(30000);}
  if (id==='electric') {
  const frame=$('electric').querySelector('iframe');
- if (!frame.hasAttribute('srcdoc')) frame.srcdoc=electricity;
+ if (!frame.hasAttribute('srcdoc')) frame.srcdoc=puluElectricDoc();
  }
  if (id==='notes') showNotes();
  if (id==='memory') showMemory();
@@ -1987,7 +2011,7 @@ $('weather-gps').onclick=async()=>{
  ()=>{finish();status.textContent='Sijaintia ei saatu. Nykyinen ennustepaikka säilyi.';},{timeout:10000,maximumAge:60000,enableHighAccuracy:false});
 };
 setInterval(()=>{if(active===4&&!document.hidden)loadWeather();},weatherTTL);
-const settingTabs=[['speech','Lue ääneen','settings-speech-page'],['price-alert','Hintailmoitus','settings-price-alert'],['import','Asetusten tuonti','settings-import-page'],['weather','Sää','settings-weather'],
+const settingTabs=[['theme','Ulkoasu','settings-theme-page'],['speech','Lue ääneen','settings-speech-page'],['price-alert','Hintailmoitus','settings-price-alert'],['import','Asetusten tuonti','settings-import-page'],['weather','Sää','settings-weather'],
  ['cloud','Pilvimuistutukset','settings-cloud-page'],['ntfy','ntfy','settings-ntfy-page'],
  ['local','Paikalliset tiedot','settings-local-page'],['graph','Säägraafi','settings-weather-graph'],['status-row','Yläreunan tilanne','settings-status-row'],['dock','Alapalkki','settings-dock-page'],['google','Google-kalenteri','settings-google-page'],['memory','Muisti','settings-memory-page'],['chat','Keskustelu','settings-chat-page'],['drive','Drive-palautus','settings-drive-page']];
 let selectedSetting='import';
@@ -2013,6 +2037,18 @@ settingTabs.forEach(([key,name,panel],index)=>{
  $('settings-tabs').append(tab);
 });
 showSetting(selectedSetting);
+/* Ulkoasu: teema tallennetaan vain tähän laitteeseen ja otetaan käyttöön heti. */
+function puluTheme(){const t=document.documentElement.dataset.teema;return ['vaahtokarkki','ruusuinen','perus'].includes(t)?t:'oliivi';}
+function puluSetTheme(t){
+ if(!['oliivi','vaahtokarkki','ruusuinen','perus'].includes(t))t='oliivi';
+ PuluStore.setItem('pulu-theme-v1',t);document.documentElement.dataset.teema=t;
+ document.documentElement.style.colorScheme=t==='vaahtokarkki'||t==='ruusuinen'?'light':'';
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='vaahtokarkki'?'#f7e9e4':t==='ruusuinen'?'#fde6f0':t==='perus'?'#202224':'#18191b';
+ const f=$('electric')&&$('electric').querySelector('iframe');if(f&&f.hasAttribute('srcdoc'))f.srcdoc=puluElectricDoc();
+ try{if(window.top!==window)window.top.postMessage({pulu:'shell',cmd:'theme',teema:t},PULU_STATIC?location.origin:'https://cansta85.github.io');}catch(_){}
+ for(const r of document.querySelectorAll('input[name="pulu-theme"]'))r.checked=r.value===t;
+}
+for(const r of document.querySelectorAll('input[name="pulu-theme"]')){r.checked=r.value===puluTheme();r.onchange=()=>{if(r.checked)puluSetTheme(r.value);};}
 const graphKey='pulu-weather-graph-v1';
 let weatherPrefs={temp:true,rain:true,hours:false};
 try{const data=JSON.parse(PuluStore.getItem(graphKey));for(const key of Object.keys(weatherPrefs))if(typeof data?.[key]==='boolean')weatherPrefs[key]=data[key];}catch(_){}
@@ -3003,7 +3039,7 @@ function puluSending(on){sending=on;$('text').readOnly=on;$('send').disabled=on;
   }
  });
  /* t0/t: kuoren latausmittari (milloin tämä sivu alkoi latautua ja kauanko käynnistys kesti). */
- window.top.postMessage({pulu:'shell',cmd:'hello',t0:performance.timeOrigin,t:Math.round(performance.now())},SHELL);
+ window.top.postMessage({pulu:'shell',cmd:'hello',t0:performance.timeOrigin,t:Math.round(performance.now()),teema:document.documentElement.dataset.teema},SHELL);
 })();
 let puluVoiceTurn=false;
 $('text').addEventListener('input',()=>{if(!$('text').value.trim())puluVoiceTurn=false;});
@@ -4340,7 +4376,7 @@ function puluWeekdaySave(id,days){
  for(const b of $('nav').children)for(const n of b.childNodes)if(n.nodeType===3&&n.nodeValue==='Keskusteluhistoria')n.nodeValue='Keskustelu­historia';
  const efr=document.querySelector('#electric iframe');
  if(efr){const deco=()=>{try{const d=efr.contentDocument;if(!d)return;
-  if(!d.getElementById('pulu-ico-style')){const st=d.createElement('style');st.id='pulu-ico-style';st.textContent='.view-ico svg{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:.35em;color:#50d49a}';d.head&&d.head.append(st);}
+  if(!d.getElementById('pulu-ico-style')){const st=d.createElement('style');st.id='pulu-ico-style';st.textContent='.view-ico svg{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:.35em;color:'+(getComputedStyle(document.documentElement).getPropertyValue('--green').trim()||'#50d49a')+'}';d.head&&d.head.append(st);}
   decorateHeading(d,'electric');}catch(_){}};efr.addEventListener('load',deco);deco();}
  window.puluDockBuild();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.puluDockSettings().mode==='auto')window.puluDockBuild();});
@@ -4929,4 +4965,209 @@ setInterval(()=>{if(puluHasServer&&!document.hidden&&tabs[active]?.[1]==='tasks'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tabs[active]?.[1]==='tasks'&&window.puluSharedCheck)window.puluSharedCheck();});
 if(tabs[active]?.[1]==='tasks')puluTaskRender();
 </script>
-<style id="pulu-chat-row-style">body #slots{display:flex!important;justify-content:space-between;align-items:center;gap:6px;max-width:none;flex-wrap:nowrap}body #chat-left,body #chat-right{display:flex;align-items:center;gap:6px;min-width:0}body #chat-left{gap:10px}body #chat-left button{min-height:44px;white-space:nowrap;padding:0 16px}body #chat-right button{width:46px;height:44px;min-width:0;min-height:0;margin:0;padding:0;line-height:0;display:flex;align-items:center;justify-content:center;flex:none}body #chat-right #chat-undo[hidden]{display:none}body #chat-right #chat-tidy.busy{animation:pulu-mic .9s ease-in-out infinite}body form#composer{display:block;position:relative}body form#composer textarea{display:block;width:100%;height:84px;line-height:1.4;margin:0}body form#composer #mic-overlay{position:absolute;left:0;right:0;top:0;height:84px}body form#composer #chat-status{display:block;margin-top:3px}.pulu-help{width:min(calc(100% - 24px),640px)!important;max-height:85dvh;overflow:auto}.pulu-help-body h1{font-size:20px;margin:0 0 6px}.pulu-help-body h2{font-size:16px;margin:12px 0 4px}.pulu-help-body ul{margin:4px 0;padding-left:20px}.pulu-help-body li{margin:3px 0}.pulu-help-body p{margin:8px 0}.pulu-help .pulu-ask-buttons{display:flex;justify-content:flex-end;margin-top:10px}</style><style id="pulu-dock-style">#pulu-status-chip{display:none}@media(min-width:851px){body>#pulu-topbar{grid-template-columns:auto minmax(0,1fr)!important;align-items:stretch}body #pulu-topbar #pulu-brand{display:flex!important;align-items:center;gap:8px;padding:0 14px 0 6px;background:transparent;border:0}body #pulu-topbar #pulu-brand img{width:52px;height:52px}body #pulu-topbar #pulu-brand strong{font:800 19px/1.1 system-ui,sans-serif;white-space:nowrap}body #pulu-topbar #pulu-brand small{display:none}}@media(min-width:851px) and (max-width:1200px){body #pulu-topbar #pulu-brand strong{display:none}body #pulu-topbar #pulu-brand{padding:0 8px 0 4px}}@media(max-width:850px){body #pulu-mobile-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:3px 2px max(3px,env(safe-area-inset-bottom))}body #pulu-mobile-dock .dock-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 0 2px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;line-height:1.1}body #pulu-mobile-dock .dock-tab span{display:block}body #pulu-mobile-dock .dock-tab[aria-current=true]{color:var(--green)}body #pulu-mobile-dock .dock-tab[aria-current=true] span::after{content:"";display:block;width:22px;height:3px;border-radius:2px;background:var(--green);margin:3px auto 0}body #pulu-mobile-dock .dock-tab:hover:not(:disabled){background:transparent;color:var(--text)}body #pulu-topbar #pulu-brand{display:none}body #pulu-status-chip{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:3px 0;border:0;border-radius:0;background:transparent;color:var(--text);text-align:left}body #pulu-status-chip:hover:not(:disabled){background:transparent}#pulu-status-chip img{width:28px;height:28px}#pulu-status-chip strong{font-size:15px}#pulu-status-sum{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}#pulu-status-chip img,#pulu-status-chip strong,#pulu-status-chip svg{flex:none}#pulu-status-chip svg{color:var(--muted);transition:transform .2s}#pulu-status-chip[aria-expanded=true] svg{transform:rotate(180deg)}body>#pulu-topbar{border-bottom:1px solid var(--line)}body #pulu-mobile-dock{overflow:visible}body #pulu-mobile-dock .dock-tab.dock-center{position:relative;margin:-8px -6px 0;min-height:62px;border:3px solid var(--line);border-radius:16px;background:var(--green);color:var(--mint-ink);font-size:12px;font-weight:700;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}body #pulu-mobile-dock .dock-tab.dock-center svg{width:38px;height:38px}body #pulu-mobile-dock .dock-tab.dock-center:hover:not(:disabled){background:var(--green);color:var(--mint-ink)}body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true]{color:var(--mint-ink);border-color:var(--mint-ink)}body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true] span::after{display:none}}/* Mikki päällä: selvästi sykkivä tausta ja leviävä rengas */@keyframes pulu-mic-on{0%,100%{background:#2f6447;color:#fff;box-shadow:0 0 0 0 rgba(80,212,154,.75)}50%{background:#7ff0be;color:#102820;box-shadow:0 0 0 10px rgba(80,212,154,0)}}body #chat-mic[aria-pressed=true],body form#composer #chat-mic[aria-pressed=true]{border-color:var(--green)!important;animation:pulu-mic-on 1.8s ease-in-out infinite!important}@media(prefers-reduced-motion:reduce){body #chat-mic[aria-pressed=true]{animation-duration:3s!important}}</style><style id="pulu-dock-menu-style">#pulu-view-list button{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left}#pulu-view-list button svg{flex:none;color:var(--muted)}#pulu-view-list button[aria-current=true] svg{color:var(--green)}.dock-modes{display:grid;gap:6px;margin:6px 0 10px}.dock-modes label{display:flex;align-items:center;gap:8px}#dock-fav select:disabled{opacity:.55}</style><style id="pulu-view-ico-style">.view-ico svg{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:.35em;color:var(--green)}.nav-ico{display:inline-flex;flex:none}#nav button{overflow-wrap:normal;word-break:normal;hyphens:manual}#nav button kbd{display:none}.nav-ico svg{width:18px;height:18px}@media(max-width:850px){.nav-ico{display:none}}</style></body></html>
+<style id="pulu-chat-row-style">body #slots{display:flex!important;justify-content:space-between;align-items:center;gap:6px;max-width:none;flex-wrap:nowrap}body #chat-left,body #chat-right{display:flex;align-items:center;gap:6px;min-width:0}body #chat-left{gap:10px}body #chat-left button{min-height:44px;white-space:nowrap;padding:0 16px}body #chat-right button{width:46px;height:44px;min-width:0;min-height:0;margin:0;padding:0;line-height:0;display:flex;align-items:center;justify-content:center;flex:none}body #chat-right #chat-undo[hidden]{display:none}body #chat-right #chat-tidy.busy{animation:pulu-mic .9s ease-in-out infinite}body form#composer{display:block;position:relative}body form#composer textarea{display:block;width:100%;height:84px;line-height:1.4;margin:0}body form#composer #mic-overlay{position:absolute;left:0;right:0;top:0;height:84px}body form#composer #chat-status{display:block;margin-top:3px}.pulu-help{width:min(calc(100% - 24px),640px)!important;max-height:85dvh;overflow:auto}.pulu-help-body h1{font-size:20px;margin:0 0 6px}.pulu-help-body h2{font-size:16px;margin:12px 0 4px}.pulu-help-body ul{margin:4px 0;padding-left:20px}.pulu-help-body li{margin:3px 0}.pulu-help-body p{margin:8px 0}.pulu-help .pulu-ask-buttons{display:flex;justify-content:flex-end;margin-top:10px}</style><style id="pulu-dock-style">#pulu-status-chip{display:none}@media(min-width:851px){body>#pulu-topbar{grid-template-columns:auto minmax(0,1fr)!important;align-items:stretch}body #pulu-topbar #pulu-brand{display:flex!important;align-items:center;gap:8px;padding:0 14px 0 6px;background:transparent;border:0}body #pulu-topbar #pulu-brand img{width:52px;height:52px}body #pulu-topbar #pulu-brand strong{font:800 19px/1.1 system-ui,sans-serif;white-space:nowrap}body #pulu-topbar #pulu-brand small{display:none}}@media(min-width:851px) and (max-width:1200px){body #pulu-topbar #pulu-brand strong{display:none}body #pulu-topbar #pulu-brand{padding:0 8px 0 4px}}@media(max-width:850px){body #pulu-mobile-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:3px 2px max(3px,env(safe-area-inset-bottom))}body #pulu-mobile-dock .dock-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 0 2px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;line-height:1.1}body #pulu-mobile-dock .dock-tab span{display:block}body #pulu-mobile-dock .dock-tab[aria-current=true]{color:var(--green)}body #pulu-mobile-dock .dock-tab[aria-current=true] span::after{content:"";display:block;width:22px;height:3px;border-radius:2px;background:var(--green);margin:3px auto 0}body #pulu-mobile-dock .dock-tab:hover:not(:disabled){background:transparent;color:var(--text)}body #pulu-topbar #pulu-brand{display:none}body #pulu-status-chip{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:3px 0;border:0;border-radius:0;background:transparent;color:var(--text);text-align:left}body #pulu-status-chip:hover:not(:disabled){background:transparent}#pulu-status-chip img{width:28px;height:28px}#pulu-status-chip strong{font-size:15px}#pulu-status-sum{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}#pulu-status-chip img,#pulu-status-chip strong,#pulu-status-chip svg{flex:none}#pulu-status-chip svg{color:var(--muted);transition:transform .2s}#pulu-status-chip[aria-expanded=true] svg{transform:rotate(180deg)}body>#pulu-topbar{border-bottom:1px solid var(--line)}body #pulu-mobile-dock{overflow:visible}body #pulu-mobile-dock .dock-tab.dock-center{position:relative;margin:-8px -6px 0;min-height:62px;border:3px solid var(--line);border-radius:16px;background:var(--green);color:var(--mint-ink);font-size:12px;font-weight:700;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}body #pulu-mobile-dock .dock-tab.dock-center svg{width:38px;height:38px}body #pulu-mobile-dock .dock-tab.dock-center:hover:not(:disabled){background:var(--green);color:var(--mint-ink)}body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true]{color:var(--mint-ink);border-color:var(--mint-ink)}body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true] span::after{display:none}}/* Mikki päällä: selvästi sykkivä tausta ja leviävä rengas */@keyframes pulu-mic-on{0%,100%{background:#2f6447;color:#fff;box-shadow:0 0 0 0 rgba(80,212,154,.75)}50%{background:#7ff0be;color:#102820;box-shadow:0 0 0 10px rgba(80,212,154,0)}}body #chat-mic[aria-pressed=true],body form#composer #chat-mic[aria-pressed=true]{border-color:var(--green)!important;animation:pulu-mic-on 1.8s ease-in-out infinite!important}@media(prefers-reduced-motion:reduce){body #chat-mic[aria-pressed=true]{animation-duration:3s!important}}</style><style id="pulu-dock-menu-style">#pulu-view-list button{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left}#pulu-view-list button svg{flex:none;color:var(--muted)}#pulu-view-list button[aria-current=true] svg{color:var(--green)}.dock-modes{display:grid;gap:6px;margin:6px 0 10px}.dock-modes label{display:flex;align-items:center;gap:8px}#dock-fav select:disabled{opacity:.55}</style><style id="pulu-view-ico-style">.view-ico svg{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:.35em;color:var(--green)}.nav-ico{display:inline-flex;flex:none}#nav button{overflow-wrap:normal;word-break:normal;hyphens:manual}#nav button kbd{display:none}.nav-ico svg{width:18px;height:18px}@media(max-width:850px){.nav-ico{display:none}}</style><style id="pulu-theme-oliivi">/* Teema Tumma-oliivi: kohokortit, oliivinvihreä korostus ja hehku (html[data-teema=oliivi]). */
+html[data-teema=oliivi]{--bg:#1c1d20;--surface:#222326;--panel:#27282b;--card:#2d2f32;--control:#2f3134;--active:#36383b;--line:#3a3d41;
+ --text:#e9eae4;--muted:#a2a598;--green:#a9bd63;--mint-ink:#151a0b;
+ --ol-fill:#5f6c38;--ol-fill2:#4c572c;--ol-deep:#2d331d;--ol-edge:#8ea052;--ol-glow:rgba(190,215,100,.35);
+ --sh-raise:0 4px 10px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.045);
+ --sh-low:0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04);
+ --sh-inset:inset 0 2px 5px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.03)}
+html[data-teema=oliivi] body{background:radial-gradient(120% 80% at 50% 0%,#25262a 0%,var(--bg) 70%) fixed;color:var(--text)}
+html[data-teema=oliivi] ::selection{background:var(--ol-fill)}
+html[data-teema=oliivi] body>#pulu-topbar{background:linear-gradient(#1d1e21,#18191b);border-bottom:1px solid #0c0d0e;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+html[data-teema=oliivi] body #pulu-mobile-dock{background:linear-gradient(#1b1c1f,#151618);border-top:1px solid #0c0d0e;box-shadow:0 -2px 10px rgba(0,0,0,.45)}
+html[data-teema=oliivi] body #pulu-topbar .top-card{background:var(--card);border:1px solid rgba(255,255,255,.04);border-radius:10px;box-shadow:var(--sh-low)}
+html[data-teema=oliivi] .panel{border:1px solid rgba(255,255,255,.04);border-radius:16px;background:var(--panel);box-shadow:var(--sh-raise)}
+html[data-teema=oliivi] .pulu-card,html[data-teema=oliivi] #cloud-list li{background:linear-gradient(180deg,#303236,#2a2c2f);border:1px solid rgba(255,255,255,.05);border-radius:14px;box-shadow:var(--sh-raise)}
+html[data-teema=oliivi] body #weather .pulu-card,html[data-teema=oliivi] body #weather .view-heading,html[data-teema=oliivi] body #calendar .pulu-card{border-radius:14px}
+html[data-teema=oliivi] #weather-hours,html[data-teema=oliivi] #weather-hour-list .wx-hour{border-color:rgba(255,255,255,.05)!important;background:var(--card)!important;border-radius:12px!important;box-shadow:var(--sh-low)}
+html[data-teema=oliivi] dialog,html[data-teema=oliivi] dialog.pulu-ask{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.7)}
+html[data-teema=oliivi] button,html[data-teema=oliivi] select{background:linear-gradient(180deg,#36383c,#2d2f32);border:1px solid #42454a;border-radius:10px;box-shadow:var(--sh-low);color:var(--text);transition:box-shadow .15s,border-color .15s,background .15s}
+html[data-teema=oliivi] button:hover:not(:disabled){background:linear-gradient(180deg,#3b3d41,#313337);border-color:#555a4c}
+html[data-teema=oliivi] button:active:not(:disabled){box-shadow:var(--sh-inset);background:#24262a}
+html[data-teema=oliivi] button:focus-visible,html[data-teema=oliivi] select:focus-visible{outline:none;border-color:var(--ol-edge);box-shadow:0 0 0 1px var(--ol-edge),0 0 10px var(--ol-glow)}
+html[data-teema=oliivi] button:disabled{opacity:.45;box-shadow:none}
+html[data-teema=oliivi] button.primary,html[data-teema=oliivi] button.primary:hover:not(:disabled),html[data-teema=oliivi] #memory-entry summary{
+ background:linear-gradient(180deg,var(--ol-fill),var(--ol-fill2));color:#f1f5e2;border-color:var(--ol-edge);box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12),0 0 8px rgba(169,189,99,.18)}
+html[data-teema=oliivi] body #pulu-mobile-dock .dock-tab.dock-center,html[data-teema=oliivi] body #pulu-mobile-dock .dock-tab.dock-center:hover:not(:disabled){margin:0;min-height:54px;border:0;border-radius:10px;background:transparent;color:var(--muted);box-shadow:none;font-size:11px;font-weight:600}
+html[data-teema=oliivi] body #pulu-mobile-dock .dock-tab.dock-center svg{width:24px;height:24px}
+html[data-teema=oliivi] body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true]{color:#c6d986;border:0;box-shadow:none}
+html[data-teema=oliivi] body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true] span::after{display:block}
+html[data-teema=oliivi] #nav button[aria-current=true],html[data-teema=oliivi] #slots button[aria-pressed=true],html[data-teema=oliivi] #task-scope button[aria-pressed=true],html[data-teema=oliivi] body #weather #weather-days button[aria-pressed=true],html[data-teema=oliivi] #cal-grid>button[aria-pressed=true],html[data-teema=oliivi] #cloud-days label:has(input:checked){
+ background:linear-gradient(180deg,#2f3520,var(--ol-deep));color:#d4e59a;border-color:var(--ol-edge);font-weight:700;box-shadow:var(--sh-inset),0 0 0 1px rgba(142,160,82,.5),0 0 12px var(--ol-glow)}
+html[data-teema=oliivi] #cal-grid>button.cal-marked.cal-family[aria-pressed=true]{background:linear-gradient(180deg,#3a4426,#2d351c)}
+html[data-teema=oliivi] .cal-tick.cal-family{background:var(--ol-edge)}
+html[data-teema=oliivi] body #pulu-mobile-dock .dock-tab{background:transparent;box-shadow:none;border:0}
+html[data-teema=oliivi] body #pulu-mobile-dock .dock-tab[aria-current=true]{color:#c6d986}
+html[data-teema=oliivi] body #pulu-mobile-dock .dock-tab[aria-current=true] span::after{background:var(--green);box-shadow:0 0 8px var(--ol-glow)}
+html[data-teema=oliivi] #chat-mic[aria-pressed=true]{border-color:var(--ol-edge);background:var(--ol-deep);animation-name:pulu-mic-oliivi}
+@keyframes pulu-mic-oliivi{0%,100%{box-shadow:0 0 0 0 rgba(169,189,99,.0)}50%{box-shadow:0 0 0 4px rgba(169,189,99,.35)}}
+html[data-teema=oliivi] input,html[data-teema=oliivi] textarea{background:#1d1e21;border:1px solid #34373b;border-radius:10px;box-shadow:var(--sh-inset);color:var(--text)}
+html[data-teema=oliivi] input::placeholder,html[data-teema=oliivi] textarea::placeholder{color:#7b7e74}
+html[data-teema=oliivi] input:focus,html[data-teema=oliivi] textarea:focus{outline:none;border-color:var(--ol-edge);box-shadow:var(--sh-inset),0 0 0 1px rgba(142,160,82,.6),0 0 10px var(--ol-glow)}
+html[data-teema=oliivi] input[type=checkbox],html[data-teema=oliivi] input[type=radio],html[data-teema=oliivi] input[type=range]{accent-color:var(--ol-fill);box-shadow:none}
+html[data-teema=oliivi] #task-list li,html[data-teema=oliivi] #shop-list li,html[data-teema=oliivi] #cal-upcoming article{background:linear-gradient(180deg,#2f3134,#292a2d);border:1px solid rgba(255,255,255,.045);border-radius:12px;box-shadow:var(--sh-low)}
+html[data-teema=oliivi] #task-list li.task-lifted{background:#2b2e31;border-color:var(--ol-edge);box-shadow:0 10px 24px #000c,0 0 12px var(--ol-glow)}
+html[data-teema=oliivi] #task-list li.task-press{background:#1f2023}
+html[data-teema=oliivi] .bubble{background:var(--card);border:1px solid rgba(255,255,255,.05);border-radius:14px;box-shadow:var(--sh-low)}
+html[data-teema=oliivi] .bubble.user{background:linear-gradient(180deg,#2c3320,#262c1b);border-color:#475330}
+html[data-teema=oliivi] .bubble pre{background:#18191b;border-radius:8px}
+html[data-teema=oliivi] .bubble a{color:#c6d986}
+html[data-teema=oliivi] #shopping .shop-item{border:1px solid #3d4045;background:linear-gradient(180deg,#2a2c2f,#222326);color:var(--text);box-shadow:var(--sh-raise)}
+html[data-teema=oliivi] #shopping .shop-item[aria-pressed=true]{background:linear-gradient(180deg,#71813f,#5a6731);border-color:#b9cf6e;color:#f6f9ea;box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15),0 0 12px var(--ol-glow)}
+html[data-teema=oliivi] body #cal-grid{gap:4px}
+html[data-teema=oliivi] body #cal-grid>button{border:1px solid #35383c;border-radius:8px;background:linear-gradient(180deg,#292b2e,#232427);box-shadow:var(--sh-low)}
+html[data-teema=oliivi] body #cal-grid>span.cal-blank{border-radius:8px;background:transparent}
+html[data-teema=oliivi] body #cal-grid>button.cal-other{background:#1a1b1d;box-shadow:none}
+html[data-teema=oliivi] body #cal-grid>button.cal-marked{background:linear-gradient(180deg,#26384a,#1f2f3f)}
+html[data-teema=oliivi] body #cal-grid>button.cal-marked.cal-family{background:linear-gradient(180deg,#36401f,#2c3419)}
+html[data-teema=oliivi] body #cal-grid>button[aria-pressed=true]{border-style:solid}
+html[data-teema=oliivi] body #cal-grid>button:focus-visible::after,html[data-teema=oliivi] body #cal-grid>button[aria-current=date]::after,html[data-teema=oliivi] body #cal-grid>button.cal-important::after{border-radius:8px;border-width:2px}
+html[data-teema=oliivi] body #cal-grid>button[aria-current=date]::after{border-color:#c6d986;box-shadow:0 0 10px var(--ol-glow),inset 0 0 8px rgba(190,215,100,.25)}
+html[data-teema=oliivi] body #cal-grid>button[aria-current=date]{color:#d4e59a;font-weight:700}
+html[data-teema=oliivi] #settings-tabs [aria-selected=true]{background:linear-gradient(180deg,#2f3520,var(--ol-deep));color:#d4e59a;border-color:var(--ol-edge);box-shadow:var(--sh-inset),0 0 10px var(--ol-glow)}
+html[data-teema=oliivi] #imp-alert{background:linear-gradient(180deg,#3d4626,#2f361d);border:1px solid var(--ol-edge);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.6),0 0 12px var(--ol-glow)}
+html[data-teema=oliivi] #pulu-remote{background:#2a2c2f;border:1px solid var(--line);border-radius:12px}
+html[data-teema=oliivi] .view-ico svg,html[data-teema=oliivi] .nav-ico svg{color:var(--green)}
+html[data-teema=oliivi] ::-webkit-scrollbar{width:10px;height:10px}
+html[data-teema=oliivi] ::-webkit-scrollbar-thumb{background:#2e3033;border-radius:8px;border:2px solid var(--bg)}
+html[data-teema=oliivi] ::-webkit-scrollbar-track{background:transparent}</style><style id="pulu-theme-vaahtokarkki">/* Teema Vaalea-vaahtokarkki: pastelli (persikka, minttu, salvia), kermanvalkoiset kohokortit (html[data-teema=vaahtokarkki]). */
+html[data-teema=vaahtokarkki]{--bg:#f3e3de;--surface:#fbf2ee;--panel:#f6e9e4;--card:#fffaf6;--control:#fffaf6;--active:#f0e2dc;--line:#e8d6cf;
+ --text:#3b4741;--muted:#7f877f;--green:#4c8c6c;--mint-ink:#1f3b2e;
+ --vk-mint:#bfe8d3;--vk-mint2:#a8dcc2;--vk-sage:#6fae8e;--vk-sage2:#579877;--vk-deep:#3f6f58;--vk-pink:#f6c9c2;--vk-pink2:#fde6e1;--vk-edge:#8fcfb0;--vk-glow:rgba(111,190,150,.40);
+ --sh-raise:0 6px 16px rgba(160,115,100,.16),0 1px 3px rgba(160,115,100,.14),inset 0 1px 0 #fff;
+ --sh-low:0 3px 8px rgba(160,115,100,.14),inset 0 1px 0 #fff;
+ --sh-inset:inset 0 2px 5px rgba(160,115,100,.22),inset 0 -1px 0 rgba(255,255,255,.7)}
+html[data-teema=vaahtokarkki] body{background:radial-gradient(130% 90% at 20% 0%,#fbeee8 0%,#f3e3de 55%,#ecdcd8 100%) fixed;color:var(--text)}
+html[data-teema=vaahtokarkki] ::selection{background:var(--vk-mint)}
+html[data-teema=vaahtokarkki] small,html[data-teema=vaahtokarkki] .muted{color:var(--muted)}
+html[data-teema=vaahtokarkki] a{color:var(--vk-deep)}
+html[data-teema=vaahtokarkki] body>#pulu-topbar{background:linear-gradient(#fdf6f2,#f9eee9);border-bottom:1px solid #ecdcd5;box-shadow:0 3px 10px rgba(160,115,100,.12)}
+html[data-teema=vaahtokarkki] body #pulu-mobile-dock{background:linear-gradient(#fdf6f2,#f8ebe6);border-top:1px solid #ecdcd5;box-shadow:0 -3px 12px rgba(160,115,100,.14)}
+html[data-teema=vaahtokarkki] body #pulu-topbar .top-card{background:var(--card);color:var(--text);border:1px solid #f0e0d9;border-radius:12px;box-shadow:var(--sh-low)}
+html[data-teema=vaahtokarkki] #connection{color:var(--vk-deep)}
+html[data-teema=vaahtokarkki] .panel{border:1px solid #f0e0d9;border-radius:18px;background:var(--panel);box-shadow:var(--sh-raise)}
+html[data-teema=vaahtokarkki] .pulu-card,html[data-teema=vaahtokarkki] #cloud-list li{background:linear-gradient(180deg,#fffcf9,#fdf3ee);border:1px solid #f1e1da;border-radius:16px;box-shadow:var(--sh-raise);color:var(--text)}
+html[data-teema=vaahtokarkki] body #weather .pulu-card,html[data-teema=vaahtokarkki] body #weather .view-heading,html[data-teema=vaahtokarkki] body #calendar .pulu-card{border-radius:16px}
+html[data-teema=vaahtokarkki] #weather-hours,html[data-teema=vaahtokarkki] #weather-hour-list .wx-hour{border-color:#f0e0d9!important;background:var(--card)!important;color:var(--text)!important;border-radius:14px!important;box-shadow:var(--sh-low)}
+html[data-teema=vaahtokarkki] #weather-hours summary{color:var(--text)!important}
+html[data-teema=vaahtokarkki] .wx-hour time,html[data-teema=vaahtokarkki] .wx-hour .wx-hour-metrics{color:var(--muted)!important}
+html[data-teema=vaahtokarkki] .wx-hour .wx-hour-temp[data-cold],html[data-teema=vaahtokarkki] .wx-hour .wx-hour-rain{color:#4f86c6!important}
+html[data-teema=vaahtokarkki] dialog,html[data-teema=vaahtokarkki] dialog.pulu-ask{background:#fffaf6;color:var(--text);border:1px solid #f0e0d9;border-radius:18px;box-shadow:0 18px 50px rgba(120,80,70,.3)}
+html[data-teema=vaahtokarkki] dialog::backdrop{background:rgba(90,60,55,.35)}
+html[data-teema=vaahtokarkki] button,html[data-teema=vaahtokarkki] select{background:linear-gradient(180deg,#fffdfb,#f7ece7);border:1px solid #ead8d0;border-radius:14px;box-shadow:var(--sh-low);color:var(--text);transition:box-shadow .15s,border-color .15s,background .15s}
+html[data-teema=vaahtokarkki] button:hover:not(:disabled){background:linear-gradient(180deg,#ffffff,#f9f0ec);border-color:#d9c3ba}
+html[data-teema=vaahtokarkki] button:active:not(:disabled){box-shadow:var(--sh-inset);background:#f4e6e0}
+html[data-teema=vaahtokarkki] button:focus-visible,html[data-teema=vaahtokarkki] select:focus-visible{outline:none;border-color:var(--vk-edge);box-shadow:0 0 0 2px var(--vk-mint),0 0 10px var(--vk-glow)}
+html[data-teema=vaahtokarkki] button:disabled{opacity:.5;box-shadow:none}
+html[data-teema=vaahtokarkki] button.primary,html[data-teema=vaahtokarkki] button.primary:hover:not(:disabled),html[data-teema=vaahtokarkki] #memory-entry summary{background:linear-gradient(180deg,var(--vk-sage),var(--vk-sage2));color:#fff;border-color:#4f8f6f;box-shadow:0 4px 10px rgba(80,140,110,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-teema=vaahtokarkki] #nav button[aria-current=true],html[data-teema=vaahtokarkki] #slots button[aria-pressed=true],html[data-teema=vaahtokarkki] #task-scope button[aria-pressed=true],html[data-teema=vaahtokarkki] body #weather #weather-days button[aria-pressed=true],html[data-teema=vaahtokarkki] #cal-grid>button[aria-pressed=true],html[data-teema=vaahtokarkki] #cloud-days label:has(input:checked),html[data-teema=vaahtokarkki] #settings-tabs [aria-selected=true]{background:linear-gradient(180deg,#d2f1e1,var(--vk-mint));color:#244536;border-color:var(--vk-edge);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 1px rgba(143,207,176,.6),0 0 12px var(--vk-glow)}
+html[data-teema=vaahtokarkki] body #pulu-mobile-dock .dock-tab,html[data-teema=vaahtokarkki] body #pulu-mobile-dock .dock-tab.dock-center,html[data-teema=vaahtokarkki] body #pulu-mobile-dock .dock-tab.dock-center:hover:not(:disabled){margin:0;min-height:54px;background:transparent;box-shadow:none;border:0;border-radius:12px;color:var(--muted);font-size:11px;font-weight:600}
+html[data-teema=vaahtokarkki] body #pulu-mobile-dock .dock-tab.dock-center svg{width:24px;height:24px}
+html[data-teema=vaahtokarkki] body #pulu-mobile-dock .dock-tab[aria-current=true],html[data-teema=vaahtokarkki] body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true]{color:var(--vk-deep);border:0;box-shadow:none}
+html[data-teema=vaahtokarkki] body #pulu-mobile-dock .dock-tab[aria-current=true] span::after,html[data-teema=vaahtokarkki] body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true] span::after{display:block;background:var(--vk-sage);box-shadow:0 0 8px var(--vk-glow)}
+html[data-teema=vaahtokarkki] #chat-mic[aria-pressed=true]{border-color:var(--vk-edge);background:var(--vk-mint);animation-name:pulu-mic-vaahto}
+@keyframes pulu-mic-vaahto{0%,100%{box-shadow:0 0 0 0 rgba(111,190,150,0)}50%{box-shadow:0 0 0 5px rgba(111,190,150,.4)}}
+html[data-teema=vaahtokarkki] input,html[data-teema=vaahtokarkki] textarea{background:#fdf6f2;border:1px solid #ead8d0;border-radius:14px;box-shadow:var(--sh-inset);color:var(--text)}
+html[data-teema=vaahtokarkki] input::placeholder,html[data-teema=vaahtokarkki] textarea::placeholder{color:#a9a29d}
+html[data-teema=vaahtokarkki] input:focus,html[data-teema=vaahtokarkki] textarea:focus{outline:none;border-color:var(--vk-edge);box-shadow:var(--sh-inset),0 0 0 2px var(--vk-mint),0 0 10px var(--vk-glow)}
+html[data-teema=vaahtokarkki] input[type=checkbox],html[data-teema=vaahtokarkki] input[type=radio],html[data-teema=vaahtokarkki] input[type=range]{accent-color:var(--vk-sage);box-shadow:none}
+html[data-teema=vaahtokarkki] #task-list li,html[data-teema=vaahtokarkki] #shop-list li,html[data-teema=vaahtokarkki] #cal-upcoming article{background:linear-gradient(180deg,#fffcf9,#fcf1ec);border:1px solid #f1e1da;border-radius:14px;box-shadow:var(--sh-low);color:var(--text)}
+html[data-teema=vaahtokarkki] #task-list li.task-lifted{background:#fff;border-color:var(--vk-edge);box-shadow:0 12px 26px rgba(120,80,70,.28),0 0 12px var(--vk-glow)}
+html[data-teema=vaahtokarkki] #task-list li.task-press{background:#f6e9e4}
+html[data-teema=vaahtokarkki] .bubble{background:var(--card);color:var(--text);border:1px solid #f0e0d9;border-radius:18px;box-shadow:var(--sh-low)}
+html[data-teema=vaahtokarkki] .bubble.user{background:linear-gradient(180deg,#fde9e5,#fbdcd6);border-color:#f2c3bb}
+html[data-teema=vaahtokarkki] .bubble pre{background:#f6ebe6;border-radius:10px}
+html[data-teema=vaahtokarkki] .bubble a{color:var(--vk-deep)}
+html[data-teema=vaahtokarkki] #shopping .shop-item{border:1px solid #ecdbd3;background:linear-gradient(180deg,#fffdfb,#fbefea);color:var(--text);box-shadow:var(--sh-raise)}
+html[data-teema=vaahtokarkki] #shopping .shop-item[aria-pressed=true]{background:linear-gradient(180deg,#8bd0ad,#6fb995);border-color:#5ea886;color:#fff;box-shadow:0 5px 12px rgba(80,150,115,.35),inset 0 1px 0 rgba(255,255,255,.4),0 0 12px var(--vk-glow)}
+html[data-teema=vaahtokarkki] body #cal-grid{gap:5px}
+html[data-teema=vaahtokarkki] body #cal-grid>button{border:1px solid #efdfd8;border-radius:12px;background:linear-gradient(180deg,#fffdfb,#fbf0eb);color:var(--text);box-shadow:var(--sh-low)}
+html[data-teema=vaahtokarkki] body #cal-grid>span.cal-blank{border-radius:12px;background:transparent}
+html[data-teema=vaahtokarkki] body #cal-grid>button.cal-other{background:#f4e7e2;color:var(--muted);box-shadow:none}
+html[data-teema=vaahtokarkki] body #cal-grid>button.cal-marked{background:linear-gradient(180deg,#ece6fb,#ddd4f6)}
+html[data-teema=vaahtokarkki] body #cal-grid>button.cal-marked.cal-family{background:linear-gradient(180deg,#dcf3e7,#c6eadb)}
+html[data-teema=vaahtokarkki] body #cal-grid>button[aria-pressed=true]{border-style:solid}
+html[data-teema=vaahtokarkki] body #cal-grid>button:focus-visible::after,html[data-teema=vaahtokarkki] body #cal-grid>button[aria-current=date]::after,html[data-teema=vaahtokarkki] body #cal-grid>button.cal-important::after{border-radius:12px;border-width:2px}
+html[data-teema=vaahtokarkki] body #cal-grid>button[aria-current=date]::after{border-color:var(--vk-sage);box-shadow:0 0 10px var(--vk-glow)}
+html[data-teema=vaahtokarkki] body #cal-grid>button[aria-current=date]{color:var(--vk-deep);font-weight:700}
+html[data-teema=vaahtokarkki] body #cal-grid>button.cal-important::after{border-color:#e9a94a}
+html[data-teema=vaahtokarkki] .cal-tick.cal-family{background:var(--vk-sage)}
+html[data-teema=vaahtokarkki] #imp-alert{background:linear-gradient(180deg,#d9f3e6,#c2eada);color:#244536;border:1px solid var(--vk-edge);border-radius:16px;box-shadow:0 8px 22px rgba(120,80,70,.25)}
+html[data-teema=vaahtokarkki] #pulu-remote{background:#fffaf6;color:var(--text);border:1px solid #f0e0d9;border-radius:14px;box-shadow:var(--sh-raise)}
+html[data-teema=vaahtokarkki] .view-ico svg,html[data-teema=vaahtokarkki] .nav-ico svg{color:var(--vk-sage)}
+html[data-teema=vaahtokarkki] #pulu-sync[data-bad="1"]{color:#c0544a}
+html[data-teema=vaahtokarkki] ::-webkit-scrollbar{width:10px;height:10px}
+html[data-teema=vaahtokarkki] ::-webkit-scrollbar-thumb{background:#e6d2ca;border-radius:8px;border:2px solid var(--bg)}
+html[data-teema=vaahtokarkki] ::-webkit-scrollbar-track{background:transparent}
+html[data-teema=vaahtokarkki] .theme-choices{display:grid;gap:8px;margin-top:8px}
+.theme-choices{display:grid;gap:8px;margin-top:8px}.theme-choice{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer}.theme-choice:has(input:checked){border-color:var(--green);box-shadow:0 0 0 1px var(--green)}.theme-choice small{display:block}.theme-swatch{flex:none;width:52px;height:36px;border-radius:10px;border:1px solid rgba(128,128,128,.45);box-shadow:0 2px 6px rgba(0,0,0,.25)}html[data-teema=vaahtokarkki] #weather-chart svg text{fill:#5d665f}html[data-teema=vaahtokarkki] #weather-chart .wx-label,html[data-teema=vaahtokarkki] #weather-chart .wx-icon{fill:#33403a}html[data-teema=vaahtokarkki] #weather-chart .wx-percent{fill:#3b78b3}html[data-teema=vaahtokarkki] #weather-chart .wx-wind{fill:#5d665f}html[data-teema=vaahtokarkki] #weather-chart .wx-mm{fill:#b0700f}html[data-teema=vaahtokarkki] #weather-chart svg{background:#fdf6f2;border:1px solid #ead8d0;border-radius:14px;box-shadow:inset 0 2px 5px rgba(160,115,100,.18)}html[data-teema=vaahtokarkki] #weather-chart rect[fill="#f4f7fb"]{fill:#ffffff;stroke:#c9b3aa;stroke-width:1}html[data-teema=vaahtokarkki] #weather-chart line{stroke:#c9b3aa}html[data-teema=vaahtokarkki] .status-strip{background:#fdf6f2;color:#5d665f;border:1px solid #ead8d0;border-left:3px solid var(--vk-sage);border-radius:12px;box-shadow:var(--sh-inset)}html[data-teema=vaahtokarkki] .status-strip:empty{display:none}html[data-teema=oliivi] .status-strip{background:#1d1e21;color:#a2a598;border-left:3px solid var(--ol-edge);border-radius:10px;box-shadow:var(--sh-inset)}html[data-teema=oliivi] .status-strip:empty{display:none}html[data-teema=ruusuinen] #weather-chart svg text{fill:#7a3a55}html[data-teema=ruusuinen] #weather-chart .wx-label,html[data-teema=ruusuinen] #weather-chart .wx-icon{fill:#5a0016}html[data-teema=ruusuinen] #weather-chart .wx-percent{fill:#3b78b3}html[data-teema=ruusuinen] #weather-chart .wx-wind{fill:#7a3a55}html[data-teema=ruusuinen] #weather-chart .wx-mm{fill:#b0700f}html[data-teema=ruusuinen] #weather-chart svg{background:#fff7fb;border:1px solid #f3cfe0;border-radius:14px;box-shadow:inset 0 2px 5px rgba(190,90,130,.16)}html[data-teema=ruusuinen] #weather-chart rect[fill="#f4f7fb"]{fill:#ffffff;stroke:#d9a9bf;stroke-width:1}html[data-teema=ruusuinen] #weather-chart line{stroke:#d9a9bf}html[data-teema=ruusuinen] .status-strip{background:#fff7fb;color:#7a3a55;border:1px solid #f3cfe0;border-left:3px solid #ea8eab;border-radius:12px;box-shadow:var(--sh-inset)}html[data-teema=ruusuinen] .status-strip:empty{display:none}</style><style id="pulu-theme-ruusuinen">/* Teema Ruusuinen: Soft Pink, Cotton Candy, Pink, Bordeaux; Inter (html[data-teema=ruusuinen]). */
+html[data-teema=ruusuinen]{--bg:#f8d7e5;--surface:#fef1f7;--panel:#fbe3ee;--card:#fff7fb;--control:#fff7fb;--active:#fbd9e8;--line:#f2c7da;
+ --text:#5a0016;--muted:#9b5a73;--green:#c2457a;--mint-ink:#5a0016;
+ --rs-mint:#ffc9e2;--rs-mint2:#f9b3d3;--rs-sage:#e07a9e;--rs-sage2:#c95c86;--rs-deep:#9c2f5f;--rs-pink:#ffc9e2;--rs-pink2:#fff0f6;--rs-edge:#ea8eab;--rs-glow:rgba(234,142,171,.45);
+ --sh-raise:0 6px 16px rgba(190,90,130,.16),0 1px 3px rgba(190,90,130,.14),inset 0 1px 0 #fff;
+ --sh-low:0 3px 8px rgba(190,90,130,.14),inset 0 1px 0 #fff;
+ --sh-inset:inset 0 2px 5px rgba(190,90,130,.22),inset 0 -1px 0 rgba(255,255,255,.7)}
+html[data-teema=ruusuinen] body{background:radial-gradient(130% 90% at 20% 0%,#fde8f1 0%,#f8d7e5 55%,#f3c9db 100%) fixed;color:var(--text)}
+html[data-teema=ruusuinen] ::selection{background:var(--rs-mint)}
+html[data-teema=ruusuinen] small,html[data-teema=ruusuinen] .muted{color:var(--muted)}
+html[data-teema=ruusuinen] a{color:var(--rs-deep)}
+html[data-teema=ruusuinen] body>#pulu-topbar{background:linear-gradient(#fff4f9,#fde6f0);border-bottom:1px solid #f3cddd;box-shadow:0 3px 10px rgba(190,90,130,.12)}
+html[data-teema=ruusuinen] body #pulu-mobile-dock{background:linear-gradient(#fff4f9,#fce4ee);border-top:1px solid #f3cddd;box-shadow:0 -3px 12px rgba(190,90,130,.14)}
+html[data-teema=ruusuinen] body #pulu-topbar .top-card{background:var(--card);color:var(--text);border:1px solid #f5d3e2;border-radius:12px;box-shadow:var(--sh-low)}
+html[data-teema=ruusuinen] #connection{color:var(--rs-deep)}
+html[data-teema=ruusuinen] .panel{border:1px solid #f5d3e2;border-radius:18px;background:var(--panel);box-shadow:var(--sh-raise)}
+html[data-teema=ruusuinen] .pulu-card,html[data-teema=ruusuinen] #cloud-list li{background:linear-gradient(180deg,#fffafd,#fdeef5);border:1px solid #f5d3e2;border-radius:16px;box-shadow:var(--sh-raise);color:var(--text)}
+html[data-teema=ruusuinen] body #weather .pulu-card,html[data-teema=ruusuinen] body #weather .view-heading,html[data-teema=ruusuinen] body #calendar .pulu-card{border-radius:16px}
+html[data-teema=ruusuinen] #weather-hours,html[data-teema=ruusuinen] #weather-hour-list .wx-hour{border-color:#f5d3e2!important;background:var(--card)!important;color:var(--text)!important;border-radius:14px!important;box-shadow:var(--sh-low)}
+html[data-teema=ruusuinen] #weather-hours summary{color:var(--text)!important}
+html[data-teema=ruusuinen] .wx-hour time,html[data-teema=ruusuinen] .wx-hour .wx-hour-metrics{color:var(--muted)!important}
+html[data-teema=ruusuinen] .wx-hour .wx-hour-temp[data-cold],html[data-teema=ruusuinen] .wx-hour .wx-hour-rain{color:#4f86c6!important}
+html[data-teema=ruusuinen] dialog,html[data-teema=ruusuinen] dialog.pulu-ask{background:#fff7fb;color:var(--text);border:1px solid #f5d3e2;border-radius:18px;box-shadow:0 18px 50px rgba(140,40,80,.3)}
+html[data-teema=ruusuinen] dialog::backdrop{background:rgba(90,0,22,.35)}
+html[data-teema=ruusuinen] button,html[data-teema=ruusuinen] select{background:linear-gradient(180deg,#fffbfd,#fbe6ef);border:1px solid #f3c9da;border-radius:14px;box-shadow:var(--sh-low);color:var(--text);transition:box-shadow .15s,border-color .15s,background .15s}
+html[data-teema=ruusuinen] button:hover:not(:disabled){background:linear-gradient(180deg,#ffffff,#fdf0f6);border-color:#eab3c9}
+html[data-teema=ruusuinen] button:active:not(:disabled){box-shadow:var(--sh-inset);background:#f8dde9}
+html[data-teema=ruusuinen] button:focus-visible,html[data-teema=ruusuinen] select:focus-visible{outline:none;border-color:var(--rs-edge);box-shadow:0 0 0 2px var(--rs-mint),0 0 10px var(--rs-glow)}
+html[data-teema=ruusuinen] button:disabled{opacity:.5;box-shadow:none}
+html[data-teema=ruusuinen] button.primary,html[data-teema=ruusuinen] button.primary:hover:not(:disabled),html[data-teema=ruusuinen] #memory-entry summary{background:linear-gradient(180deg,var(--rs-sage),var(--rs-sage2));color:#fff;border-color:#b94e78;box-shadow:0 4px 10px rgba(190,70,120,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-teema=ruusuinen] #nav button[aria-current=true],html[data-teema=ruusuinen] #slots button[aria-pressed=true],html[data-teema=ruusuinen] #task-scope button[aria-pressed=true],html[data-teema=ruusuinen] body #weather #weather-days button[aria-pressed=true],html[data-teema=ruusuinen] #cal-grid>button[aria-pressed=true],html[data-teema=ruusuinen] #cloud-days label:has(input:checked),html[data-teema=ruusuinen] #settings-tabs [aria-selected=true]{background:linear-gradient(180deg,#ffd6e9,var(--rs-mint));color:#5a0016;border-color:var(--rs-edge);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 1px rgba(234,142,171,.6),0 0 12px var(--rs-glow)}
+html[data-teema=ruusuinen] body #pulu-mobile-dock .dock-tab,html[data-teema=ruusuinen] body #pulu-mobile-dock .dock-tab.dock-center,html[data-teema=ruusuinen] body #pulu-mobile-dock .dock-tab.dock-center:hover:not(:disabled){margin:0;min-height:54px;background:transparent;box-shadow:none;border:0;border-radius:12px;color:var(--muted);font-size:11px;font-weight:600}
+html[data-teema=ruusuinen] body #pulu-mobile-dock .dock-tab.dock-center svg{width:24px;height:24px}
+html[data-teema=ruusuinen] body #pulu-mobile-dock .dock-tab[aria-current=true],html[data-teema=ruusuinen] body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true]{color:var(--rs-deep);border:0;box-shadow:none}
+html[data-teema=ruusuinen] body #pulu-mobile-dock .dock-tab[aria-current=true] span::after,html[data-teema=ruusuinen] body #pulu-mobile-dock .dock-tab.dock-center[aria-current=true] span::after{display:block;background:var(--rs-sage);box-shadow:0 0 8px var(--rs-glow)}
+html[data-teema=ruusuinen] #chat-mic[aria-pressed=true]{border-color:var(--rs-edge);background:var(--rs-mint);animation-name:pulu-mic-ruusu}
+@keyframes pulu-mic-ruusu{0%,100%{box-shadow:0 0 0 0 rgba(234,142,171,0)}50%{box-shadow:0 0 0 5px rgba(234,142,171,.45)}}
+html[data-teema=ruusuinen] input,html[data-teema=ruusuinen] textarea{background:#fff4f9;border:1px solid #f3c9da;border-radius:14px;box-shadow:var(--sh-inset);color:var(--text)}
+html[data-teema=ruusuinen] input::placeholder,html[data-teema=ruusuinen] textarea::placeholder{color:#c08aa1}
+html[data-teema=ruusuinen] input:focus,html[data-teema=ruusuinen] textarea:focus{outline:none;border-color:var(--rs-edge);box-shadow:var(--sh-inset),0 0 0 2px var(--rs-mint),0 0 10px var(--rs-glow)}
+html[data-teema=ruusuinen] input[type=checkbox],html[data-teema=ruusuinen] input[type=radio],html[data-teema=ruusuinen] input[type=range]{accent-color:var(--rs-sage);box-shadow:none}
+html[data-teema=ruusuinen] #task-list li,html[data-teema=ruusuinen] #shop-list li,html[data-teema=ruusuinen] #cal-upcoming article{background:linear-gradient(180deg,#fffafd,#fdeef5);border:1px solid #f5d3e2;border-radius:14px;box-shadow:var(--sh-low);color:var(--text)}
+html[data-teema=ruusuinen] #task-list li.task-lifted{background:#fff;border-color:var(--rs-edge);box-shadow:0 12px 26px rgba(140,40,80,.28),0 0 12px var(--rs-glow)}
+html[data-teema=ruusuinen] #task-list li.task-press{background:#fbe3ee}
+html[data-teema=ruusuinen] .bubble{background:var(--card);color:var(--text);border:1px solid #f5d3e2;border-radius:18px;box-shadow:var(--sh-low)}
+html[data-teema=ruusuinen] .bubble.user{background:linear-gradient(180deg,#ffe0ee,#ffd0e5);border-color:#f2a9c6}
+html[data-teema=ruusuinen] .bubble pre{background:#fbe6ef;border-radius:10px}
+html[data-teema=ruusuinen] .bubble a{color:var(--rs-deep)}
+html[data-teema=ruusuinen] #shopping .shop-item{border:1px solid #f3c9da;background:linear-gradient(180deg,#fffbfd,#fbefea);color:var(--text);box-shadow:var(--sh-raise)}
+html[data-teema=ruusuinen] #shopping .shop-item[aria-pressed=true]{background:linear-gradient(180deg,#e07a9e,#c95c86);border-color:#b94e78;color:#fff;box-shadow:0 5px 12px rgba(190,70,120,.35),inset 0 1px 0 rgba(255,255,255,.4),0 0 12px var(--rs-glow)}
+html[data-teema=ruusuinen] body #cal-grid{gap:5px}
+html[data-teema=ruusuinen] body #cal-grid>button{border:1px solid #f5d3e2;border-radius:12px;background:linear-gradient(180deg,#fffbfd,#fbf0eb);color:var(--text);box-shadow:var(--sh-low)}
+html[data-teema=ruusuinen] body #cal-grid>span.cal-blank{border-radius:12px;background:transparent}
+html[data-teema=ruusuinen] body #cal-grid>button.cal-other{background:#f8e1eb;color:var(--muted);box-shadow:none}
+html[data-teema=ruusuinen] body #cal-grid>button.cal-marked{background:linear-gradient(180deg,#ece6fb,#ddd4f6)}
+html[data-teema=ruusuinen] body #cal-grid>button.cal-marked.cal-family{background:linear-gradient(180deg,#dcf3e7,#c6eadb)}
+html[data-teema=ruusuinen] body #cal-grid>button[aria-pressed=true]{border-style:solid}
+html[data-teema=ruusuinen] body #cal-grid>button:focus-visible::after,html[data-teema=ruusuinen] body #cal-grid>button[aria-current=date]::after,html[data-teema=ruusuinen] body #cal-grid>button.cal-important::after{border-radius:12px;border-width:2px}
+html[data-teema=ruusuinen] body #cal-grid>button[aria-current=date]::after{border-color:var(--rs-sage);box-shadow:0 0 10px var(--rs-glow)}
+html[data-teema=ruusuinen] body #cal-grid>button[aria-current=date]{color:var(--rs-deep);font-weight:700}
+html[data-teema=ruusuinen] body #cal-grid>button.cal-important::after{border-color:#e9a94a}
+html[data-teema=ruusuinen] .cal-tick.cal-family{background:var(--rs-sage)}
+html[data-teema=ruusuinen] #imp-alert{background:linear-gradient(180deg,#ffd6e9,#ffc9e2);color:#5a0016;border:1px solid var(--rs-edge);border-radius:16px;box-shadow:0 8px 22px rgba(140,40,80,.25)}
+html[data-teema=ruusuinen] #pulu-remote{background:#fff7fb;color:var(--text);border:1px solid #f5d3e2;border-radius:14px;box-shadow:var(--sh-raise)}
+html[data-teema=ruusuinen] .view-ico svg,html[data-teema=ruusuinen] .nav-ico svg{color:var(--rs-sage)}
+html[data-teema=ruusuinen] #pulu-sync[data-bad="1"]{color:#c0544a}
+html[data-teema=ruusuinen] ::-webkit-scrollbar{width:10px;height:10px}
+html[data-teema=ruusuinen] ::-webkit-scrollbar-thumb{background:#f0bcd2;border-radius:8px;border:2px solid var(--bg)}
+html[data-teema=ruusuinen] ::-webkit-scrollbar-track{background:transparent}
+html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,system-ui,sans-serif}html[data-teema=ruusuinen] h1,html[data-teema=ruusuinen] h2{letter-spacing:-.01em}</style></body></html>
