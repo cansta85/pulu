@@ -35,7 +35,7 @@
       "name": "Puhu Pululle",
       "short_name": "Puhu",
       "description": "Avaa Pulun ja aloittaa kuuntelun",
-      "url": "./?avaa=puhu",
+      "url": "./#avaa=puhu",
       "icons": [
         {
           "src": "icon-192.png",
@@ -47,7 +47,7 @@
     {
       "name": "Ostoslista",
       "short_name": "Ostoslista",
-      "url": "./?avaa=ostoslista",
+      "url": "./#avaa=ostoslista",
       "icons": [
         {
           "src": "icon-192.png",
@@ -59,7 +59,7 @@
     {
       "name": "Kalenteri",
       "short_name": "Kalenteri",
-      "url": "./?avaa=kalenteri",
+      "url": "./#avaa=kalenteri",
       "icons": [
         {
           "src": "icon-192.png",
@@ -71,7 +71,7 @@
     {
       "name": "Muistettavat",
       "short_name": "Muistettavat",
-      "url": "./?avaa=muistettavat",
+      "url": "./#avaa=muistettavat",
       "icons": [
         {
           "src": "icon-192.png",

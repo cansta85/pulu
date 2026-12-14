@@ -71,8 +71,9 @@ function frameUrl(){const url=saved(),a=savedUser();return a?url+'?u='+encodeURI
 const ACTIONS=['puhu','ostoslista','kalenteri','muistettavat'];
 let pendingAction=null,puluPort=null,lastLaunch='',lastLaunchAt=0;
 function parseLaunch(href){
-  let q;try{q=new URL(href,location.href).searchParams;}catch(_){return null;}
-  const avaa=q.get('avaa');
+  let q,h;try{const x=new URL(href,location.href);q=x.searchParams;h=new URLSearchParams(x.hash.slice(1));}catch(_){return null;}
+  // Pikakuvake käyttää #avaa=…: Android vaihtaa jo auki olevassa sovelluksessa vain #-osan eikä lataa sivua uudelleen.
+  const avaa=h.get('avaa')||q.get('avaa');
   if(ACTIONS.includes(avaa))return {avaa};
   const parts=['title','text','url'].map(k=>String(q.get(k)||'').trim()).filter(Boolean);
   if(!parts.length)return null;
@@ -92,8 +93,14 @@ function launch(href){
   if(!a)return;
   pendingAction=a;deliverAction();
 }
-launch(location.href);
-if(['avaa','title','text','url'].some(k=>new URLSearchParams(location.search).has(k)))history.replaceState(null,'',location.pathname+location.hash);
+function clearLaunchUrl(){
+  const q=['avaa','title','text','url'].some(k=>new URLSearchParams(location.search).has(k));
+  const h=new URLSearchParams(location.hash.slice(1)).has('avaa');
+  if(q||h)history.replaceState(null,'',location.pathname+(h?'':location.hash));
+}
+launch(location.href);clearLaunchUrl();
+// Seuraava pikakuvake on taas eri osoite (#avaa=…), joten Android tekee #-siirtymän eikä uudelleenlatausta.
+addEventListener('hashchange',()=>{launch(location.href);clearLaunchUrl();});
 // Jo avoinna oleva sovellus (launch_handler focus-existing): ei ladata Pulua uudelleen.
 if('launchQueue' in window)window.launchQueue.setConsumer(p=>{if(p&&p.targetURL)launch(p.targetURL);});
 addEventListener('message',e=>{
@@ -129,7 +136,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=8;
+const SHELL_VERSION=9;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* Kuuntelu jatkuu taukojen yli: selain lopettaa tunnistuksen hiljaisuuteen, joten se käynnistetään
