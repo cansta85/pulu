@@ -27,6 +27,8 @@ button.primary{background:#2f6447;border-color:#50a878}
 #err{color:#f2b84b;min-height:1.4em}
 #wait .card{text-align:center}
 #wait img{float:none;margin:0 auto 8px;display:block}
+#load-time{position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translateX(-50%);max-width:94vw;background:#1f5f3a;color:#fff;border-radius:8px;padding:5px 12px;font-size:13px;line-height:1.4;box-shadow:0 2px 10px #0008;cursor:pointer;white-space:pre-line}
+#load-time[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -34,6 +36,7 @@ button.primary{background:#2f6447;border-color:#50a878}
   allow="fullscreen; clipboard-read; clipboard-write; microphone; autoplay; screen-wake-lock; local-network-access; local-network"
   allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 
+<div id="load-time" role="status" hidden></div>
 <div id="wait" hidden><div class="card"><img src="icon-192.png" alt=""><h1>Pulu käynnistyy…</h1>
 <p id="wait-text">Ladataan Pulua Google Apps Scriptistä.</p>
 <div class="row" style="justify-content:center"><button id="wait-settings" type="button">Vaihda osoite</button></div></div></div>
@@ -69,7 +72,7 @@ function frameUrl(){const url=saved(),a=savedUser();return a?url+'?u='+encodeURI
 /* Pikakuvakkeet (?avaa=puhu|ostoslista|kalenteri|muistettavat) ja Androidin jakaminen (?title=&text=&url=).
    Pyyntö välitetään Pululle, kun se on kertonut olevansa valmis (hello). Osoiteriviltä parametrit poistetaan. */
 const ACTIONS=['puhu','ostoslista','kalenteri','muistettavat'];
-let pendingAction=null,puluPort=null,lastLaunch='',lastLaunchAt=0;
+let pendingAction=null,puluPort=null,lastLaunch='',lastLaunchAt=0,pendingPuhu=false;
 function parseLaunch(href){
   let q,h;try{const x=new URL(href,location.href);q=x.searchParams;h=new URLSearchParams(x.hash.slice(1));}catch(_){return null;}
   // Pikakuvake käyttää #avaa=…: Android vaihtaa jo auki olevassa sovelluksessa vain #-osan eikä lataa sivua uudelleen.
@@ -92,7 +95,7 @@ function launch(href){
   const a=parseLaunch(href);
   if(!a)return;
   // Android lataa Pulun aina uudelleen pikakuvakkeesta: puhelimessa nauhoitus alkaa heti kuoressa (ks. preRecord).
-  if(a.avaa==='puhu')setTimeout(preRecord,0);
+  if(a.avaa==='puhu'){pendingPuhu=true;setTimeout(preRecord,0);}
   pendingAction=a;deliverAction();
 }
 function clearLaunchUrl(){
@@ -108,7 +111,7 @@ if('launchQueue' in window)window.launchQueue.setConsumer(p=>{if(p&&p.targetURL)
 addEventListener('message',e=>{
   const d=e.data;
   if(!d||d.pulu!=='shell'||d.cmd!=='hello'||!e.source||!PULU_ORIGIN.test(e.origin))return;
-  puluPort={source:e.source,origin:e.origin};deliverAction();
+  puluPort={source:e.source,origin:e.origin};loadMeasured(d);deliverAction();
 });
 function showSetup(msg){
   clearTimeout(waitTimer);
@@ -116,6 +119,30 @@ function showSetup(msg){
   $('url').value=saved();$('cancel').hidden=!saved();$('err').textContent=msg||'';
   $('url').focus();
 }
+/* Latausmittari: aika kuoren käynnistyksestä siihen, kun Pulu on valmis (hello). Jos Pulu kertoo oman aloitushetkensä
+   (t0 = performance.timeOrigin), aika jaetaan: Google (Apps Script + kehykset) ja Pulu (sivun lataus ja käynnistys).
+   Näytetään hetken ylhäällä; napautus näyttää 10 viimeisintä, toinen sulkee. Ajat vain tähän laitteeseen. */
+const LOAD_KEY='pulu-kuori-lataus-v1';
+const T={frame:0,done:false,hide:0};
+const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
+function loadLog(){try{const a=JSON.parse(localStorage.getItem(LOAD_KEY)||'[]');return Array.isArray(a)?a:[];}catch(_){return [];}}
+function loadLine(x){return sec(x.total)+(x.google!=null?' (Google '+sec(x.google)+', Pulu '+sec(x.pulu)+')':'')+(x.puhu?' · Puhu':'');}
+function loadMeasured(d){
+  if(T.done||!T.frame)return;T.done=true;
+  const now=performance.now(), x={at:Date.now(),total:Math.round(now)};
+  const t0=Number(d&&d.t0),t=Number(d&&d.t);
+  if(t0>0&&t>=0){const start=t0-performance.timeOrigin;if(start>=T.frame&&start<=now){x.google=Math.round(start-T.frame);x.pulu=Math.round(now-start);}}
+  if(pendingPuhu)x.puhu=1;
+  const log=[x,...loadLog()].slice(0,20);try{localStorage.setItem(LOAD_KEY,JSON.stringify(log));}catch(_){}
+  const el=$('load-time');el.textContent='Pulu valmis '+loadLine(x);el.hidden=false;el.dataset.open='';
+  clearTimeout(T.hide);T.hide=setTimeout(()=>{el.hidden=true;},6000);
+}
+$('load-time').onclick=()=>{
+  const el=$('load-time');clearTimeout(T.hide);
+  if(el.dataset.open){el.hidden=true;return;}
+  el.dataset.open='1';el.textContent='Latausajat (uusin ensin):\n'+loadLog().slice(0,10).map(x=>new Date(x.at).toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit'})+'  '+loadLine(x)).join('\n');
+  T.hide=setTimeout(()=>{el.hidden=true;},20000);
+};
 function openPulu(){
   const url=saved();
   if(!url)return showSetup();
@@ -125,7 +152,7 @@ function openPulu(){
   frame.onload=()=>{clearTimeout(waitTimer);$('wait').hidden=true;frame.hidden=false;frame.focus();};
   waitTimer=setTimeout(()=>{$('wait-text').textContent='Lataus kestää. Jos Pulu ei aukea, tarkista osoite ja että olet kirjautunut Googleen tässä selaimessa.';},20000);
   const src=frameUrl();
-  if(frame.src!==src)frame.src=src;
+  if(frame.src!==src){frame.src=src;if(!T.frame)T.frame=performance.now();}
 }
 $('setup').onsubmit=e=>{
   e.preventDefault();
@@ -138,7 +165,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=10;
+const SHELL_VERSION=11;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* Kuuntelu jatkuu taukojen yli: selain lopettaa tunnistuksen hiljaisuuteen, joten se käynnistetään
