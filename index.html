@@ -91,6 +91,8 @@ function launch(href){
   if(href===lastLaunch&&Date.now()-lastLaunchAt<2000)return;lastLaunch=href;lastLaunchAt=Date.now();
   const a=parseLaunch(href);
   if(!a)return;
+  // Android lataa Pulun aina uudelleen pikakuvakkeesta: puhelimessa nauhoitus alkaa heti kuoressa (ks. preRecord).
+  if(a.avaa==='puhu')setTimeout(preRecord,0);
   pendingAction=a;deliverAction();
 }
 function clearLaunchUrl(){
@@ -136,7 +138,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=9;
+const SHELL_VERSION=10;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* Kuuntelu jatkuu taukojen yli: selain lopettaa tunnistuksen hiljaisuuteen, joten se käynnistetään
@@ -200,6 +202,24 @@ async function record(reply){
   ctl.timer=setTimeout(()=>ctl.stop(),RECORD_MAX_MS);
   reply({type:'start',mode:'record'});
 }
+/* Puhu-pikakuvake puhelimessa: nauhoitus alkaa heti, kun kuori aukeaa, eikä odota Pulun latautumista.
+   Viestit jonotetaan; kun Pulu pyytää nauhoitusta (record), se saa käynnissä olevan nauhoituksen alusta asti. */
+const PRE_MAX_MS=120000;
+let preTimer=0;
+function preRecord(){
+  if(!MOBILE||recording||speech)return;
+  const queue=[];let target=null;
+  const reply=msg=>{
+    if(target)return target(msg);
+    queue.push(msg);
+    if(msg.type==='start')$('wait-text').textContent='Nauhoitus käynnissä – puhu nyt. Pulu latautuu…';
+    if(msg.type==='error')$('wait-text').textContent='Mikki ei käynnistynyt. Paina mikkiä, kun Pulu aukeaa.';
+  };
+  record(reply);
+  const ctl=recording;if(!ctl)return;
+  ctl.adopt=fn=>{target=fn;clearTimeout(preTimer);ctl.adopt=null;queue.splice(0).forEach(fn);};
+  clearTimeout(preTimer);preTimer=setTimeout(()=>{if(recording===ctl&&ctl.adopt)ctl.abort();},PRE_MAX_MS);
+}
 addEventListener('message',e=>{
   const d=e.data;
   if(!d||d.pulu!=='mic'||!e.source)return;
@@ -211,7 +231,9 @@ addEventListener('message',e=>{
   const reply=msg=>{try{e.source.postMessage(Object.assign({pulu:'mic',v:SHELL_VERSION},msg),e.origin);}catch(_){}};
   if(d.cmd==='stop'){if(speech)speech.stop();if(recording)recording.stop();return;}
   if(d.cmd==='cancel'){if(speech)speech.abort();if(recording)recording.abort();return;}
-  if(d.cmd==='record'){reply({type:'ack'});if(speech)speech.abort();if(recording)recording.abort();record(reply);return;}
+  if(d.cmd==='record'){reply({type:'ack'});if(speech)speech.abort();
+    if(recording&&recording.adopt){recording.adopt(reply);return;}
+    if(recording)recording.abort();record(reply);return;}
   if(d.cmd!=='start')return;
   reply({type:'ack'});
   if(!SR){reply({type:'error',error:'unsupported'});reply({type:'end'});return;}
