@@ -387,6 +387,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Korttien välit säänäkymässä: tunti- ja päiväkortit eivät ole kiinni toisissaan. */
 #weather #weather-hour-list{gap:8px!important}#weather #weather-hour-list .wx-hour[data-saa]{padding-left:10px!important;padding-right:10px!important}
 #weather #weather-hours[open] summary{border-bottom:0!important}
+/* Nyt-laatikko: iso sääkuvake astemäärän vieressä. Vaaleissa teemoissa aurinko/salama ja lumihiutaleet tummemmalla, jotta erottuvat. */
+#weather .weather-now strong{display:flex;align-items:center;white-space:nowrap}#weather .weather-now .wx-now-icon{display:block;flex:none;width:52px;height:52px;margin:0 10px 0 0}@media (max-width:850px){#weather .weather-now .wx-now-icon{width:40px;height:40px;margin-right:6px}#weather .weather-now strong{font-size:min(25px,6vw)!important;min-width:0}}
+html[data-teema=vaahtokarkki] .pulu-wx-icon .wx-sun,html[data-teema=ruusuinen] .pulu-wx-icon .wx-sun{stroke:#d99100}
+html[data-teema=vaahtokarkki] .pulu-wx-icon .wx-snow,html[data-teema=ruusuinen] .pulu-wx-icon .wx-snow{stroke:#5b8fd0}
 /* Säähäive neutraalin pohjan päällä: punertava teemapohja ei saa tehdä sinisestä violettia. */
 html[data-teema=ruusuinen],html[data-teema=vaahtokarkki]{--saa-pohja:#fff}html[data-teema=punainen]{--saa-pohja:#25272c}
 #weather #weather-days{gap:8px!important}@media (max-width:850px){#weather #weather-days{gap:5px!important}}#weather #weather-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#weather #weather-days button{min-height:60px;border-radius:6px;line-height:1.2}#weather #weather-days button[aria-pressed=true]{border-color:var(--green);background:var(--active)}.pulu-wx-day-icon{display:block;font-size:18px}.pulu-wx-day-range{display:block;font-size:12px}#weather .weather-plot{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}#weather-chart svg{background:var(--panel);border-radius:6px}#weather-gps{border-color:var(--green)}#weather-status{margin:5px 0;padding:4px 8px;min-height:0}#weather .view-heading{margin-bottom:5px;padding-bottom:5px}
@@ -1853,17 +1857,17 @@ function puluWeatherIcon(code,x,y,size=24){
  icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('width',size);icon.setAttribute('height',size);
  icon.setAttribute('class','pulu-wx-icon');icon.setAttribute('aria-hidden','true');
  if(x!=null){icon.setAttribute('x',x);icon.setAttribute('y',y);}
- const path=(d,stroke,fill='none')=>{
- const node=document.createElementNS(ns,'path');node.setAttribute('d',d);node.setAttribute('stroke',stroke);
+ const path=(d,stroke,fill='none',cls='')=>{
+ const node=document.createElementNS(ns,'path');node.setAttribute('d',d);node.setAttribute('stroke',stroke);if(cls)node.setAttribute('class',cls);
  node.setAttribute('fill',fill);node.setAttribute('stroke-width','1.6');node.setAttribute('stroke-linecap','round');node.setAttribute('stroke-linejoin','round');icon.append(node);
  };
  const c=Number(code), snow=[71,73,75,77,85,86].includes(c);
  if(!Number.isFinite(c)){path('M10 12h4','#b5c2cf');return icon;}
- if(c<=2){path('M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z','#ffd266');}
+ if(c<=2){path('M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z','#ffd266','none','wx-sun');}
  if(c>=2){path('M6 16a3.5 3.5 0 0 1-.4-7 5 5 0 0 1 9.4-1.4 4.2 4.2 0 1 1 2.8 8.4Z','#c7d5e2','#8e9eaf');}
- if(snow)path('M7 18v4m-2-2h4m7-2v4m-2-2h4','#eaf5ff');
+ if(snow)path('M7 18v4m-2-2h4m7-2v4m-2-2h4','#eaf5ff','none','wx-snow');
  else if(c===45||c===48)path('M5 19h14M8 22h8','#c7d5e2');
- else if(c>=95)path('M13 16l-3 4h3l-2 3','#ffd266');
+ else if(c>=95)path('M13 16l-3 4h3l-2 3','#ffd266','none','wx-sun');
  else if(c>=51)path('M8 18l-1 3m6-3-1 3m6-3-1 3','#72baff');
  return icon;
 }
@@ -1959,8 +1963,10 @@ function weatherRender(){
  renderWeatherControls();
  if(!weatherData)return;
  const {current:c,days}=weatherData.forecast;
- const now=$('weather-now');now.replaceChildren(el('strong',weatherUnit(c.temperature_2m,'°C')),
- el('span',weatherText(c.weather_code)),el('span','Tuntuu '+weatherUnit(c.apparent_temperature,'°C')),
+ const now=$('weather-now');const nowTemp=el('strong',weatherUnit(c.temperature_2m,'°C')),nowIcon=puluWeatherIcon(c.weather_code,null,null,52);
+ nowIcon.classList.add('wx-now-icon');nowTemp.prepend(nowIcon);
+ now.replaceChildren(nowTemp,
+ el('span',(weatherCodes[c.weather_code]||['Säätila ei tiedossa'])[0]),el('span','Tuntuu '+weatherUnit(c.apparent_temperature,'°C')),
  el('span','Tuuli '+weatherUnit(c.wind_speed_10m,'m/s')));
  puluSaaMerkki(now,c.temperature_2m);
  weatherIndex=Math.min(weatherIndex,days.length-1);
