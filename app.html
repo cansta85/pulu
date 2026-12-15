@@ -2159,8 +2159,14 @@ function calIsoWeek(monday){
  const yearStart=Date.UTC(thursday.getUTCFullYear(),0,1);
  return 1+Math.floor((thursday.getTime()-yearStart)/(7*calDayMs));
 }
+/* Alle vuorokauden tapahtuma (kellonaika, kesto < 24 h) piirretään lyhyenä viivana, myös yön yli jatkuva. */
+function calIsShort(span){
+ if(!span||!span.time)return false;
+ const a=Date.parse(span.raw?.start?.dateTime||''),b=Date.parse(span.raw?.end?.dateTime||'');
+ return span.first===span.last||(isFinite(a)&&isFinite(b)&&b-a<calDayMs);
+}
 function calBarLanes(events, previous){
- const spans=events.map(({span})=>span).filter(span=>span&&span.first!==span.last);
+ const spans=events.map(({span})=>span).filter(span=>span&&span.first!==span.last&&!calIsShort(span));
  const lanes=previous.map(span=>spans.includes(span)?span:null);
  for(const span of spans){
  if(lanes.includes(span))continue;
@@ -2175,7 +2181,7 @@ function calIsFamily(row){
  return /perhe|family/i.test(String(cal.name||'')+' '+String(cal.id||''));
 }
 function calAppendBars(button, events, lanes, key){
- const singles=events.filter(({span})=>!span||span.first===span.last);
+ const singles=events.filter(({span})=>!span||span.first===span.last||calIsShort(span));
  for(let i=0;i<lanes.length;i++){
  const span=lanes[i];
  if(!span&&!singles.length)continue;
@@ -2183,11 +2189,13 @@ function calAppendBars(button, events, lanes, key){
  const start=!span||span.first===key, end=!span||span.last===key;
  const bar=el('span');bar.className='cal-tick';
  if(calIsFamily(span||single))bar.classList.add('cal-family');
+ const short=!span&&calIsShort(single?.span);
  if(!span)bar.classList.add('cal-single');
+ if(short)bar.classList.add('cal-short');
  if(start)bar.classList.add('cal-start');
  if(end)bar.classList.add('cal-end');
- bar.style.setProperty('--cal-start',span?(start?'7px':'0px'):'17%');
- bar.style.setProperty('--cal-end',span?(end?'7px':'0px'):'17%');
+ bar.style.setProperty('--cal-start',span?(start?'7px':'0px'):short?'35%':'17%');
+ bar.style.setProperty('--cal-end',span?(end?'7px':'0px'):short?'35%':'17%');
  bar.style.setProperty('--cal-lane',i===0?'9px':'2px');
  bar.setAttribute('aria-hidden','true');button.append(bar);
  }
