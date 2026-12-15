@@ -732,9 +732,9 @@ function puluPgp(){
 }
 
 /* Puhe: Python-Pulun espeak korvataan selaimen puhesynteesillä. */
-function puluSpeak(text,statusId='chat-status'){
+function puluSpeak(text,statusId='chat-status',btn=null){
  const clean=String(text).replace(/\[[^\]]*•[^\]]*\]\s*$/,'').replace(/[#*_`>]/g,'');
- return puluPlaySpeech(clean,{status:$(statusId)});
+ return puluPlaySpeech(clean,{status:$(statusId),btn});
 }
 
 
@@ -3690,9 +3690,39 @@ const puluVoiceId=v=>JSON.stringify([v.voiceURI,v.name,v.lang]);
 function puluFinnishVoices(){
  return window.speechSynthesis?.getVoices().filter(v=>/^fi(?:[-_]|$)/i.test(v.lang)) || [];
 }
-function puluStopSpeech(){
+/* Lukemisen tila: Lue ääneen -nappi näyttää lukiessa Tauko ja tauolla Jatka. Puhelimen mediaohjaimet (lukitusnäyttö) samaan tilaan. */
+let puluSpeechState='idle',puluSpeechBtn=null,puluSpeechCtl=null,puluResumeWaiters=[];
+function puluSpeechSet(state,btn){
+ if(btn!==undefined&&btn!==puluSpeechBtn){if(puluSpeechBtn&&puluSpeechBtn.dataset.label)puluSpeechBtn.textContent=puluSpeechBtn.dataset.label;puluSpeechBtn=btn;}
+ puluSpeechState=state;
+ const b=puluSpeechBtn;
+ if(b){if(!b.dataset.label)b.dataset.label=b.textContent;b.textContent=state==='playing'?'Tauko':state==='paused'?'Jatka':b.dataset.label;b.setAttribute('aria-pressed',String(state==='playing'));}
+ if(state==='idle'){puluSpeechCtl=null;if(b&&b.dataset.label)b.textContent=b.dataset.label;puluSpeechBtn=null;}
+ if(state!=='paused'){const w=puluResumeWaiters;puluResumeWaiters=[];w.forEach(f=>f());}
+ const ms=navigator.mediaSession;
+ if(ms){try{
+  if(state==='idle'){ms.playbackState='none';}
+  else{
+   if(window.MediaMetadata&&!ms.metadata)ms.metadata=new MediaMetadata({title:'Lue ääneen',artist:'Pulu'});
+   ms.playbackState=state==='playing'?'playing':'paused';
+   ms.setActionHandler('play',()=>puluSpeechResume());ms.setActionHandler('pause',()=>puluSpeechPause());
+   try{ms.setActionHandler('stop',()=>puluStopSpeech());}catch(_){}
+  }
+ }catch(_){}}
+}
+function puluSpeechPause(){if(puluSpeechState!=='playing'||!puluSpeechCtl)return;puluSpeechSet('paused');try{puluSpeechCtl.pause();}catch(_){}}
+function puluSpeechResume(){if(puluSpeechState!=='paused'||!puluSpeechCtl)return;const c=puluSpeechCtl;puluSpeechSet('playing');try{c.resume();}catch(_){}}
+const puluWhilePaused=()=>puluSpeechState==='paused'?new Promise(r=>puluResumeWaiters.push(r)):Promise.resolve();
+/* Sama nappi: ensimmäinen painallus aloittaa, sitten Tauko/Jatka. */
+function puluSpeechToggle(btn,start){
+ if(puluSpeechBtn===btn&&puluSpeechState==='playing')return puluSpeechPause();
+ if(puluSpeechBtn===btn&&puluSpeechState==='paused')return puluSpeechResume();
+ return start();
+}
+function puluStopSpeech(restart){
  const status=puluSpeechStatus;
  puluReaderCurrent=null;puluSpeechStatus=null;puluSpeechRun++;
+ if(restart!==true)puluSpeechSet('idle');
  try{window.speechSynthesis?.cancel();}catch(_){}
  try{puluAudio&&puluAudio.pause();}catch(_){}
  if(puluAudioStop){const f=puluAudioStop;puluAudioStop=null;f();}
@@ -3752,17 +3782,20 @@ function puluSpeechChunks(text){
  if(cur.trim())out.push(cur.trim());
  return out;
 }
-async function puluAzureSpeech(text,{status,rate,selected,quiet}){
- puluStopSpeech();
+async function puluAzureSpeech(text,{status,rate,selected,quiet,btn}){
+ puluStopSpeech(true);
  const run=++puluSpeechRun,voice=puluVoiceChoice.slice(6),chunks=puluSpeechChunks(text),a=puluAudioEl();
  puluReaderCurrent={azure:true};puluSpeechStatus=status;$('read-stop').disabled=status.id!=='read-status';
+ let mid=false;
+ puluSpeechSet('playing',btn||null);
+ puluSpeechCtl={pause(){if(mid)try{a.pause();}catch(_){}},resume(){if(mid)try{const pr=a.play();if(pr)pr.catch(()=>{});}catch(_){}}};
  status.textContent=quiet?'':'Haetaan Microsoftin puheääntä...';
  const get=t=>{const pr=serverCall('puluTts',{text:t,voice,rate});pr.catch(()=>{});return pr;};
  const fallback=(i,why)=>{
   if(run!==puluSpeechRun)return false;
   puluSpeechStatus=null;
   const rest=chunks.slice(i).join(' ');
-  return puluPlaySpeech(rest,{status,rate,selected,forceLocal:true,note:' Microsoftin ääni ei toiminut ('+why+'), joten luettiin laitteen äänellä.'});
+  return puluPlaySpeech(rest,{status,rate,selected,btn,forceLocal:true,note:' Microsoftin ääni ei toiminut ('+why+'), joten luettiin laitteen äänellä.'});
  };
  let pending=get(chunks[0]);
  for(let i=0;i<chunks.length;i++){
@@ -3773,31 +3806,35 @@ async function puluAzureSpeech(text,{status,rate,selected,quiet}){
   const bin=atob(String(r&&r.audio||'')),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
   const url=URL.createObjectURL(new Blob([u8],{type:r.mime||'audio/mpeg'}));
   if(i===0&&!quiet)status.textContent=(selected?'Luetaan valintaa':'Luetaan tekstiä')+' Microsoftin äänellä...';
+  await puluWhilePaused();
+  if(run!==puluSpeechRun){URL.revokeObjectURL(url);return false;}
   const ok=await new Promise(res=>{
    puluAudioStop=()=>res(null);
    a.onended=()=>res(true);a.onerror=()=>res(false);
-   a.src=url;
-   try{const pr=a.play();if(pr)pr.catch(()=>res(false));}catch(_){res(false);}
+   a.src=url;mid=true;
+   try{const pr=a.play();if(pr)pr.catch(()=>{if(puluSpeechState!=='paused')res(false);});}catch(_){res(false);}
   });
-  puluAudioStop=null;a.onended=a.onerror=null;URL.revokeObjectURL(url);
+  mid=false;puluAudioStop=null;a.onended=a.onerror=null;URL.revokeObjectURL(url);
   if(ok===null||run!==puluSpeechRun)return false;
   if(!ok)return fallback(i,'soitto estettiin');
  }
  puluReaderCurrent=null;puluSpeechStatus=null;$('read-stop').disabled=true;status.textContent=quiet?'':'Luettu loppuun.';
+ puluSpeechSet('idle');
  return true;
 }
-async function puluPlaySpeech(text,{status,rate=1,selected=false,forceLocal=false,note:extra=''}){
+async function puluPlaySpeech(text,{status,rate=1,selected=false,forceLocal=false,note:extra='',btn=null}){
  /* Keskustelussa ei näytetä lukemisen etenemistä eikä ääniohjeita, vain virheet. */
  const quiet=status.id==='chat-status';
  text=text.trim();
  if(!text){status.textContent='Liitä tai kirjoita ensin tekstiä.';return false;}
- if(!forceLocal&&puluHasServer&&puluVoiceChoice.startsWith('azure:'))return puluAzureSpeech(text,{status,rate,selected,quiet});
+ if(!forceLocal&&puluHasServer&&puluVoiceChoice.startsWith('azure:'))return puluAzureSpeech(text,{status,rate,selected,quiet,btn});
  const synth=window.speechSynthesis;
  if(!synth||!window.SpeechSynthesisUtterance){status.textContent='Selain ei tue puhetoistoa.';return false;}
  const online=!forceLocal&&puluVoiceChoice!=='local'&&!puluVoiceChoice.startsWith('azure:');
  const busy=synth.speaking||synth.pending;
- puluStopSpeech();
+ puluStopSpeech(true);
  const run=++puluSpeechRun;
+ puluSpeechSet('playing',btn);
  let voice=puluPickVoice(online);
  if(!voice){
  status.textContent=quiet?'':'Valmistellaan puheääntä...';
@@ -3815,10 +3852,12 @@ async function puluPlaySpeech(text,{status,rate=1,selected=false,forceLocal=fals
  puluWatchVoices();
  }
  if(!voice&&puluFinnishVoices().length){
- status.textContent='Paikallista suomenkielistä ääntä ei löydy. Tarkista ääniasetukset.';return false;
+ puluSpeechSet('idle');status.textContent='Paikallista suomenkielistä ääntä ei löydy. Tarkista ääniasetukset.';return false;
  }
  /* Androidissa heti peruutuksen perään annettu puhe voi kadota: pieni tauko ennen ensimmäistä lausetta. */
  if(busy||!voice)await new Promise(r=>setTimeout(r,180));
+ if(run!==puluSpeechRun)return false;
+ await puluWhilePaused();
  if(run!==puluSpeechRun)return false;
  const parts=text.match(/[\s\S]{1,220}(?=\s|$)|[\s\S]{1,220}/gu);
  let index=0;
@@ -3826,13 +3865,33 @@ async function puluPlaySpeech(text,{status,rate=1,selected=false,forceLocal=fals
  puluStopSpeech();
  status.textContent=online?'Verkkoääni ei toiminut. Tarkista yhteys tai valitse paikallinen ääni.':'Puhetoisto epäonnistui. Tarkista laitteen ääniasetukset.';
  }
+ const done=()=>{puluReaderCurrent=null;puluSpeechStatus=null;$('read-stop').disabled=true;status.textContent=quiet?'':'Luettu loppuun.'+note;puluSpeechSet('idle');};
+ const mk=part=>{const u=new SpeechSynthesisUtterance(part);if(voice){u.voice=voice;u.lang=voice.lang;}else u.lang='fi-FI';u.rate=rate;return u;};
+ /* Taustalla (näyttö sammutettu) koko loppu jonoon kerralla: puhemoottori jatkaa, vaikka sivun ajastimet hidastuvat. */
+ function queueRest(){
+  const list=[];
+  for(let k=index;k<parts.length;k++){if(!parts[k].trim())continue;const u=mk(parts[k].trim());u._k=k;list.push(u);}
+  if(!list.length){done();return;}
+  puluReaderCurrent=list[0];
+  for(const u of list){
+   u.onstart=()=>{if(run===puluSpeechRun&&list.includes(puluReaderCurrent)){puluReaderCurrent=u;index=u._k+1;}};
+   u.onerror=e=>{if(run!==puluSpeechRun||!list.includes(puluReaderCurrent))return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;fail();};
+  }
+  list[list.length-1].onend=()=>{if(run===puluSpeechRun&&list.includes(puluReaderCurrent))done();};
+  try{synth.resume();for(const u of list)synth.speak(u);}catch(_){fail();}
+ }
+ puluSpeechCtl={
+  pause(){if(puluReaderCurrent){const u=puluReaderCurrent;puluReaderCurrent=null;index=Math.max(0,(u._k!==undefined?u._k:index-1));}try{synth.cancel();}catch(_){}},
+  resume(){setTimeout(()=>{if(run===puluSpeechRun&&puluSpeechState==='playing')next(false);},180);}
+ };
  function next(retry){
- if(run!==puluSpeechRun)return;
+ if(run!==puluSpeechRun||puluSpeechState==='paused')return;
  while(index<parts.length&&!parts[index].trim())index++;
- if(index===parts.length){puluReaderCurrent=null;puluSpeechStatus=null;$('read-stop').disabled=true;status.textContent=quiet?'':'Luettu loppuun.'+note;return;}
- const part=parts[index++].trim();
- const u=new SpeechSynthesisUtterance(part);
- puluReaderCurrent=u;if(voice){u.voice=voice;u.lang=voice.lang;}else u.lang='fi-FI';u.rate=rate;
+ if(index===parts.length){done();return;}
+ if(document.hidden&&!retry){queueRest();return;}
+ const k0=index,part=parts[index++].trim();
+ const u=mk(part);u._k=k0;
+ puluReaderCurrent=u;
  let started=false;
  u.onstart=()=>{started=true;};
  u.onend=()=>{if(puluReaderCurrent===u)next();};
@@ -3890,10 +3949,10 @@ async function puluPlaySpeech(text,{status,rate=1,selected=false,forceLocal=fals
  function readAloud(){
  const selected=editor.selectionStart!==editor.selectionEnd;
  const text=selected?editor.value.slice(editor.selectionStart,editor.selectionEnd):editor.value;
- puluPlaySpeech(text,{status,selected,rate:Number($('read-rate').value)});
+ puluPlaySpeech(text,{status,selected,rate:Number($('read-rate').value),btn:$('read-start')});
  }
- $('read-start').onclick=readAloud;
- stop.onclick=puluStopSpeech;
+ $('read-start').onclick=()=>puluSpeechToggle($('read-start'),readAloud);
+ stop.onclick=()=>puluStopSpeech();
  $('read-clear').onclick=()=>{
  puluStopSpeech();editor.value='';editor.focus();status.textContent='Tekstikentt\u00e4 tyhjennetty.';
  };
@@ -3959,8 +4018,8 @@ async function puluPlaySpeech(text,{status,rate=1,selected=false,forceLocal=fals
  if(m.role!=='user'&&box&&box.querySelector('footer')){
  const avatar=$('pulu-brand').querySelector('img').cloneNode();
  avatar.className='pulu-avatar';box.prepend(avatar);
- const b=button('Lue ääneen',()=>{puluSpeak(m.content);});
- const s=button('Pysäytä',puluStopSpeech);
+ const b=button('Lue ääneen',()=>{puluSpeechToggle(b,()=>puluSpeak(m.content,'chat-status',b));});
+ const s=button('Pysäytä',()=>puluStopSpeech());
  const footer=box.querySelector('footer');
  const actions=el('footer');
  actions.append(...footer.querySelectorAll('button'),b,s);box.append(actions);
