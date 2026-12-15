@@ -554,6 +554,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
  <label for="read-rate">Lukunopeus</label>
  <select id="read-rate"><option value="0.75">Hidas</option><option value="1" selected>Normaali</option><option value="1.25">Nopea</option></select>
  <button id="read-open-settings" type="button">Ääniasetukset</button>
+ <label class="read-clean" title="Ei lueta Markdown-merkkejä (*, #, |), koodilohkoja eikä kokonaisia osoitteita"><input type="checkbox" id="read-clean" checked> Ohita merkit ja koodi</label>
  </div>
  <label for="read-text">Kuunneltava teksti</label>
  <textarea id="read-text" rows="8" autocomplete="off" spellcheck="false" aria-describedby="read-help"></textarea>
@@ -732,8 +733,34 @@ function puluPgp(){
 }
 
 /* Puhe: Python-Pulun espeak korvataan selaimen puhesynteesillä. */
+/* Ääneen luettavan tekstin siivous: Markdown-merkit, koodi, taulukot ja linkit puheeksi sopivaan muotoon.
+   Koodilohkot ohitetaan, `koodi` luetaan ilman merkkejä, taulukon solut pilkuin, linkistä vain sivuston nimi,
+   ja rivin loppuun piste, jotta puhe pitää tauon otsikon ja listan kohdan jälkeen. */
+function puluSpeechClean(t){
+ let s=String(t||'').replace(/\r\n?/g,'\n');
+ s=s.replace(/```[^\n]*\n[\s\S]*?(?:```|$)/g,'\nKoodiesimerkki ohitettu.\n').replace(/~~~[^\n]*\n[\s\S]*?(?:~~~|$)/g,'\nKoodiesimerkki ohitettu.\n');
+ s=s.replace(/<\/?[a-z][^>\n]*>/gi,' ');
+ s=s.replace(/!\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\[([^\]]+)\]\((?:[^()\s]|\([^)]*\))*\)/g,'$1');
+ s=s.replace(/\bhttps?:\/\/([^\/\s)]+)[^\s)]*/gi,(m,h)=>'linkki '+h.replace(/^www\./,''));
+ s=s.replace(/`+([^`\n]*)`+/g,'$1');
+ s=s.split('\n').map(line=>{
+  let l=line.trim();
+  if(/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(l))return '';
+  if(/^([-*_]\s*){3,}$/.test(l))return '';
+  l=l.replace(/^(>\s?)+/,'').replace(/^#{1,6}\s+/,'').replace(/^[-*+•]\s+/,'').replace(/^\[[ xX]\]\s+/,'');
+  if(/^\|.*\|$/.test(l))l=l.slice(1,-1).split('|').map(c=>c.trim()).filter(Boolean).join('; ');
+  l=l.replace(/(\*\*|__)(?=\S)([^\n]*?\S)\1/g,'$2').replace(/(^|[^\p{L}\d*])\*(?=\S)([^*\n]*?\S)\*(?![\p{L}\d])/gu,'$1$2')
+   .replace(/(^|[^\p{L}\d_])_(?=\S)([^_\n]*?\S)_(?![\p{L}\d])/gu,'$1$2').replace(/~~([^\n]+?)~~/g,'$1');
+  l=l.replace(/(\p{L})_(?=[\p{L}\d])/gu,'$1 ');
+  l=l.replace(/\s\/\s/g,', ').replace(/\s*(?:→|⇒|->|=>)\s*/g,', ').replace(/≈/g,' noin ').replace(/≤/g,' enintään ').replace(/≥/g,' vähintään ').replace(/\s&\s/g,' ja ');
+  l=l.replace(/(\d)\s*[*×]\s*(?=\d)/g,'$1 kertaa ').replace(/\s(?:===?|!==?)\s/g,m=>m.includes('!')?' ei ole ':' on ').replace(/={2,}/g,' ').replace(/[*#`|~^\\{}\[\]]+/g,' ').replace(/\s+([,.!?:;])/g,'$1').replace(/\s{2,}/g,' ').trim();
+  if(l&&/[\p{L}\d)]$/u.test(l))l+='.';
+  return l;
+ }).join('\n');
+ return s.replace(/\n{3,}/g,'\n\n').trim();
+}
 function puluSpeak(text,statusId='chat-status',btn=null){
- const clean=String(text).replace(/\[[^\]]*•[^\]]*\]\s*$/,'').replace(/[#*_`>]/g,'');
+ const clean=puluSpeechClean(String(text).replace(/\[[^\]]*•[^\]]*\]\s*$/,''));
  return puluPlaySpeech(clean,{status:$(statusId),btn});
 }
 
@@ -3948,10 +3975,12 @@ async function puluPlaySpeech(text,{status,rate=1,selected=false,forceLocal=fals
  $('read-voice-test').onclick=()=>puluSpeak('Hei! Tämä on Pulun valittu puheääni.','read-voice-status');
  function readAloud(){
  const selected=editor.selectionStart!==editor.selectionEnd;
- const text=selected?editor.value.slice(editor.selectionStart,editor.selectionEnd):editor.value;
+ const raw=selected?editor.value.slice(editor.selectionStart,editor.selectionEnd):editor.value;
+ const text=$('read-clean').checked?puluSpeechClean(raw):raw;
  puluPlaySpeech(text,{status,selected,rate:Number($('read-rate').value),btn:$('read-start')});
  }
  $('read-start').onclick=()=>puluSpeechToggle($('read-start'),readAloud);
+ {const c=$('read-clean'),k='pulu-read-clean-v1';try{c.checked=localStorage.getItem(k)!=='0';}catch(_){}c.addEventListener('change',()=>{try{localStorage.setItem(k,c.checked?'1':'0');}catch(_){}});}
  stop.onclick=()=>puluStopSpeech();
  $('read-clear').onclick=()=>{
  puluStopSpeech();editor.value='';editor.focus();status.textContent='Tekstikentt\u00e4 tyhjennetty.';
