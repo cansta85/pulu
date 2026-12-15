@@ -4464,7 +4464,7 @@ function puluWeekdaySave(id,days){
   let st=null;
   const dockOn=()=>getComputedStyle(dock).display!=='none';
   const scrollsX=(n,doc)=>{for(;n&&n.nodeType===1&&n!==doc.body;n=n.parentElement){
-   if(n.matches('select,input[type=range],canvas'))return true;
+   if(n.matches('select,input[type=range]'))return true;
    if(n===doc.activeElement&&n.matches('input,textarea,[contenteditable=""],[contenteditable=true]'))return true;
    if(n.scrollWidth>n.clientWidth+2){const ox=getComputedStyle(n).overflowX;if(ox==='auto'||ox==='scroll')return true;}
   }return false;};
