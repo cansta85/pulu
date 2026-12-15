@@ -50,6 +50,8 @@ html[data-teema=punainen] input{background:#240000;color:#f7eded;border-color:#6
 html[data-teema=punainen] button{background:#6c0102;color:#fff4f4;border-color:#a3080c}
 html[data-teema=punainen] button.primary{background:#e22227;border-color:#e22227;color:#fff}
 html[data-teema=punainen] #load-time{background:linear-gradient(180deg,#6c0102,#440101);color:#ffe9e9;border-color:#e22227}
+html[data-teema=minttu],html[data-teema=minttu] body,html[data-teema=minttu] #pulu{background:#202224;color:#f2f2f2}
+html[data-teema=minttu] #load-time{background:linear-gradient(180deg,#257f57,#1d6645);color:#eafff5;border-color:#50d49a}
 html[data-teema=perus] #load-time{background:#1f5f3a;color:#fff;border-color:#1f5f3a}
 </style>
 </head>
@@ -85,9 +87,9 @@ html[data-teema=perus] #load-time{background:#1f5f3a;color:#fff;border-color:#1f
 /* Pulun teema (Asetukset → Ulkoasu): kuoren tausta, latausilmoitus ja tilapalkin väri. Vain tämä laite. */
 const THEME_KEY='pulu-kuori-teema-v1';
 function applyTheme(t){
-  if(!['vaahtokarkki','ruusuinen','punainen','perus'].includes(t))t='oliivi';
+  if(!['vaahtokarkki','ruusuinen','punainen','minttu','perus'].includes(t))t='oliivi';
   document.documentElement.dataset.teema=t;
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='vaahtokarkki'?'#f7e9e4':t==='ruusuinen'?'#fde6f0':t==='punainen'?'#240000':t==='perus'?'#202224':'#18191b';
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='vaahtokarkki'?'#f7e9e4':t==='ruusuinen'?'#fde6f0':t==='punainen'?'#240000':t==='minttu'?'#1b1c1e':t==='perus'?'#202224':'#18191b';
   document.querySelector('meta[name="color-scheme"]').content=t==='vaahtokarkki'||t==='ruusuinen'?'light':'dark';
   try{localStorage.setItem(THEME_KEY,t);}catch(_){}
 }
@@ -233,7 +235,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=16;
+const SHELL_VERSION=17;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 /* Viesti Pululta: Apps Scriptin sisältöalue tai nopean tilan app.html tästä kuoresta (sama alkuperä, oma kehys). */
 function fromPulu(e){return PULU_ORIGIN.test(e.origin)||(e.origin===location.origin&&!!e.source&&e.source===$('pulu').contentWindow);}
