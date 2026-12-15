@@ -172,7 +172,7 @@ function showSetup(msg){
 }
 /* Latausmittari: aika kuoren käynnistyksestä siihen, kun Pulu on valmis (hello). Jos Pulu kertoo oman aloitushetkensä
    (t0 = performance.timeOrigin), aika jaetaan: Google (Apps Script + kehykset) ja Pulu (sivun lataus ja käynnistys).
-   Näytetään hetken ylhäällä; napautus näyttää 10 viimeisintä, toinen sulkee. Ajat vain tähän laitteeseen. */
+   Ajat tallennetaan vain tähän laitteeseen (ei näytetä käynnistyksessä). */
 const LOAD_KEY='pulu-kuori-lataus-v1';
 const T={frame:0,done:false,hide:0};
 const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
@@ -186,8 +186,7 @@ function loadMeasured(d){
   if(pendingPuhu)x.puhu=1;
   if(d&&d.nopea)x.nopea=1;
   const log=[x,...loadLog()].slice(0,20);try{localStorage.setItem(LOAD_KEY,JSON.stringify(log));}catch(_){}
-  const el=$('load-time');el.textContent='Pulu valmis '+loadLine(x);el.hidden=false;el.dataset.open='';
-  clearTimeout(T.hide);T.hide=setTimeout(()=>{el.hidden=true;},6000);
+  /* Ilmoitusta ei enää näytetä käynnistyksessä (käyttäjän toive 15.12.2026); ajat tallentuvat edelleen. */
 }
 $('load-time').onclick=()=>{
   const el=$('load-time');clearTimeout(T.hide);
@@ -235,7 +234,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=25;
+const SHELL_VERSION=26;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 /* Viesti Pululta: Apps Scriptin sisältöalue tai nopean tilan app.html tästä kuoresta (sama alkuperä, oma kehys). */
 function fromPulu(e){return PULU_ORIGIN.test(e.origin)||(e.origin===location.origin&&!!e.source&&e.source===$('pulu').contentWindow);}
