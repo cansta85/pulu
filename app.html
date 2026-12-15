@@ -386,9 +386,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #weather-hour-list .wx-hour[data-saa] time,#weather-hour-list .wx-hour[data-saa] .wx-hour-temp,#weather-hour-list .wx-hour[data-saa] .wx-hour-condition,#weather-hour-list .wx-hour[data-saa] .wx-hour-metrics,#weather-hour-list .wx-hour[data-saa] .wx-hour-metrics span,#weather-hour-list .wx-hour[data-saa] .wx-hour-rain{color:inherit!important}
 /* Korttien välit säänäkymässä: tunti- ja päiväkortit eivät ole kiinni toisissaan. */
 #weather #weather-hour-list{gap:8px!important}#weather #weather-hour-list .wx-hour[data-saa]{padding-left:10px!important;padding-right:10px!important}
+#weather #weather-hours[open] summary{border-bottom:0!important}
+/* Säähäive neutraalin pohjan päällä: punertava teemapohja ei saa tehdä sinisestä violettia. */
+html[data-teema=ruusuinen],html[data-teema=vaahtokarkki]{--saa-pohja:#fff}html[data-teema=punainen]{--saa-pohja:#25272c}
 #weather #weather-days{gap:8px!important}@media (max-width:850px){#weather #weather-days{gap:5px!important}}#weather #weather-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#weather #weather-days button{min-height:60px;border-radius:6px;line-height:1.2}#weather #weather-days button[aria-pressed=true]{border-color:var(--green);background:var(--active)}.pulu-wx-day-icon{display:block;font-size:18px}.pulu-wx-day-range{display:block;font-size:12px}#weather .weather-plot{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}#weather-chart svg{background:var(--panel);border-radius:6px}#weather-gps{border-color:var(--green)}#weather-status{margin:5px 0;padding:4px 8px;min-height:0}#weather .view-heading{margin-bottom:5px;padding-bottom:5px}
 #pulu-mobile-dock{display:none}
-:root{--pc-cheap:#86e0c7;--pc-normal:#ffe083;--pc-high:#ff98a8}html[data-teema=oliivi]{--pc-cheap:#a9c46a;--pc-normal:#d8b45c;--pc-high:#c9716f}html[data-teema=vaahtokarkki]{--pc-cheap:#6cc49a;--pc-normal:#f0c463;--pc-high:#ee8f88}html[data-teema=ruusuinen]{--pc-cheap:#6cbf9a;--pc-normal:#f0c463;--pc-high:#d9577f}html[data-teema=punainen]{--pc-cheap:#5fae86;--pc-normal:#d9a646;--pc-high:#e22227}#header-electric[data-taso=halpa]{--lvl:var(--pc-cheap)}#header-electric[data-taso=tavallinen]{--lvl:var(--pc-normal)}#header-electric[data-taso=kallis]{--lvl:var(--pc-high)}#header-electric[data-taso]{position:relative;isolation:isolate}#header-electric[data-taso]::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,color-mix(in srgb,var(--lvl) 60%,transparent),color-mix(in srgb,var(--lvl) 15%,transparent) 85%);pointer-events:none;z-index:-1}/* Säähäive: samat rajat ja sävyt kuin sääkaavion lämpötila-asteikossa (pakkasen sininen vaalennettu tummaan teemaan). */:root{--tc-kylma:#2f63c4;--tc-pakkanen:#4b91d1;--tc-lauha:#43a047;--tc-lammin:#f2c94c;--tc-helle:#d64541}[data-saa=kylma]{--wlvl:var(--tc-kylma)}[data-saa=pakkanen]{--wlvl:var(--tc-pakkanen)}[data-saa=lauha]{--wlvl:var(--tc-lauha)}[data-saa=lammin]{--wlvl:var(--tc-lammin)}[data-saa=helle]{--wlvl:var(--tc-helle)}[data-saa]{position:relative;isolation:isolate}[data-saa]::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,color-mix(in srgb,var(--wlvl) 60%,transparent),color-mix(in srgb,var(--wlvl) 15%,transparent) 85%);pointer-events:none;z-index:-1}
+:root{--pc-cheap:#86e0c7;--pc-normal:#ffe083;--pc-high:#ff98a8}html[data-teema=oliivi]{--pc-cheap:#a9c46a;--pc-normal:#d8b45c;--pc-high:#c9716f}html[data-teema=vaahtokarkki]{--pc-cheap:#6cc49a;--pc-normal:#f0c463;--pc-high:#ee8f88}html[data-teema=ruusuinen]{--pc-cheap:#6cbf9a;--pc-normal:#f0c463;--pc-high:#d9577f}html[data-teema=punainen]{--pc-cheap:#5fae86;--pc-normal:#d9a646;--pc-high:#e22227}#header-electric[data-taso=halpa]{--lvl:var(--pc-cheap)}#header-electric[data-taso=tavallinen]{--lvl:var(--pc-normal)}#header-electric[data-taso=kallis]{--lvl:var(--pc-high)}#header-electric[data-taso]{position:relative;isolation:isolate}#header-electric[data-taso]::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,color-mix(in srgb,var(--lvl) 60%,transparent),color-mix(in srgb,var(--lvl) 15%,transparent) 85%);pointer-events:none;z-index:-1}/* Säähäive: samat rajat ja sävyt kuin sääkaavion lämpötila-asteikossa (pakkasen sininen vaalennettu tummaan teemaan). */:root{--tc-kylma:#123a8a;--tc-pakkanen:#4b91d1;--tc-lauha:#43a047;--tc-lammin:#f2c94c;--tc-helle:#d64541}[data-saa=kylma]{--wlvl:var(--tc-kylma)}[data-saa=pakkanen]{--wlvl:var(--tc-pakkanen)}[data-saa=lauha]{--wlvl:var(--tc-lauha)}[data-saa=lammin]{--wlvl:var(--tc-lammin)}[data-saa=helle]{--wlvl:var(--tc-helle)}[data-saa]{position:relative;isolation:isolate}[data-saa]::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,color-mix(in srgb,var(--wlvl) 60%,transparent),color-mix(in srgb,var(--wlvl) 15%,transparent) 85%),var(--saa-pohja,transparent);pointer-events:none;z-index:-1}
 @media (max-width:850px) and (pointer:coarse){*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}}
 @keyframes pulu-swipe-l{from{transform:translateX(18%);opacity:.35}to{transform:none;opacity:1}}@keyframes pulu-swipe-r{from{transform:translateX(-18%);opacity:.35}to{transform:none;opacity:1}}main>section.pulu-swipe-l{animation:pulu-swipe-l .22s ease-out}main>section.pulu-swipe-r{animation:pulu-swipe-r .22s ease-out}
 @media(max-width:850px){body{grid-template-rows:auto minmax(0,1fr) auto}body>#pulu-topbar{grid-template-columns:1fr;padding:5px 9px;gap:4px}#pulu-brand{display:flex;gap:8px}#pulu-brand img{width:34px;height:34px}#pulu-brand strong{font-size:17px}#pulu-brand small{display:block;font-size:11px}#pulu-topbar:not(.mobile-status-open) #pulu-top-cards{display:none}#pulu-topbar.mobile-status-open #pulu-top-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#pulu-topbar #connection{display:none}.shell,.shell:has(.mobile-nav){grid-template-rows:minmax(0,1fr)}.shell>aside{display:none}.shell>main{padding:5px}.panel{padding:8px}
@@ -549,7 +552,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
  <div id="weather-days" class="weather-days" aria-label="Ennustepäivä"></div>
  <div class="pulu-card weather-plot"><h2 id="weather-day-title"></h2><p id="weather-day-summary"></p>
  <div id="weather-chart"></div>
- <div id="weather-legend" hidden><span id="weather-temp-key">Lämpötila: <b style="background:#123a78">≤ −15</b><b style="background:#4b91d1">−15…0</b><b style="background:#43a047">0…15</b><b style="background:#f2c94c">15…25</b><b style="background:#d64541">≥ 25 °C</b></span> <span id="weather-rain-key">Sateen todennäköisyys: % pylvään vieressä, sademäärä (mm, 2 tunnin jakso) sen yllä. Lumi (lumisymboli tai pakkanen) valkoisena nollaviivan alapuolella, määrä senttimetreinä (1 mm vettä ≈ 1 cm lunta).</span></div>
+ <div id="weather-legend" hidden><span id="weather-temp-key">Lämpötila: <b style="background:#123a78">≤ −15</b><b style="background:#4b91d1">−15…0</b><b style="background:#43a047">0…15</b><b style="background:#f2c94c">15…25</b><b style="background:#d64541">≥ 25 °C</b></span> <span id="weather-rain-key" hidden></span></div>
  <details id="weather-hours"><summary>Tuntitiedot 2 tunnin välein</summary><ul id="weather-hour-list" aria-label="Tuntiennuste" role="list"></ul></details>
  </div>
  </div>
@@ -1873,9 +1876,9 @@ function weatherGraph(points){
  const zero=compact?166:236, span=compact?89:134;
  const left=compact?42:66, right=compact?395:1218;
  const holder=$('weather-chart');holder.replaceChildren();
- const legend=$('weather-legend');legend.hidden=!weatherPrefs.temp&&!weatherPrefs.rain;
+ const legend=$('weather-legend');legend.hidden=!weatherPrefs.temp;
  $('weather-temp-key').hidden=!weatherPrefs.temp;
- $('weather-rain-key').hidden=!weatherPrefs.rain;
+ $('weather-rain-key').hidden=true;
  if(legend.hidden)return;
  const element=(tag,attrs,text)=>{
  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -1922,7 +1925,16 @@ function weatherGraph(points){
  holder.append(svg);
 }
 function puluSaaTaso(t){return !Number.isFinite(t)?'':t<=-15?'kylma':t<0?'pakkanen':t<15?'lauha':t<25?'lammin':'helle';}
-function puluSaaMerkki(e,t){const k=puluSaaTaso(t);if(k)e.dataset.saa=k;else delete e.dataset.saa;}
+/* Liukuva lämpötilaväri: väri lasketaan lämpötilasta tukipisteiden väliltä (alle −20 ja yli +30 ääriväri). */
+const PULU_SAA_PISTEET=[[-20,[0x12,0x3a,0x8a]],[0,[0x4b,0x91,0xd1]],[10,[0x9c,0xd5,0x6b]],[15,[0x43,0xa0,0x47]],[25,[0xf2,0xc9,0x4c]],[30,[0xd6,0x45,0x41]]];
+function puluSaaVari(t){
+ if(!Number.isFinite(t))return '';
+ const P=PULU_SAA_PISTEET;let c=P[0][1];
+ if(t>=P[P.length-1][0])c=P[P.length-1][1];
+ else for(let i=1;i<P.length;i++){if(t<=P[i][0]){const [a,ca]=P[i-1],[b,cb]=P[i],f=t<=a?0:(t-a)/(b-a);c=ca.map((v,k)=>Math.round(v+(cb[k]-v)*f));break;}}
+ return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function puluSaaMerkki(e,t){const k=puluSaaTaso(t);if(k){e.dataset.saa=k;e.style.setProperty('--wlvl',puluSaaVari(t));}else{delete e.dataset.saa;e.style.removeProperty('--wlvl');}}
 function renderWeatherHours(day){
  const list=$('weather-hour-list');
  const fragment=document.createDocumentFragment();
@@ -4541,7 +4553,7 @@ function puluWeekdaySave(id,days){
   const parts=[];
   for(const k of rowGet()){
    try{
-    if(k==='weather'){const c=weatherData&&weatherData.forecast&&weatherData.forecast.current;if(c&&Number.isFinite(c.temperature_2m))parts.push({t:weatherUnit(c.temperature_2m,'°C'),saa:puluSaaTaso(c.temperature_2m)});}
+    if(k==='weather'){const c=weatherData&&weatherData.forecast&&weatherData.forecast.current;if(c&&Number.isFinite(c.temperature_2m))parts.push({t:weatherUnit(c.temperature_2m,'°C'),vari:puluSaaVari(c.temperature_2m),saa:puluSaaTaso(c.temperature_2m)});}
     if(k==='electric'){const now=Date.now(),r=puluEnergyRows().find(x=>x.start<=now&&x.end>now);if(r)parts.push({t:r.price.toLocaleString('fi-FI',{maximumFractionDigits:1})+' snt',taso:r.price<5?'halpa':r.price<=12?'tavallinen':'kallis'});}
     if(k==='calendar'){const c=card('header-calendar');if(c[1]&&c[1]!=='Ei tulevia tapahtumia')parts.push(c[0].replace(' · ',' ')+' '+c[1]);}
     if(k==='reminders'){const c=card('header-reminders');if(/^Muistettavat · /.test(c[0]||'')&&c[1])parts.push(c[1]);}
@@ -4551,7 +4563,7 @@ function puluWeekdaySave(id,days){
   const txt=parts.map(x=>typeof x==='string'?x:x.t);sum.title=txt.length?txt.join(' · '):'Tilanne';
   if(!parts.length)sum.textContent='Tilanne';
   else sum.replaceChildren(...parts.flatMap((x,i)=>{const out=[];if(i)out.push(typeof x==='string'||typeof parts[i-1]==='string'?' · ':' ');
-   if(typeof x==='string')out.push(x);else{const e=el('span',x.t);e.className='pulu-sum-chip';if(x.saa)e.dataset.saa=x.saa;if(x.taso)e.dataset.taso=x.taso;out.push(e);}return out;}));
+   if(typeof x==='string')out.push(x);else{const e=el('span',x.t);e.className='pulu-sum-chip';if(x.saa)e.dataset.saa=x.saa;if(x.vari)e.style.setProperty('--wlvl',x.vari);if(x.taso)e.dataset.taso=x.taso;out.push(e);}return out;}));
  };
  const rowBox=document.getElementById('status-row-choices');
  if(rowBox){
