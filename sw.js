@@ -1,6 +1,6 @@
 // Pulun kuoren service worker: välimuistissa vain kuoren omat tiedostot (myös nopean tilan sivu app.html).
 // Pulun tiedot (script.google.com) haetaan aina verkosta, niitä ei tallenneta tähän.
-const CACHE = 'pulu-kuori-v33';
+const CACHE = 'pulu-kuori-v34';
 const FILES = ['./', 'index.html', 'app.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', event => {

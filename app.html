@@ -4717,6 +4717,10 @@ function puluShopStatus(text){
  if(puluShopUndo){const u=button('Kumoa',()=>{const f=puluShopUndo;puluShopUndo=null;f();});s.append(' ',u);}
 }
 function puluShopTouch(list){list.st=puluShopNow();}
+/* Synkronointi (puluShopPush/puluShopRemote) korvaa puluShop-olion yhdistetyllä kopiolla. Näkymän käsittelijät hakevat siksi listan
+   ja tuotteen aina tunnisteella nykyisestä datasta, ettei muutos mene vanhaan, jo korvattuun listaan (katosi ja lisäysnappi hävisi). */
+const puluShopCur=list=>puluShop.lists.find(l=>l.id===list.id)||list;
+const puluShopCurItem=(list,item)=>puluShopCur(list).items.find(i=>i.id===item.id)||item;
 const puluShopProducts=l=>l.items.filter(i=>!i.sec);
 function puluShopRender(){
  const view=$('shopping');if(!view)return;
@@ -4744,20 +4748,20 @@ function puluShopRender(){
   if(only&&!item.sec&&!item.need)return;
   if(!puluShopEdit&&item.sec){const h=el('div',item.name);h.className='shop-sec'+(item.name?'':' shop-sec-empty');li.append(h);grid.append(li);return;}
   if(!puluShopEdit){
-   const b=button(item.name,()=>{item.need=!item.need;item.nt=puluShopNow();b.setAttribute('aria-pressed',String(item.need));puluShopSave();
-    const n=list.items.filter(i=>i.need).length;$('shop-sub').textContent=list.name+(list.id===puluShop.main?' · päälista':'')+' · '+puluShopProducts(list).length+' tuotetta · '+n+' valittu';
+   const b=button(item.name,()=>{const it=puluShopCurItem(list,item),L=puluShopCur(list);it.need=!it.need;it.nt=puluShopNow();if(it!==item){item.need=it.need;item.nt=it.nt;}b.setAttribute('aria-pressed',String(it.need));puluShopSave();
+    const n=L.items.filter(i=>i.need).length;$('shop-sub').textContent=list.name+(list.id===puluShop.main?' · päälista':'')+' · '+puluShopProducts(list).length+' tuotetta · '+n+' valittu';
     const chip=[...chips.children][puluShop.lists.indexOf(list)];if(chip)chip.textContent=list.name+(n?' ('+n+')':'');
-    if(only&&!item.need){li.remove();if(!n)puluShopRender();}});
+    if(only&&!it.need){li.remove();if(!n)puluShopRender();}});
    b.className='shop-item';b.setAttribute('aria-pressed',String(item.need));li.append(b);grid.append(li);return;
   }
   const box=el('div');box.className='shop-item shop-edit-item'+(item.sec?' shop-sec-box':'');box.tabIndex=0;box.setAttribute('role','button');
   if(!item.sec)box.setAttribute('aria-pressed',String(item.need));if(puluShopSel===item.id)box.classList.add('shop-selected');
   const name=el('span',item.sec?'Osio: '+(item.name||'(tyhjä)'):item.name);
   const edit=button('Muokkaa',async e=>{e.stopPropagation();
-   if(item.sec){const n=await puluPrompt('Osion nimi (voi jättää tyhjäksi)',item.name);if(n!==null){item.name=n.trim().slice(0,200);puluShopTouch(list);puluShopSave();puluShopRender();}return;}
-   const n=await puluPrompt('Tuotteen nimi',item.name);if(n&&n.trim()){item.name=n.trim().slice(0,200);puluShopTouch(list);puluShopSave();puluShopRender();}});
-  const del=button('Poista',e=>{e.stopPropagation();const at=list.items.indexOf(item);list.items.splice(at,1);puluShopTouch(list);puluShopSave();
-   puluShopUndo=()=>{list.items.splice(Math.min(at,list.items.length),0,item);puluShopTouch(list);puluShopSave();puluShopRender();};
+   if(item.sec){const n=await puluPrompt('Osion nimi (voi jättää tyhjäksi)',item.name);if(n!==null){puluShopCurItem(list,item).name=n.trim().slice(0,200);puluShopTouch(puluShopCur(list));puluShopSave();puluShopRender();}return;}
+   const n=await puluPrompt('Tuotteen nimi',item.name);if(n&&n.trim()){puluShopCurItem(list,item).name=n.trim().slice(0,200);puluShopTouch(puluShopCur(list));puluShopSave();puluShopRender();}});
+  const del=button('Poista',e=>{e.stopPropagation();const L=puluShopCur(list),at=L.items.findIndex(i=>i.id===item.id);if(at<0){puluShopRender();return;}const gone=L.items.splice(at,1)[0];puluShopTouch(L);puluShopSave();
+   puluShopUndo=()=>{const U=puluShopCur(L);U.items.splice(Math.min(at,U.items.length),0,gone);puluShopTouch(U);puluShopSave();puluShopRender();};
    if(puluShopSel===item.id)puluShopSel=null;puluShopRender();puluShopStatus('Poistettu: '+(item.sec?'osio '+(item.name||'(tyhjä)'):item.name));});del.className='danger';
   const acts=el('div');acts.className='shop-actions';acts.append(edit,del);box.append(name,acts);
   const select=()=>{puluShopSel=puluShopSel===item.id?null:item.id;puluShopAdding=false;puluShopRender();
@@ -4792,10 +4796,12 @@ function puluShopListBoxes(chips,list){
 }
 function puluShopAddBox(list,idx){
  const li=el('li');li.className='shop-add-row';
+ const anchor=idx>=0?list.items[idx]?.id:null;
+ const insert=obj=>{const L=puluShopCur(list);let at=anchor?L.items.findIndex(i=>i.id===anchor)+1:0;if(anchor&&at===0)at=L.items.length;L.items.splice(at,0,obj);puluShopTouch(L);};
  if(!puluShopAdding){const row=el('div');row.className='shop-add-pair';
   const b=button('+ Lisää tuote listaan',()=>{puluShopAdding=true;puluShopRender();});b.className='shop-item shop-add';
   const s=button('+ Osio',async()=>{const n=await puluPrompt('Osion nimi, esim. Hedelmät (voi jättää tyhjäksi)','');if(n===null)return;
-   const sec={id:puluShopUid(),name:n.trim().slice(0,200),sec:true,need:false,nt:0};list.items.splice(idx+1,0,sec);puluShopTouch(list);puluShopSave();
+   const sec={id:puluShopUid(),name:n.trim().slice(0,200),sec:true,need:false,nt:0};insert(sec);puluShopSave();
    puluShopSel=sec.id;puluShopAdding=false;puluShopRender();puluShopStatus('Osio lisätty'+(sec.name?': '+sec.name:''));});
   s.className='shop-item shop-add shop-add-sec';s.setAttribute('aria-label','Lisää osio tähän kohtaan');
   row.append(b,s);li.append(row);return li;}
@@ -4804,7 +4810,7 @@ function puluShopAddBox(list,idx){
  const ok=el('button','Lisää');ok.className='primary';const cancel=button('Peru',()=>{puluShopAdding=false;puluShopRender();});
  form.append(input,ok,cancel);
  form.onsubmit=e=>{e.preventDefault();const n=input.value.trim();if(!n){puluShopAdding=false;puluShopRender();return;}
-  const item={id:puluShopUid(),name:n.slice(0,200),need:false,nt:0};list.items.splice(idx+1,0,item);puluShopTouch(list);puluShopSave();
+  const item={id:puluShopUid(),name:n.slice(0,200),need:false,nt:0};insert(item);puluShopSave();
   puluShopSel=item.id;puluShopAdding=true;puluShopRender();puluShopStatus('Lisätty: '+item.name);};
  input.onkeydown=e=>{if(e.key==='Escape'){puluShopAdding=false;puluShopRender();}};
  li.append(form);setTimeout(()=>input.focus(),0);return li;
