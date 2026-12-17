@@ -556,7 +556,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
  <div id="weather-days" class="weather-days" aria-label="Ennustepäivä"></div>
  <div class="pulu-card weather-plot"><h2 id="weather-day-title"></h2><p id="weather-day-summary"></p>
  <div id="weather-chart"></div>
- <div id="weather-legend" hidden><span id="weather-temp-key">Lämpötila: <b style="background:#123a78">≤ −15</b><b style="background:#4b91d1">−15…0</b><b style="background:#43a047">0…15</b><b style="background:#f2c94c">15…25</b><b style="background:#d64541">≥ 25 °C</b></span> <span id="weather-rain-key" hidden></span></div>
+ <div id="weather-legend" hidden><span id="weather-temp-key">Lämpötila: <b style="background:linear-gradient(90deg,#123a8a,#9ccff5);color:#fff;text-shadow:0 0 3px #123a8a">−20 … −0</b><b style="background:linear-gradient(90deg,#9cd56b,#f2c94c 60%,#d64541);color:#202010">+0 … +15 … +25 °C</b></span> <span id="weather-rain-key" hidden></span></div>
  <details id="weather-hours"><summary>Tuntitiedot 2 tunnin välein</summary><ul id="weather-hour-list" aria-label="Tuntiennuste" role="list"></ul></details>
  </div>
  </div>
@@ -1901,7 +1901,7 @@ function weatherGraph(points){
  }
  if(!points.length)svg.append(text(width/2,zero-24,'Tuntiennustetta ei ole saatavilla.'));
  const step=(right-left)/Math.max(1,points.length);
- const tempColor=t=>t<=-15?'#123a78':t<0?'#4b91d1':t<15?'#43a047':t<25?'#f2c94c':'#d64541';
+ const tempColor=t=>puluSaaVari(t)||'#9cd56b';
  const rainColor=r=>r<20?'#8fd3f4':r<50?'#3b82c4':r<80?'#2874bf':'#9061d9';
  points.forEach((p,i)=>{
  const x=left+(i+.5)*step;
@@ -1929,13 +1929,14 @@ function weatherGraph(points){
  holder.append(svg);
 }
 function puluSaaTaso(t){return !Number.isFinite(t)?'':t<=-15?'kylma':t<0?'pakkanen':t<15?'lauha':t<25?'lammin':'helle';}
-/* Liukuva lämpötilaväri: väri lasketaan lämpötilasta tukipisteiden väliltä (alle −20 ja yli +30 ääriväri). */
-const PULU_SAA_PISTEET=[[-20,[0x12,0x3a,0x8a]],[0,[0x4b,0x91,0xd1]],[10,[0x9c,0xd5,0x6b]],[15,[0x43,0xa0,0x47]],[25,[0xf2,0xc9,0x4c]],[30,[0xd6,0x45,0x41]]];
+/* Liukuva lämpötilaväri. Pakkasella sininen (−20 tumma → 0 vaalea), plussalla vihreä → keltainen → punainen
+   (0 vaaleanvihreä, +15 keltainen, +25 punainen). Nollassa ei liukumaa sinisestä vihreään; ääripäiden yli ääriväri. */
+const PULU_SAA_PAKKANEN=[[-20,[0x12,0x3a,0x8a]],[0,[0x9c,0xcf,0xf5]]];
+const PULU_SAA_PLUS=[[0,[0x9c,0xd5,0x6b]],[15,[0xf2,0xc9,0x4c]],[25,[0xd6,0x45,0x41]]];
 function puluSaaVari(t){
  if(!Number.isFinite(t))return '';
- const P=PULU_SAA_PISTEET;let c=P[0][1];
- if(t>=P[P.length-1][0])c=P[P.length-1][1];
- else for(let i=1;i<P.length;i++){if(t<=P[i][0]){const [a,ca]=P[i-1],[b,cb]=P[i],f=t<=a?0:(t-a)/(b-a);c=ca.map((v,k)=>Math.round(v+(cb[k]-v)*f));break;}}
+ const P=t<0?PULU_SAA_PAKKANEN:PULU_SAA_PLUS;let c=t<=P[0][0]?P[0][1]:P[P.length-1][1];
+ for(let i=1;i<P.length;i++){if(t>P[i-1][0]&&t<=P[i][0]){const [a,ca]=P[i-1],[b,cb]=P[i],f=(t-a)/(b-a);c=ca.map((v,k)=>Math.round(v+(cb[k]-v)*f));break;}}
  return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
 }
 function puluSaaMerkki(e,t){const k=puluSaaTaso(t);if(k){e.dataset.saa=k;e.style.setProperty('--wlvl',puluSaaVari(t));}else{delete e.dataset.saa;e.style.removeProperty('--wlvl');}}
@@ -2008,7 +2009,7 @@ function puluHkiKey(ms){const p=Object.fromEntries(puluHkiHour.formatToParts(new
 async function puluFmiForecast(lat,lon,days,signal){
  const now=Date.now(), iso=ms=>new Date(ms).toISOString().slice(0,13)+':00:00Z';
  const q=new URLSearchParams({service:'WFS',version:'2.0.0',request:'getFeature',storedquery_id:'fmi::forecast::edited::weather::scandinavia::point::multipointcoverage',
- latlon:lat.toFixed(3)+','+lon.toFixed(3),parameters:'Temperature,FeelsLike,WindSpeedMS,Precipitation1h,WeatherSymbol3,PoP',timestep:'60',starttime:iso(now-26*3600000),endtime:iso(now+days*86400000)});
+ latlon:lat.toFixed(3)+','+lon.toFixed(3),parameters:'Temperature,FeelsLike,WindSpeedMS,Precipitation1h,WeatherSymbol3,PoP',timestep:'60',lang:'fi',starttime:iso(now-26*3600000),endtime:iso(now+days*86400000)});
  const res=await fetch('https://opendata.fmi.fi/wfs?'+q,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
  if(!res.ok)throw new Error('Ilmatieteen laitos: HTTP '+res.status);
  const xml=await res.text(), fields=[...xml.matchAll(/<swe:field\s+name="([^"]+)"/g)].map(m=>m[1]);
@@ -2027,7 +2028,8 @@ async function puluFmiForecast(lat,lon,days,signal){
  wind_speed_10m_max:dates.map(d=>max(h.time.flatMap((t,j)=>t.startsWith(d)?[h.wind_speed_10m[j]]:[])))};
  const ci=h.time.indexOf(puluHkiKey(now));
  if(ci<0||!Number.isFinite(h.temperature_2m[ci]))throw new Error('Ilmatieteen laitos: nykyhetki puuttuu');
- return {current:{temperature_2m:h.temperature_2m[ci],apparent_temperature:h.apparent_temperature[ci],weather_code:h.weather_code[ci],wind_speed_10m:h.wind_speed_10m[ci]},hourly:h,daily};
+ const region=((xml.match(/<target:region[^>]*>([^<]*)<\/target:region>/)||[])[1]||'').trim();
+ return {current:{temperature_2m:h.temperature_2m[ci],apparent_temperature:h.apparent_temperature[ci],weather_code:h.weather_code[ci],wind_speed_10m:h.wind_speed_10m[ci]},hourly:h,daily,place:region};
 }
 async function loadWeather(force=false){
  if(weatherGps || (weatherRequest&&!force))return;
@@ -2055,6 +2057,7 @@ async function loadWeather(force=false){
  const used=$('weather-source-used');if(used)used.textContent='nyt: '+source+' · ';
  if(forecast.days.length!==weatherForecastDays)throw new Error('Ennuste on vajaa.');
  if(weatherRequest!==ctrl)return;
+ if(place.gps&&data.place&&place===weatherPlace){place.name='Laitteen sijainti ('+data.place+')';$('weather-place').textContent=place.name;}
  const time=Date.now();weatherData={forecast,time};
  if(place===defaultWeather){try{PuluStore.setItem(weatherKey,JSON.stringify({time,data}));}catch(_){}}
  weatherRender();status.textContent='Päivitetty '+new Date(time).toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Helsinki'})+'.';
@@ -2075,7 +2078,7 @@ $('weather-gps').onclick=async()=>{
  if(!await puluConfirm('Lähetetäänkö sijainti Ilmatieteen laitokselle (varalla Open-Meteolle) kolmella desimaalilla? Sijainti pysyy Pulussa vain tällä välilehdellä.'))return;
  weatherGps=true;$('weather-gps').disabled=true;$('weather-default').disabled=true;
  const finish=()=>{weatherGps=false;$('weather-gps').disabled=false;$('weather-default').disabled=false;};
- navigator.geolocation.getCurrentPosition(({coords})=>{finish();status.textContent='';setWeatherPlace({name:'Laitteen sijainti',lat:coords.latitude,lon:coords.longitude});},
+ navigator.geolocation.getCurrentPosition(({coords})=>{finish();status.textContent='';setWeatherPlace({name:'Laitteen sijainti',gps:true,lat:coords.latitude,lon:coords.longitude});},
  ()=>{finish();status.textContent='Sijaintia ei saatu. Nykyinen ennustepaikka säilyi.';},{timeout:10000,maximumAge:60000,enableHighAccuracy:false});
 };
 setInterval(()=>{if(active===4&&!document.hidden)loadWeather();},weatherTTL);
