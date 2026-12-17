@@ -556,7 +556,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
  <div id="weather-days" class="weather-days" aria-label="Ennustepäivä"></div>
  <div class="pulu-card weather-plot"><h2 id="weather-day-title"></h2><p id="weather-day-summary"></p>
  <div id="weather-chart"></div>
- <div id="weather-legend" hidden><span id="weather-temp-key">Lämpötila: <b style="background:#123a78">≤ −15</b><b style="background:#4b91d1">−15…0</b><b style="background:#43a047">0…15</b><b style="background:#f2c94c">15…25</b><b style="background:#d64541">≥ 25 °C</b></span> <span id="weather-rain-key" hidden></span></div>
+ <div id="weather-legend" hidden><span id="weather-temp-key">Lämpötila: <b style="background:linear-gradient(90deg,#123a8a,#9ccff5);color:#fff;text-shadow:0 0 3px #123a8a">−20 … −0</b><b style="background:linear-gradient(90deg,#9cd56b,#f2c94c 60%,#d64541);color:#202010">+0 … +15 … +25 °C</b></span> <span id="weather-rain-key" hidden></span></div>
  <details id="weather-hours"><summary>Tuntitiedot 2 tunnin välein</summary><ul id="weather-hour-list" aria-label="Tuntiennuste" role="list"></ul></details>
  </div>
  </div>
@@ -1901,7 +1901,7 @@ function weatherGraph(points){
  }
  if(!points.length)svg.append(text(width/2,zero-24,'Tuntiennustetta ei ole saatavilla.'));
  const step=(right-left)/Math.max(1,points.length);
- const tempColor=t=>t<=-15?'#123a78':t<0?'#4b91d1':t<15?'#43a047':t<25?'#f2c94c':'#d64541';
+ const tempColor=t=>puluSaaVari(t)||'#9cd56b';
  const rainColor=r=>r<20?'#8fd3f4':r<50?'#3b82c4':r<80?'#2874bf':'#9061d9';
  points.forEach((p,i)=>{
  const x=left+(i+.5)*step;
@@ -1931,7 +1931,7 @@ function weatherGraph(points){
 function puluSaaTaso(t){return !Number.isFinite(t)?'':t<=-15?'kylma':t<0?'pakkanen':t<15?'lauha':t<25?'lammin':'helle';}
 /* Liukuva lämpötilaväri. Pakkasella sininen (−20 tumma → 0 vaalea), plussalla vihreä → keltainen → punainen
    (0 vaaleanvihreä, +15 keltainen, +25 punainen). Nollassa ei liukumaa sinisestä vihreään; ääripäiden yli ääriväri. */
-const PULU_SAA_PAKKANEN=[[-20,[0x12,0x3a,0x8a]],[0,[0x4b,0x91,0xd1]]];
+const PULU_SAA_PAKKANEN=[[-20,[0x12,0x3a,0x8a]],[0,[0x9c,0xcf,0xf5]]];
 const PULU_SAA_PLUS=[[0,[0x9c,0xd5,0x6b]],[15,[0xf2,0xc9,0x4c]],[25,[0xd6,0x45,0x41]]];
 function puluSaaVari(t){
  if(!Number.isFinite(t))return '';
