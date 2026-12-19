@@ -2783,17 +2783,34 @@ function puluOldSlotHistory(){
  if(!shown)head.remove();
  if(!view.children.length)view.append(el('p','Ei osumia.'));
 }
-/* Keskustelu siirtyy historiaan (ei poisteta). */
+/* Toiminnot (muistettavat, ostoslista, kalenteri, muisti) eivät siirry keskusteluhistoriaan. Vastauksen lopussa on
+   merkki "[… • ei historiaan]"; historiaan siirrettäessä pois jää koko vuoro (käyttäjän viesti + vastaukset).
+   Sama sääntö VAIOssa (pulu_chat_history.filter_history). */
+const PULU_NOHIST_TAG=' • ei historiaan';
+const PULU_NOHIST_RE=/\[[^\[\]\n]*ei historiaan\]\s*$/;
+const PULU_NOHIST_KINDS=new Set(['shop','memory','quick_note','reminder_list','calendar_query','calendar_add','reminder']);
+const PULU_NOHIST_LOCAL_AI=/\((?:kalenteri|muistettava|ostos_lisaa|ostos_ostettu|muisti)\)/;
+function puluHistoryFilter(msgs){
+ const turns=[];let cur=null;
+ for(const m of msgs){if(m.role==='user'&&(!cur||cur.answered)){cur={list:[],answered:false,drop:false};turns.push(cur);}
+  if(!cur){cur={list:[],answered:false,drop:false};turns.push(cur);}
+  cur.list.push(m);if(m.role!=='user'){cur.answered=true;if(PULU_NOHIST_RE.test(String(m.content||'')))cur.drop=true;}}
+ const kept=turns.filter(t=>!t.drop).flatMap(t=>t.list);
+ return {messages:kept,removed:msgs.length-kept.length};
+}
+function puluHistoryTitle(msgs,title){return title||String((msgs.find(m=>m.role==='user')||{}).content||'Keskustelu').split(/\s+/).join(' ').slice(0,60);}
+/* Keskustelu siirtyy historiaan (ei poisteta). Pelkistä toiminnoista koostuva keskustelu ei siirry historiaan. */
 function puluArchiveSlot(i,quiet=false){
  if(!slots[i]||!slots[i].length)return -1;
- const msgs=slots[i].filter(m=>m&&typeof m.content==='string').map(({role,content})=>({role,content}));
- const title=(puluTitles&&puluTitles[i])||String((msgs.find(m=>m.role==='user')||{}).content||'Keskustelu').split(/\s+/).join(' ').slice(0,60);
+ const all=slots[i].filter(m=>m&&typeof m.content==='string').map(({role,content})=>({role,content}));
+ const {messages:msgs,removed}=puluHistoryFilter(all);
+ const title=puluHistoryTitle(msgs,removed?'':(puluTitles&&puluTitles[i]));
  const oldHist=driveExtra.history,oldSlot=slots[i];
- driveExtra.history=[...(Array.isArray(driveExtra.history)?driveExtra.history:[]),{title,date:puluIsoLocal(Date.now()).slice(0,16),messages:msgs}];
+ if(msgs.some(m=>m.role==='user'))driveExtra.history=[...(Array.isArray(driveExtra.history)?driveExtra.history:[]),{title,date:puluIsoLocal(Date.now()).slice(0,16),messages:msgs}];
  slots[i]=[];
  if(!persist()){driveExtra.history=oldHist;slots[i]=oldSlot;$('chat-status').textContent='Keskustelun siirto historiaan ei onnistunut.';return -1;}
  try{delete puluTitles[i];PuluStore.setItem(puluTitleKey,JSON.stringify(puluTitles));}catch(_){}
- if(!quiet)$('chat-status').textContent='Edellinen keskustelu ('+title+') siirrettiin historiaan.';
+ if(!quiet)$('chat-status').textContent=msgs.some(m=>m.role==='user')?'Edellinen keskustelu ('+title+') siirrettiin historiaan.':'Edellinen keskustelu sisälsi vain toimintoja, joten sitä ei tallennettu historiaan.';
  return i;
 }
 /* Vanhoista keskustelupaikoista 2 ja 3 (myös vanhemman VAIO-Pulun kirjoittamat) tulee historiaa. */
@@ -2809,10 +2826,11 @@ function puluRestoreHistory(r){
  const hist=Array.isArray(driveExtra.history)?driveExtra.history:[];
  if(!hist.includes(r))return;
  const oldHist=hist,oldSlot=slots[0],oldTitle=puluTitles[0];
- const cur=slots[0].filter(m=>m&&typeof m.content==='string').map(({role,content})=>({role,content}));
+ const all=slots[0].filter(m=>m&&typeof m.content==='string').map(({role,content})=>({role,content}));
+ const {messages:cur,removed}=puluHistoryFilter(all);
  let next=hist.filter(x=>x!==r);
- if(cur.length){
-  const title=(puluTitles&&puluTitles[0])||String((cur.find(m=>m.role==='user')||{}).content||'Keskustelu').split(/\s+/).join(' ').slice(0,60);
+ if(cur.some(m=>m.role==='user')){
+  const title=puluHistoryTitle(cur,removed?'':(puluTitles&&puluTitles[0]));
   next=[...next,{title,date:puluIsoLocal(Date.now()).slice(0,16),messages:cur}];
  }
  driveExtra.history=next;
@@ -2820,7 +2838,7 @@ function puluRestoreHistory(r){
  if(!persist()){driveExtra.history=oldHist;slots[0]=oldSlot;$('history-status').textContent='Palautus ei onnistunut.';return;}
  puluSetTitle(0,r.title||'');
  slot=0;openTab(0);
- $('chat-status').textContent='Keskustelu palautettu historiasta'+(cur.length?'; edellinen siirrettiin historiaan.':'.');
+ $('chat-status').textContent='Keskustelu palautettu historiasta'+(cur.some(m=>m.role==='user')?'; edellinen siirrettiin historiaan.':'.');
 }
 async function puluClearSlot(i){
  if(sending||!slots[i]||!slots[i].length)return;
@@ -3301,13 +3319,14 @@ $('composer').onsubmit=async e=>{
  if(puluShopAskQ&&puluShopAskQ.slot===target){
   const yn=text.toLocaleLowerCase('fi').replace(/[.!?\s]+$/,'');
   const yes=/^(?:kyllä|joo|juu|jep|ok|okei|lisää|lisää vaan|kyllä kiitos)$/.test(yn),no=/^(?:ei|älä|ei kiitos|ei tarvitse|älä lisää)$/.test(yn);
-  if(yes||no){const res=puluShopAnswer(yes);slots[target].push({role:'user',content:text},{role:'assistant',content:res+'\n\n[Paikallinen komento]'});answered=true;
+  if(yes||no){const res=puluShopAnswer(yes);slots[target].push({role:'user',content:text},{role:'assistant',content:res+'\n\n[Paikallinen komento'+PULU_NOHIST_TAG+']'});answered=true;
    $('chat-status').textContent=persist()?'':'Vastaus jäi vain välilehden muistiin.';if(spoken)puluSpeak(res);return;}
   puluShopAskQ=null;
  }
  const local=await puluLocal(text);
  if(local!=null){
- slots[target].push({role:'user',content:text},{role:'assistant',content:local+'\n\n[Paikallinen komento]'});answered=true;$('text').value='';
+ const nohist=PULU_NOHIST_KINDS.has((puluParse(text)||{}).kind)?PULU_NOHIST_TAG:'';
+ slots[target].push({role:'user',content:text},{role:'assistant',content:local+'\n\n[Paikallinen komento'+nohist+']'});answered=true;$('text').value='';
  $('chat-status').textContent=persist()?'':'Vastaus jäi vain välilehden muistiin.';
  if(spoken)puluSpeak(local);return;
  }
@@ -3323,14 +3342,15 @@ $('composer').onsubmit=async e=>{
  let answer=String(r.text||'');
  const m=answer.match(/^\s*\[\[TITLE:\s*(.+?)\]\]\s*/i);
  if(m){puluSetTitle(target,m[1].replace(/^[\s.:-]+|[\s.:-]+$/g,'').split(/\s+/).join(' ').slice(0,52));answer=answer.slice(m[0].length);}
- let shopAsk=null;
- {const sx=puluShopExtract(answer);if(sx.shop){answer=sx.text;const res=puluShopApply(sx.shop);
+ let shopAsk=null,shopDone=false;
+ {const sx=puluShopExtract(answer);if(sx.shop){shopDone=true;answer=sx.text;const res=puluShopApply(sx.shop);
   if(res.ask.length)shopAsk={ask:res.ask,text:puluShopAskText(res.ask)};
   answer=[res.text,shopAsk&&shopAsk.text].filter(Boolean).join('\n\n')||answer||'Ostoslista ei muuttunut.';}
   else if(puluShopClaimRe.test(answer))answer+='\n\nHuom: ostoslistaa ei muutettu. Pyydä uudelleen, esim. "lisää voi ostoslistalle".';}
  {const fm=puluFormExtract(answer);answer=fm.text||'Avaan lomakkeen, tarkista ja tallenna.';formReq=fm.form;}
  const provider=r.provider==='pulu-ai'?'Paikallinen':r.provider==='gemini'?'Gemini':r.provider==='claude'?'Claude':'OpenAI';
- const reply={role:'assistant',content:answer.trim()+'\n\n['+provider+' • '+r.model+' • '+r.route_reason+(r.fallback?' • varapalvelu':'')+']'};
+ const action=!!(shopDone||formReq||(r.provider==='pulu-ai'&&PULU_NOHIST_LOCAL_AI.test(String(r.route_reason||''))));
+ const reply={role:'assistant',content:answer.trim()+'\n\n['+provider+' • '+r.model+' • '+r.route_reason+(r.fallback?' • varapalvelu':'')+(action?PULU_NOHIST_TAG:'')+']'};
  slots[target].push({role:'user',content:text},reply);answered=true;
  if(shopAsk)puluShopAskQ={slot:target,msg:reply,ask:shopAsk.ask,text:shopAsk.text};
  $('text').value='';$('chat-status').textContent=persist()?'':'Vastaus jäi vain välilehden muistiin.';
