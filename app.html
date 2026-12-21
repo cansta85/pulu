@@ -478,7 +478,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 <form id="cloud-form" class="bar" hidden><label>Nimi <input id="cloud-title" maxlength="500" required></label><label>Profiili <select id="cloud-profile"><option value="work">Työ</option><option value="home">Koti</option><option value="always">Aina</option><option value="" hidden>Valitse profiili</option></select></label><label>Toisto (min) <input id="cloud-repeat" type="number" min="15" max="10080" value="60" required></label><span id="cloud-days" class="cloud-days" title="Ilmoitukset vain valittuina päivinä; kuitattu avautuu uudelleen seuraavana valittuna päivänä"><span class="cloud-days-label">Viikonpäivät:</span><label><input type="checkbox" value="0"> Ma</label><label><input type="checkbox" value="1"> Ti</label><label><input type="checkbox" value="2"> Ke</label><label><input type="checkbox" value="3"> To</label><label><input type="checkbox" value="4"> Pe</label><label><input type="checkbox" value="5"> La</label><label><input type="checkbox" value="6"> Su</label></span><label><input id="cloud-notify" type="checkbox" checked> Ilmoita</label><button class="primary" id="cloud-add">Tallenna pilveen</button><button type="button" id="cloud-edit-cancel" hidden>Peru muokkaus</button></form>
 <p role="status" id="cloud-status" class="status-strip"></p><ul id="cloud-list" aria-label="Pilven muistutukset"></ul><details class="pulu-card" id="local-reminders"><summary>Paikalliset muistutukset</summary><p>Paikallinen lista. ntfy-ajastus toimii sivun sulkemisen jälkeen, kun palvelin on vahvistanut sen.</p><div id="ntfy-alert" role="status" aria-live="polite"></div><form id="note-form" class="bar"><label>Nimi <input id="note-title" maxlength="500" required></label><label>Aika (valinnainen) <input id="due" type="datetime-local"></label><label><input id="ntfy-enable" type="checkbox"> Ajasta ntfy-ilmoitus</label><button class="primary">Lisää</button></form><p id="note-status" role="status"></p><ul id="note-list"></ul></details></section>
 <section id="shopping" class="panel scroll" hidden><div class="view-heading"><div><h1>Ostoslistat</h1><p id="shop-sub"></p></div><div class="view-switch shop-head-btns"><button id="shop-only" type="button" aria-pressed="false">Näytä valitut</button><button id="shop-edit" type="button" aria-pressed="false">Muokkaa</button></div></div><div id="shop-lists" class="bar" aria-label="Listat"></div><div id="shop-tools" class="bar"></div><p id="shop-status" role="status" aria-live="polite"></p><ul id="shop-items" class="shop-grid" aria-label="Tuotteet"></ul></section>
-<section id="documents" class="panel scroll" hidden><div class="view-heading"><div><h1>Dokumentit</h1><p id="doc-sub">Kuvat ja tekstit kotikoneen kautta</p></div><div class="view-switch head-btns"><button id="doc-add" type="button" class="primary">+ Lisää dokumentti</button></div></div><input id="doc-file" type="file" accept="image/jpeg,image/png,image/*,application/pdf" multiple hidden><div id="doc-browse"><form id="doc-search" class="bar" role="search" autocomplete="off"><input id="doc-query" type="search" placeholder="Hae, esim. tays, takuu, sähkölasku" aria-label="Hae dokumenteista" maxlength="200"><select id="doc-type" aria-label="Tyyppi"><option value="">Kaikki tyypit</option></select><button type="submit">Hae</button></form><div class="bar doc-filters"><select id="doc-sort" aria-label="Järjestys" title="Järjestys"><option value="lisatty" selected>Viimeksi lisätty</option><option value="uusin">Päiväys, uusin ensin</option><option value="vanhin">Päiväys, vanhin ensin</option><option value="otsikko">Otsikko A–Ö</option><option value="osuvin">Osuvin (haku)</option></select><select id="doc-year" aria-label="Vuosi" title="Vuosi"><option value="">Kaikki vuodet</option></select></div><p id="doc-status" role="status" aria-live="polite"></p><section id="doc-suggest" class="pulu-card" hidden aria-label="Ehdotetut merkinnät"></section><ul id="doc-list" aria-label="Dokumentit"></ul></div><div id="doc-detail" hidden></div></section><section id="history" class="panel scroll" hidden><div class="view-heading"><div><h1>Keskusteluhistoria</h1></div></div><div class="bar"><label>Hae viesteistä <input id="history-query" type="search"></label><button id="history-export">Vie keskustelut</button><button id="history-import">Tuo keskustelut</button><input id="history-file" type="file" accept=".json" hidden></div><p id="history-status" role="status"></p><div id="history-list"></div><div id="drive-history"></div></section>
+<section id="documents" class="panel scroll" hidden><div class="view-heading"><div><h1>Dokumentit</h1><p id="doc-sub">Kuvat ja tekstit kotikoneen kautta</p></div><div class="view-switch head-btns"><button id="doc-add" type="button" class="primary">+ Lisää dokumentti</button></div></div><input id="doc-file" type="file" accept="image/jpeg,image/png,image/*,application/pdf" multiple hidden><div id="doc-browse"><form id="doc-search" class="bar" role="search" autocomplete="off"><input id="doc-query" type="search" placeholder="Hae, esim. tays, takuu, sähkölasku" aria-label="Hae dokumenteista" maxlength="200"><select id="doc-type" aria-label="Tyyppi"><option value="">Kaikki tyypit</option></select><button type="submit">Hae</button></form><div class="bar doc-filters"><select id="doc-sort" aria-label="Järjestys" title="Järjestys"><option value="lisatty" selected>Viimeksi lisätty</option><option value="uusin">Päiväys, uusin ensin</option><option value="vanhin">Päiväys, vanhin ensin</option><option value="otsikko">Otsikko A–Ö</option><option value="osuvin">Osuvin (haku)</option></select><select id="doc-year" aria-label="Vuosi" title="Vuosi"><option value="">Kaikki vuodet</option></select></div><p id="doc-status" role="status" aria-live="polite"></p><section id="doc-suggest" class="pulu-card" hidden aria-label="Ehdotetut merkinnät"></section><ul id="doc-list" aria-label="Dokumentit"></ul><p class="doc-trash-row"><button id="doc-trash" type="button">Poistetut</button></p></div><div id="doc-detail" hidden></div></section><section id="history" class="panel scroll" hidden><div class="view-heading"><div><h1>Keskusteluhistoria</h1></div></div><div class="bar"><label>Hae viesteistä <input id="history-query" type="search"></label><button id="history-export">Vie keskustelut</button><button id="history-import">Tuo keskustelut</button><input id="history-file" type="file" accept=".json" hidden></div><p id="history-status" role="status"></p><div id="history-list"></div><div id="drive-history"></div></section>
 <section id="memory" class="panel scroll" hidden><h1>Muisti</h1><p>Paikalliset muistiinpanot. Ei yhteyttä työpöytä-Pulun muistiin.</p><details id="memory-entry"><summary>+ Uusi muistiinpano</summary><form id="memory-form" class="bar"><label>Muistiinpano <input id="memory-text" required maxlength="500"></label><button class="primary">Tallenna</button></form></details><p><button id="memory-settings" type="button">Muistin asetukset ja tuonti</button></p><div id="memory-list" role="status"></div></section>
 <section id="settings" class="panel scroll" hidden><div class="view-heading"><div><h1>Asetukset</h1><p>Pilviyhteys, ntfy ja varmuuskopiot</p></div><button id="open-reminders" type="button">Muistettavat</button></div><div id="settings-tabs" class="bar" role="tablist" aria-label="Asetusten välilehdet"></div><div class="settings-grid"><article class="pulu-card" id="settings-speech-page" hidden><h2>Lue ääneen</h2>
 <p>Sama ääni lukee F7-tekstit ja keskusteluvastaukset. Valinta tallentuu tähän selaimeen.</p>
@@ -5683,7 +5683,7 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 .doc-item strong{display:block;font-size:16px;overflow-wrap:anywhere}.doc-item small{display:block;color:var(--muted);margin-top:2px}.doc-item .doc-ote{display:block;margin-top:4px;font-size:14px;overflow-wrap:anywhere}.doc-item mark{background:color-mix(in srgb,var(--green,#50d49a) 35%,transparent);color:inherit;border-radius:3px}
 #doc-detail .doc-meta{color:var(--muted);margin:4px 0 10px}#doc-detail .doc-pages{display:grid;gap:10px;margin:10px 0}#doc-detail .doc-pages img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 #doc-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monospace;background:var(--pulu-input,var(--panel));border:1px solid var(--line);border-radius:8px;padding:10px;max-height:none}
-#doc-detail .bar{flex-wrap:wrap}html body #doc-detail .bar button.danger,html body dialog.pulu-doc button.danger{color:#ffb4ab!important;border-color:rgba(255,180,171,.55)!important}.doc-filters{flex-wrap:nowrap;gap:8px;margin-top:6px}.doc-filters select{flex:1 1 0;min-width:0}#doc-year{flex:0 1 11em}.doc-scan-prev{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;max-height:50vh;overflow:auto}.doc-scan-prev img{max-height:220px;max-width:100%;border:1px solid var(--line);background:#fff;border-radius:4px}dialog.pulu-doc label{display:block;margin:6px 0}dialog.pulu-doc input,dialog.pulu-doc select{width:100%;box-sizing:border-box}dialog.pulu-doc small{display:block;color:var(--muted);margin:4px 0}#doc-suggest{margin:0 0 10px;padding:10px 12px}#doc-suggest h2,#doc-detail h3.doc-dates-h{font-size:16px;margin:0 0 6px}.doc-date{padding:8px 0;border-top:1px solid var(--line)}.doc-date:first-of-type{border-top:0}.doc-date strong{display:block;overflow-wrap:anywhere}.doc-date small{display:block;color:var(--muted)}.doc-date .bar{margin-top:6px;gap:6px;flex-wrap:wrap}.doc-date .bar button{min-height:40px}</style>
+#doc-detail .bar{flex-wrap:wrap}html body #doc-detail .bar button.danger,html body dialog.pulu-doc button.danger{color:#ffb4ab!important;border-color:rgba(255,180,171,.55)!important}.doc-filters{flex-wrap:nowrap;gap:8px;margin-top:6px}.doc-filters select{flex:1 1 0;min-width:0}#doc-year{flex:0 1 11em}.doc-scan-prev{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;max-height:50vh;overflow:auto}.doc-scan-prev img{max-height:220px;max-width:100%;border:1px solid var(--line);background:#fff;border-radius:4px}.doc-pages-edit{gap:10px}.doc-page-tile{display:flex;flex-direction:column;align-items:center;gap:4px;width:150px}.doc-page-img{height:180px;width:150px;display:flex;align-items:center;justify-content:center;color:var(--muted)}.doc-page-img img{max-height:180px;max-width:150px}.doc-page-btns{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.doc-page-btns button{min-height:40px;min-width:40px;padding:4px 8px}canvas.doc-corners{display:block;margin:8px auto;max-width:100%;height:auto;background:#000;border-radius:4px}.doc-trash{list-style:none;padding:0;margin:8px 0;max-height:55vh;overflow:auto}.doc-trash li{padding:8px 0;border-top:1px solid var(--line)}.doc-trash li:first-child{border-top:0}.doc-trash strong,.doc-trash small{display:block;overflow-wrap:anywhere}.doc-trash button{margin-top:6px}.doc-trash-row{margin:12px 0 0;text-align:right}dialog.pulu-doc label{display:block;margin:6px 0}dialog.pulu-doc input,dialog.pulu-doc select{width:100%;box-sizing:border-box}dialog.pulu-doc small{display:block;color:var(--muted);margin:4px 0}#doc-suggest{margin:0 0 10px;padding:10px 12px}#doc-suggest h2,#doc-detail h3.doc-dates-h{font-size:16px;margin:0 0 6px}.doc-date{padding:8px 0;border-top:1px solid var(--line)}.doc-date:first-of-type{border-top:0}.doc-date strong{display:block;overflow-wrap:anywhere}.doc-date small{display:block;color:var(--muted)}.doc-date .bar{margin-top:6px;gap:6px;flex-wrap:wrap}.doc-date .bar button{min-height:40px}</style>
 <script>'use strict';
 /* ---- Dokumentit: arkisto kotikoneella (pulu-ai, dokumentit.py), kuvat ja tekstit Driven Dokumentit-kansiossa.
    Mitään ei tallenneta tähän laitteeseen: lista, tekstit ja kuvat haetaan joka kerta kotikoneelta tunnuksella. ---- */
@@ -5757,22 +5757,41 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
   st('');$('doc-browse').hidden=true;box.hidden=false;box.replaceChildren();
   const back=button('← Takaisin',closeDoc);const edit=button('Muokkaa tietoja',()=>editDoc(d));
   const copy=button('Kopioi teksti',async()=>{try{await navigator.clipboard.writeText(d.teksti);copy.textContent='Kopioitu';}catch(_){copy.textContent='Kopiointi ei onnistunut';}});
+  let ready=null; // ladattu tiedosto (File) tämän avauksen ajan: Jaa ja Lataa käyttävät samaa
+  async function getFile(){
+   if(ready)return ready;st(d.sivuja>1&&!d.pdf?'Kootaan sivut yhdeksi PDF:ksi kotikoneella…':'Ladataan…');
+   const k=await puluLocalAiPost('/v1/dokumentti/lataa',{id},180000);const bin=atob(k.data),u8=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u8[j]=bin.charCodeAt(j);
+   ready=new File([u8],k.nimi||'dokumentti',{type:k.tyyppi});return ready;
+  }
   const dl=button(d.sivuja>1&&!d.pdf?'Lataa PDF':'Lataa',async()=>{
-   dl.disabled=true;st(d.sivuja>1?'Kootaan sivut yhdeksi PDF:ksi kotikoneella…':'Ladataan…');
-   try{const k=await puluLocalAiPost('/v1/dokumentti/lataa',{id},180000);const bin=atob(k.data),u8=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u8[j]=bin.charCodeAt(j);
-    const url=URL.createObjectURL(new Blob([u8],{type:k.tyyppi})),a=el('a');a.href=url;a.download=k.nimi||'dokumentti';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    st('Ladattu: '+(k.nimi||'dokumentti')+' ('+Math.max(1,Math.round(u8.length/1024))+' kt)');
+   dl.disabled=true;
+   try{const file=await getFile();const url=URL.createObjectURL(file),a=el('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    st('Ladattu: '+file.name+' ('+Math.max(1,Math.round(file.size/1024))+' kt)');
    }catch(e){st(String(e.message||e));}finally{dl.disabled=false;}});
+  // Jaa (Androidin jakovalikko): vain jos selain ja kehys sallivat tiedostojen jakamisen
+  const fp=document.featurePolicy||document.permissionsPolicy;
+  const kehysEstaa=!!(fp&&fp.features&&fp.allowsFeature&&fp.features().includes('web-share')&&!fp.allowsFeature('web-share'));
+  let canShare=false;try{canShare=!!navigator.share&&!!navigator.canShare&&!kehysEstaa&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]});}catch(_){}
+  const share=canShare?button('Jaa',async()=>{
+   share.disabled=true;let file;
+   try{file=await getFile();}catch(e){st(String(e.message||e));share.disabled=false;return;}
+   share.disabled=false;
+   try{await navigator.share({files:[file],title:d.otsikko});st('');}
+   catch(e){if(e&&e.name==='AbortError'){st('');return;}
+    if(e&&e.name==='NotAllowedError'){share.textContent='Jaa nyt';st('Tiedosto on valmis: paina Jaa nyt.');return;}
+    st('Jakaminen ei onnistunut: '+String(e.message||e));}
+  }):null;
+  const pagesBtn=!d.pdf?button('Sivut',()=>editPages(d)):null;
   const del=button('Poista',async()=>{
    const ok=await ask((f,finish)=>{const p=el('p','Poistetaanko dokumentti "'+d.otsikko+'"?');p.className='pulu-ask-text';
-    f.append(p,el('small','Kuvat ja teksti siirretään Driven kansioon Dokumentit/Poistetut. Poiston voi perua.'));
+    f.append(p,el('small','Kuvat ja teksti siirretään Driven kansioon Dokumentit/Poistetut. Poiston voi perua 30 päivän ajan (Poistetut-lista).'));
     const row=el('div');row.className='pulu-ask-buttons';row.append(button('Peruuta',()=>finish(null)));
     const b=el('button','Poista');b.type='submit';b.className='danger';row.append(b);f.append(row);f.onsubmit=e=>{e.preventDefault();finish(true);};});
    if(!ok)return;del.disabled=true;st('Poistetaan…');
    try{await puluLocalAiPost('/v1/dokumentti/poista',{id},60000);closeDoc();await load(false);undoNote(d);}
    catch(e){st(String(e.message||e));del.disabled=false;}
   });del.classList.add('danger');
-  const bar=el('div');bar.className='bar';bar.append(back,dl,edit,copy,del);
+  const bar=el('div');bar.className='bar';bar.append(back,dl);if(share)bar.append(share);bar.append(edit);if(pagesBtn)bar.append(pagesBtn);bar.append(copy,del);
   const h=el('h2',d.otsikko);const m=el('p',meta(d));m.className='doc-meta';
   const kw=d.avainsanat&&d.avainsanat.length?el('p','Hakusanat: '+d.avainsanat.join(', ')):null;if(kw)kw.className='doc-meta';
   const where=el('p','Drivessa: '+d.kansio+'/'+d.tiedostot.join(', '));where.className='doc-meta';
@@ -5789,6 +5808,37 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
     else{const img=new Image();img.alt='Sivu '+i+': '+d.otsikko;img.src=url;img.loading='lazy';ph.replaceWith(img);}
    }).catch(e=>{ph.textContent='Sivu '+i+': '+String(e.message||e);});
   }
+ }
+ async function editPages(d){
+  st('Haetaan sivuja…');const pages=[];
+  try{for(let i=1;i<=d.sivuja;i++){const k=await puluLocalAiPost('/v1/dokumentti/kuva',{id:d.id,sivu:i},60000);const bin=atob(k.data),u8=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u8[j]=bin.charCodeAt(j);
+    pages.push({src:new Blob([u8],{type:k.tyyppi}),vanha:i,rot:0});}}
+  catch(e){st(String(e.message||e));return;}
+  st('');const v=await pageEditor(pages,{uusi:false,otsikko:'Sivut: '+d.otsikko});if(!v)return;
+  const muuttunut=v.length!==d.sivuja||v.some((p,i)=>p.vanha!==i+1||p.rot||p.scan);if(!muuttunut){st('Ei muutoksia.');return;}
+  try{st('Valmistellaan sivuja…');const sivut=[];for(const p of v)sivut.push(await pageOut(p));
+   st('Tallennetaan ja luetaan uudet sivut kotikoneella…');await puluLocalAiPost('/v1/dokumentti/sivut',{id:d.id,sivut},300000);
+   await openDoc(d.id);st('Sivut tallennettu ('+v.length+').');load(false);}
+  catch(e){st(String(e.message||e));}
+ }
+ async function showTrash(){
+  let r;try{st('Haetaan poistettuja…');r=await puluLocalAiPost('/v1/dokumentit/poistetut',{},20000);st('');}catch(e){st(String(e.message||e));return;}
+  const list=r.poistetut||[];let palautettu=0;
+  await ask((f,finish)=>{
+   const p=el('p','Poistetut dokumentit');p.className='pulu-ask-text';f.append(p);
+   f.append(el('small','Poistetut säilyvät '+(r.sailytys||30)+' päivää Driven kansiossa Dokumentit/Poistetut. Sen jälkeen ne siirtyvät Driven roskakoriin.'));
+   const ul=el('ul');ul.className='doc-trash';
+   if(!list.length)ul.append(el('li','Ei poistettuja dokumentteja.'));
+   for(const x of list){const li=el('li');const h=el('strong',x.otsikko||'(nimetön)');
+    const m=el('small',[fmtPv(x.pv),x.tyyppi,'poistettu '+fmtPv(x.aika),'poistuu lopullisesti '+fmtPv(x.poistuu)].filter(Boolean).join(' · '));
+    const b=button('Palauta',async()=>{b.disabled=true;b.textContent='Palautetaan…';
+     try{await puluLocalAiPost('/v1/dokumentti/palauta',{id:x.id},60000);palautettu++;li.replaceChildren(el('strong',x.otsikko),el('small','Palautettu.'));}
+     catch(e){b.disabled=false;b.textContent='Palauta';m.textContent=String(e.message||e);}});
+    li.append(h,m,b);ul.append(li);}
+   f.append(ul);const row=el('div');row.className='pulu-ask-buttons';const ok=el('button','Sulje');ok.type='submit';ok.className='primary';row.append(ok);f.append(row);
+   f.onsubmit=e=>{e.preventDefault();finish(true);};
+  });
+  if(palautettu){await load(false);st('Palautettu '+palautettu+' dokumenttia.');}
  }
  // Poiston jälkeen: Peru poisto -nappi tilarivillä (siirtää tiedostot Drivessa takaisin)
  function undoNote(d){
@@ -5893,7 +5943,7 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
    }
   }
  }
- async function scanFile(file){
+ async function scanFile(file,qIn){
   const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
   try{
    const k0=Math.min(1,3000/Math.max(bmp.width,bmp.height)),sw=Math.max(1,Math.round(bmp.width*k0)),sh=Math.max(1,Math.round(bmp.height*k0));
@@ -5906,8 +5956,8 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
    const sp=sx.getImageData(0,0,w,h).data,small=new Uint8Array(w*h);
    for(let i=0,j=0;j<small.length;i+=4,j++)small[j]=(sp[i]*77+sp[i+1]*150+sp[i+2]*29)>>8;
    await new Promise(r=>setTimeout(r,0));
-   let q=scanQuad(small,w,h);const rajattu=!!q;
-   q=q?q.map(([x,y])=>[(x+0.5)/ks,(y+0.5)/ks]):[[0,0],[sw,0],[sw,sh],[0,sh]];
+   let q=qIn?null:scanQuad(small,w,h);const rajattu=!!(q||qIn);
+   q=qIn?qIn.map(([x,y])=>[x,y]):q?q.map(([x,y])=>[(x+0.5)/ks,(y+0.5)/ks]):[[0,0],[sw,0],[sw,sh],[0,sh]];
    const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
    let W=Math.max(d(q[0],q[1]),d(q[3],q[2])),H=Math.max(d(q[0],q[3]),d(q[1],q[2]));
    const k=Math.min(1,2400/Math.max(W,H));W=Math.max(1,Math.round(W*k));H=Math.max(1,Math.round(H*k));
@@ -5923,20 +5973,93 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
    for(let i=0,j=0;j<g.length;i+=4,j++){img.data[i]=img.data[i+1]=img.data[i+2]=g[j];img.data[i+3]=255;}
    ox.putImageData(img,0,0);
    const blob=await new Promise(r=>oc.toBlob(r,'image/jpeg',0.85));if(!blob)throw new Error('pakkaus');
-   return {blob,rajattu,url:URL.createObjectURL(blob)};
+   return {blob,rajattu,q,sw,sh};
   }finally{bmp.close?.();}
  }
- function previewScans(imgs,scans){return ask((f,finish)=>{
-  const n=[...scans.values()].filter(s=>s.rajattu).length,yksi=imgs.length===1;
-  const p=el('p',n===imgs.length?(yksi?'Reunat rajattu ja kuva parannettu.':'Reunat rajattu ja kuvat parannettu.'):n?'Reunat rajattu '+n+'/'+imgs.length+' kuvasta, muut vain parannettu.':'Paperin reunoja ei löytynyt: '+(yksi?'kuva':'kuvat')+' vain parannettu.');
-  p.className='pulu-ask-text';
-  const box=el('div');box.className='doc-scan-prev';
-  for(const s of scans.values()){const i=document.createElement('img');i.src=s.url;i.alt='Esikatselu: skannattu kuva';box.append(i);}
-  const row=el('div');row.className='pulu-ask-buttons';row.append(button('Peruuta',()=>finish(null)),button('Käytä alkuperäistä',()=>finish('alkuperaiset')));
-  const ok=el('button','Lähetä');ok.type='submit';ok.className='primary';row.append(ok);
-  f.append(p,box,el('small','Kuva käsitellään tässä laitteessa ennen lähetystä.'),row);f.onsubmit=e=>{e.preventDefault();finish('skannatut');};
- });}
  function b64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('Tiedoston luku epäonnistui.'));r.readAsDataURL(blob);});}
+ /* Sivueditori: uuden dokumentin esikatselu ja tallennetun dokumentin sivut. Sivu = {src: alkuperäinen kuva (Blob),
+    vanha?: sivunumero palvelimella, scan?: {blob,q,sw,sh,rajattu} (rajattu ja parannettu), rot: 0|90|180|270}.
+    Kaikki kuvankäsittely tässä laitteessa. */
+ async function autoScan(p){try{p.scan=await scanFile(p.src);if(!p.scan.rajattu&&p.vanha)p.scan=null;}catch(_){p.scan=null;}return p;}
+ async function pageBlob(p,max=2400,laatu=0.88){
+  const bmp=await createImageBitmap(p.scan?p.scan.blob:p.src,{imageOrientation:'from-image'});
+  try{const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*k)),h=Math.max(1,Math.round(bmp.height*k)),r=p.rot%180;
+   const c=document.createElement('canvas');c.width=r?h:w;c.height=r?w:h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+   g.translate(c.width/2,c.height/2);g.rotate(p.rot*Math.PI/180);g.drawImage(bmp,-w/2,-h/2,w,h);
+   const b=await new Promise(res=>c.toBlob(res,'image/jpeg',laatu));if(!b)throw new Error('kuvan pakkaus epäonnistui');return b;}
+  finally{bmp.close?.();}
+ }
+ async function pageOut(p){ // → {vanha} tai {tyyppi, data}
+  if(p.vanha&&!p.rot&&!p.scan)return {vanha:p.vanha};
+  if(!p.rot&&!p.scan&&p.src instanceof File)return prepare(p.src);
+  return {tyyppi:'image/jpeg',data:await b64(await pageBlob(p))};
+ }
+ function cornerEditor(p){return ask(async(f,finish)=>{
+  const head=el('p','Säädä kulmat');head.className='pulu-ask-text';
+  const c=document.createElement('canvas');c.className='doc-corners';c.setAttribute('aria-label','Kuva ja rajauksen kulmat');
+  f.append(head,el('small','Vedä kulmapisteet paperin kulmiin.'),c);
+  const row=el('div');row.className='pulu-ask-buttons';
+  let q,sw,sh,bmp,ds=1;
+  try{bmp=await createImageBitmap(p.src,{imageOrientation:'from-image'});}catch(_){f.append(el('small','Kuvaa ei voi avata.'));row.append(button('Sulje',()=>finish(null)));f.append(row);return;}
+  const k0=Math.min(1,3000/Math.max(bmp.width,bmp.height));sw=Math.max(1,Math.round(bmp.width*k0));sh=Math.max(1,Math.round(bmp.height*k0));
+  const full=()=>[[0,0],[sw,0],[sw,sh],[0,sh]];
+  q=p.scan&&p.scan.rajattu&&p.scan.sw===sw?p.scan.q.map(x=>x.slice()):[[sw*.06,sh*.06],[sw*.94,sh*.06],[sw*.94,sh*.94],[sw*.06,sh*.94]];
+  const maxW=Math.max(160,Math.min(560,(f.clientWidth||innerWidth-60)-2)),maxH=Math.max(200,innerHeight*0.5);ds=Math.min(maxW/sw,maxH/sh);
+  c.width=Math.round(sw*ds);c.height=Math.round(sh*ds);
+  const g=c.getContext('2d');
+  const draw=()=>{g.drawImage(bmp,0,0,c.width,c.height);g.strokeStyle='#4fc3f7';g.lineWidth=2;g.beginPath();q.forEach(([x,y],i)=>i?g.lineTo(x*ds,y*ds):g.moveTo(x*ds,y*ds));g.closePath();g.stroke();
+   for(const [x,y] of q){g.beginPath();g.arc(x*ds,y*ds,11,0,2*Math.PI);g.fillStyle='rgba(79,195,247,.45)';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();}};
+  draw();
+  let drag=-1;const pos=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width/ds,(e.clientY-r.top)*c.height/r.height/ds];};
+  c.addEventListener('pointerdown',e=>{const [x,y]=pos(e);let best=1e9;q.forEach(([qx,qy],i)=>{const d=Math.hypot(qx-x,qy-y);if(d<best){best=d;drag=i;}});
+   if(best*ds>48){drag=-1;return;}c.setPointerCapture(e.pointerId);e.preventDefault();});
+  c.addEventListener('pointermove',e=>{if(drag<0)return;const [x,y]=pos(e);q[drag]=[Math.min(sw,Math.max(0,x)),Math.min(sh,Math.max(0,y))];draw();});
+  for(const t of ['pointerup','pointercancel'])c.addEventListener(t,()=>{drag=-1;});
+  c.style.touchAction='none';
+  const row1=el('div');row1.className='pulu-ask-buttons';
+  row1.append(button('Koko kuva',()=>{q=full();draw();}),button('Ei rajausta',()=>{bmp.close?.();finish('alkuperainen');}));
+  row.append(button('Peruuta',()=>{bmp.close?.();finish(null);}));
+  const ok=el('button','Käytä');ok.type='submit';ok.className='primary';row.append(ok);f.append(row1,row);
+  f.onsubmit=e=>{e.preventDefault();bmp.close?.();finish(q);};
+ });}
+ function pageEditor(pages,o){return ask((f,finish)=>{
+  const head=el('p',o.otsikko||(o.uusi?'Esikatselu':'Muokkaa sivuja'));head.className='pulu-ask-text';
+  const info=el('small','');const box=el('div');box.className='doc-scan-prev doc-pages-edit';
+  const file=document.createElement('input');file.type='file';file.accept='image/jpeg,image/png,image/*';file.multiple=true;file.hidden=true;
+  const add=button('+ Lisää sivu',()=>{file.value='';file.click();});
+  const row=el('div');row.className='pulu-ask-buttons';
+  const ok=el('button',o.uusi?'Lähetä':'Tallenna');ok.type='submit';ok.className='primary';
+  row.append(button('Peruuta',()=>finish(null)),ok);
+  f.append(head,info,box,add,file,el('small','Kuvat käsitellään tässä laitteessa ennen lähetystä.'),row);
+  let busy=0;const setBusy=d=>{busy+=d;ok.disabled=add.disabled=busy>0;};
+  const summary=()=>{const n=pages.filter(p=>p.scan&&p.scan.rajattu).length,m=pages.length;
+   info.textContent=(m===1?'1 sivu':m+' sivua')+(o.uusi?(n===m?' · reunat rajattu':n?' · reunat rajattu '+n+'/'+m:' · reunoja ei löytynyt'):'')+'. Lisää sivu kameralla tai galleriasta.';};
+  async function thumb(p,holder){try{const b=await pageBlob(p,360,0.8);const i=new Image();i.alt='Sivu';i.src=URL.createObjectURL(b);i.onload=()=>URL.revokeObjectURL(i.src);holder.replaceChildren(i);}catch(_){holder.textContent='(ei esikatselua)';}}
+  function render(){
+   box.replaceChildren();summary();
+   pages.forEach((p,i)=>{
+    const t=el('div');t.className='doc-page-tile';const holder=el('div','…');holder.className='doc-page-img';
+    const lab=el('small','Sivu '+(i+1)+(p.vanha?'':' (uusi)'));
+    const bar=el('div');bar.className='doc-page-btns';
+    const mk=(txt,lbl,fn,dis)=>{const b=button(txt,fn);b.setAttribute('aria-label',lbl+', sivu '+(i+1));b.title=lbl;b.disabled=!!dis;bar.append(b);return b;};
+    mk('‹','Siirrä aiemmaksi',()=>{[pages[i-1],pages[i]]=[pages[i],pages[i-1]];render();},i===0);
+    mk('›','Siirrä myöhemmäksi',()=>{[pages[i+1],pages[i]]=[pages[i],pages[i+1]];render();},i===pages.length-1);
+    mk('↻','Käännä',()=>{p.rot=(p.rot+90)%360;render();});
+    mk('Kulmat','Säädä kulmat',async()=>{const v=await cornerEditor(p);if(!v)return;
+     if(v==='alkuperainen'){p.scan=null;render();return;}
+     setBusy(1);holder.textContent='Rajataan…';try{p.scan=await scanFile(p.src,v);}catch(_){}setBusy(-1);render();});
+    const del=mk('✕','Poista sivu',()=>{pages.splice(i,1);render();},pages.length<2);del.classList.add('danger');
+    t.append(holder,lab,bar);box.append(t);thumb(p,holder);
+   });
+  }
+  file.onchange=async()=>{const fs=Array.from(file.files||[]).filter(x=>x.size>0&&/^image\//.test(x.type));if(!fs.length)return;
+   if(pages.length+fs.length>20){info.textContent='Enintään 20 sivua.';return;}
+   setBusy(1);info.textContent='Rajataan ja parannetaan…';
+   for(const x of fs)pages.push(await autoScan({src:x,rot:0}));
+   setBusy(-1);render();};
+  f.onsubmit=e=>{e.preventDefault();if(!busy&&pages.length)finish(pages);};
+  render();
+ });}
  async function addFiles(files){
   files=Array.from(files||[]).filter(f=>f.size>0);if(!files.length)return;
   const pdfs=files.filter(f=>f.type==='application/pdf'),images=files.filter(f=>f.type!=='application/pdf');
@@ -5947,22 +6070,20 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
     const ok=el('button','Yksi dokumentti, '+images.length+' sivua');ok.type='submit';ok.className='primary';row.append(ok);f.append(row);f.onsubmit=e=>{e.preventDefault();finish('yhdessa');};});
    if(!v)return;groups=v==='yhdessa'?[images]:images.map(i=>[i]);
   }else if(images.length)groups=[images];
-  groups=groups.concat(pdfs.map(p=>[p]));
-  const scans=new Map(),imgs=groups.flat().filter(f=>f.type!=='application/pdf');
-  if(imgs.length){
-   let i=0;for(const f of imgs){i++;st('Rajataan ja parannetaan'+(imgs.length>1?' '+i+'/'+imgs.length:'')+'…');await new Promise(r=>setTimeout(r,30));
-    try{scans.set(f,await scanFile(f));}catch(_){}}
+  const docs=[];
+  for(let gi=0;gi<groups.length;gi++){
+   const pages=[];let i=0;
+   for(const f of groups[gi]){i++;st('Rajataan ja parannetaan'+(groups[gi].length>1?' '+i+'/'+groups[gi].length:'')+'…');await new Promise(r=>setTimeout(r,30));pages.push(await autoScan({src:f,rot:0}));}
    st('');
-   if(scans.size){
-    const v=await previewScans(imgs,scans);
-    if(!v){scans.forEach(s=>URL.revokeObjectURL(s.url));st('Lisäys peruttu.');return;}
-    scans.forEach(s=>URL.revokeObjectURL(s.url));if(v==='alkuperaiset')scans.clear();
-   }
+   const v=await pageEditor(pages,{uusi:true,otsikko:groups.length>1?'Dokumentti '+(gi+1)+'/'+groups.length:''});
+   if(!v){st('Lisäys peruttu.');return;}
+   docs.push(v);
   }
+  for(const p of pdfs)docs.push([{src:p,rot:0}]);
   let n=0;
-  try{for(const g of groups){n++;st('Valmistellaan '+(groups.length>1?n+'/'+groups.length+' ':'')+'…');const sivut=[];for(const f of g)sivut.push(scans.has(f)?{tyyppi:'image/jpeg',data:await b64(scans.get(f).blob)}:await prepare(f));
-    st('Lähetetään kotikoneelle '+(groups.length>1?n+'/'+groups.length:'')+'…');await puluLocalAiPost('/v1/dokumentti/lisaa',{sivut},180000);}
-   st((groups.length>1?groups.length+' dokumenttia':'Dokumentti')+' lähetetty. Kotikone lukee tekstin ja nimeää sen, yleensä alle minuutissa.');load(false);
+  try{for(const g of docs){n++;st('Valmistellaan '+(docs.length>1?n+'/'+docs.length+' ':'')+'…');const sivut=[];for(const p of g)sivut.push(await pageOut(p));
+    st('Lähetetään kotikoneelle '+(docs.length>1?n+'/'+docs.length:'')+'…');await puluLocalAiPost('/v1/dokumentti/lisaa',{sivut},180000);}
+   st((docs.length>1?docs.length+' dokumenttia':'Dokumentti')+' lähetetty. Kotikone lukee tekstin ja nimeää sen, yleensä alle minuutissa.');load(false);
   }catch(e){st(String(e.message||e));}
  }
  // Androidin jakaminen (kuori v42): puhelimen skanneri tai galleria → Jaa → Pulu. Kuvista näytetään skannauksen esikatselu
@@ -5983,6 +6104,7 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
  if(window.puluDocSharePending){const f=window.puluDocSharePending;window.puluDocSharePending=null;window.puluDocShare(f);}
  $('doc-add').onclick=()=>{const c=puluLocalAiCfg();if(!c.url||!c.token){st('Aseta Pulu-AI:n osoite ja tunnus (Asetukset → Paikallinen tekoäly).');return;}$('doc-file').value='';$('doc-file').click();};
  $('doc-file').onchange=e=>addFiles(e.target.files);
+ $('doc-trash').onclick=()=>{const c=puluLocalAiCfg();if(!c.url||!c.token){st('Aseta Pulu-AI:n osoite ja tunnus (Asetukset → Paikallinen tekoäly).');return;}showTrash();};
  $('doc-search').onsubmit=e=>{e.preventDefault();closeDoc();load(false);};
  $('doc-type').onchange=()=>{closeDoc();load(false);};
  $('doc-sort').onchange=$('doc-year').onchange=()=>{closeDoc();load(false);};
