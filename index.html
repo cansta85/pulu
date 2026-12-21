@@ -127,6 +127,8 @@ function parseLaunch(href){
   // Pikakuvake käyttää #avaa=…: Android vaihtaa jo auki olevassa sovelluksessa vain #-osan eikä lataa sivua uudelleen.
   const avaa=h.get('avaa')||q.get('avaa');
   if(ACTIONS.includes(avaa))return {avaa};
+  const jaettu=q.get('jaettu');
+  if(jaettu&&/^[a-z0-9]{6,40}$/.test(jaettu))return {jaettu};
   const parts=['title','text','url'].map(k=>String(q.get(k)||'').trim()).filter(Boolean);
   if(!parts.length)return null;
   // Android laittaa usein linkin myös text-kenttään: ei toisteta samaa riviä.
@@ -136,19 +138,38 @@ function parseLaunch(href){
 }
 function deliverAction(){
   if(!pendingAction||!puluPort)return;
-  try{puluPort.source.postMessage(Object.assign({pulu:'shell',type:'action',v:SHELL_VERSION},pendingAction),puluPort.origin);pendingAction=null;}catch(_){}
+  const a=pendingAction;
+  try{puluPort.source.postMessage(Object.assign({pulu:'shell',type:'action',v:SHELL_VERSION},a.jaettu?{tiedostot:a.tiedostot}:a),puluPort.origin);pendingAction=null;}catch(_){return;}
+  if(a.jaettu)clearShared();
 }
+/* Jaetut tiedostot (sw.js share_target → välimuisti): Pululle File-olioina, sitten välimuistista pois. */
+const SHARED_CACHE='pulu-jaetut';
+async function loadShared(id){
+  try{
+    const c=await caches.open(SHARED_CACHE),files=[];
+    for(const req of await c.keys()){
+      const m=new URL(req.url).pathname.match(/\/jaettu\/([a-z0-9]+)\/(\d+)$/);
+      if(!m||m[1]!==id)continue;
+      const r=await c.match(req),b=await r.blob();
+      files.push([+m[2],new File([b],decodeURIComponent(r.headers.get('X-Nimi')||'jaettu'),{type:b.type||r.headers.get('Content-Type')||''})]);
+    }
+    if(!files.length)return;
+    pendingAction={jaettu:id,tiedostot:files.sort((x,y)=>x[0]-y[0]).map(x=>x[1])};deliverAction();
+  }catch(_){}
+}
+function clearShared(){if(window.caches)caches.delete(SHARED_CACHE).catch(()=>{});}
 function launch(href){
   // Sama käynnistys voi tulla heti kahta reittiä (osoite + launchQueue): ohitetaan vain 2 s sisällä.
   if(href===lastLaunch&&Date.now()-lastLaunchAt<2000)return;lastLaunch=href;lastLaunchAt=Date.now();
   const a=parseLaunch(href);
   if(!a)return;
   // Android lataa Pulun aina uudelleen pikakuvakkeesta: puhelimessa nauhoitus alkaa heti kuoressa (ks. preRecord).
+  if(a.jaettu){loadShared(a.jaettu);return;}
   if(a.avaa==='puhu'){pendingPuhu=true;setTimeout(preRecord,0);}
   pendingAction=a;deliverAction();
 }
 function clearLaunchUrl(){
-  const q=['avaa','title','text','url'].some(k=>new URLSearchParams(location.search).has(k));
+  const q=['avaa','title','text','url','jaettu'].some(k=>new URLSearchParams(location.search).has(k));
   const h=new URLSearchParams(location.hash.slice(1)).has('avaa');
   if(q||h)history.replaceState(null,'',location.pathname+(h?'':location.hash));
 }
@@ -234,7 +255,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=41;
+const SHELL_VERSION=42;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 /* Viesti Pululta: Apps Scriptin sisältöalue tai nopean tilan app.html tästä kuoresta (sama alkuperä, oma kehys). */
 function fromPulu(e){return PULU_ORIGIN.test(e.origin)||(e.origin===location.origin&&!!e.source&&e.source===$('pulu').contentWindow);}

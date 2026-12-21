@@ -3113,7 +3113,7 @@ function puluSending(on){sending=on;$('text').readOnly=on;$('send').disabled=on;
    Googlen kehys estää mikrofonin, joten asennetussa sovelluksessa kuuntelee kuorisivu
    (cansta85.github.io) ja lähettää tekstin tänne. Teksti tulee kenttään; käyttäjä lähettää itse.
    Puhuttuun viestiin Pulu vastaa ääneen (puluVoiceTurn); tyhjennetty kenttä nollaa tilan. */
-/* Kuoren pikakuvakkeet ja Androidin jakaminen: kuori lähettää {pulu:'shell',type:'action',avaa|jaa}, kun Pulu on kertonut olevansa valmis.
+/* Kuoren pikakuvakkeet ja Androidin jakaminen: kuori lähettää {pulu:'shell',type:'action',avaa|jaa|tiedostot}, kun Pulu on kertonut olevansa valmis.
    Hyväksytään vain kuoren osoitteesta ja ylimmästä ikkunasta. Jaettu teksti tulee kenttään, käyttäjä lähettää itse. */
 (()=>{
  const SHELL=PULU_STATIC?location.origin:'https://cansta85.github.io';
@@ -3124,6 +3124,7 @@ function puluSending(on){sending=on;$('text').readOnly=on;$('send').disabled=on;
   const d=e.data;
   if(e.origin!==SHELL||e.source!==window.top||!d||d.pulu!=='shell'||d.type!=='action')return;
   if(VIEWS[d.avaa]){const i=tab(VIEWS[d.avaa]);if(i>=0)openTab(i);return;}
+  if(Array.isArray(d.tiedostot)&&d.tiedostot.length){const i=tab('documents');if(i>=0)openTab(i);if(window.puluDocShare)window.puluDocShare(d.tiedostot);else window.puluDocSharePending=d.tiedostot;return;}
   if(d.avaa==='puhu'){
    openTab(tab('chat'));
    setTimeout(()=>{const m=$('chat-mic');if(m&&!m.disabled&&m.getAttribute('aria-pressed')!=='true'&&!sending)m.click();},400);
@@ -5714,7 +5715,7 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
    tila(r.tila);renderSuggest(r.ehdotukset||[]);render(q);st(q||ty?docItems.length+' osumaa':'');
   }catch(e){st(String(e.message||e));}finally{docBusy=false;if(docAgain)load(false);}
  }
- const LAJI={erapaiva:'Eräpäivä',vastaanotto:'Vastaanotto',tapahtuma:'Tapahtuma',maaraaika:'Määräaika',takuu:'Takuu päättyy'};
+ const LAJI={erapaiva:'Eräpäivä',vastaanotto:'Vastaanotto',tapahtuma:'Tapahtuma',maaraaika:'Määräaika',takuu:'Takuu päättyy',resepti:'Resepti uusittava'};
  const when=a=>fmtPv(a.pv)+(a.aika?' klo '+a.aika.replace(/^0(\d)/,'$1').replace(':','.'):'');
  function formFor(a,kind){
   if(kind==='kalenteri'){const f={lomake:'kalenteri',otsikko:a.otsikko,alkupaiva:a.pv};if(a.aika)f.alkuaika=a.aika;else f.kokopaiva=true;return f;}
@@ -5820,6 +5821,21 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
    st((groups.length>1?groups.length+' dokumenttia':'Dokumentti')+' lähetetty. Kotikone lukee tekstin ja nimeää sen, yleensä alle minuutissa.');load(false);
   }catch(e){st(String(e.message||e));}
  }
+ // Androidin jakaminen (kuori v42): puhelimen skanneri tai galleria → Jaa → Pulu. Yksi tiedosto varmistetaan ennen lähetystä.
+ window.puluDocShare=async files=>{
+  files=Array.from(files||[]).filter(f=>f&&f.size>0&&(/^image\//.test(f.type)||f.type==='application/pdf'));
+  if(!files.length){st('Jaettua kuvaa tai PDF:ää ei saatu.');return;}
+  const c=puluLocalAiCfg();if(!c.url||!c.token){st('Aseta Pulu-AI:n osoite ja tunnus (Asetukset → Paikallinen tekoäly).');return;}
+  if(files.filter(f=>f.type!=='application/pdf').length<2){
+   const v=await ask((f,finish)=>{const p=el('p',files.length===1?'Lisätäänkö jaettu '+(files[0].type==='application/pdf'?'PDF':'kuva')+' dokumentiksi?':'Lisätäänkö '+files.length+' jaettua tiedostoa dokumenteiksi?');p.className='pulu-ask-text';f.append(p);
+    const row=el('div');row.className='pulu-ask-buttons';row.append(button('Peruuta',()=>finish(null)));
+    const ok=el('button','Lisää');ok.type='submit';ok.className='primary';row.append(ok);f.append(row);f.onsubmit=e=>{e.preventDefault();finish(true);};});
+   if(!v){st('Jaettua ei lisätty.');return;}
+  }
+  await addFiles(files);
+ };
+ // Kuori voi antaa tiedostot ennen kuin tämä osa on ladattu.
+ if(window.puluDocSharePending){const f=window.puluDocSharePending;window.puluDocSharePending=null;window.puluDocShare(f);}
  $('doc-add').onclick=()=>{const c=puluLocalAiCfg();if(!c.url||!c.token){st('Aseta Pulu-AI:n osoite ja tunnus (Asetukset → Paikallinen tekoäly).');return;}$('doc-file').value='';$('doc-file').click();};
  $('doc-file').onchange=e=>addFiles(e.target.files);
  $('doc-search').onsubmit=e=>{e.preventDefault();closeDoc();load(false);};

@@ -1,6 +1,7 @@
 // Pulun kuoren service worker: välimuistissa vain kuoren omat tiedostot (myös nopean tilan sivu app.html).
 // Pulun tiedot (script.google.com) haetaan aina verkosta, niitä ei tallenneta tähän.
-const CACHE = 'pulu-kuori-v42';
+const CACHE = 'pulu-kuori-v43';
+const SHARED = 'pulu-jaetut';  // jaetut tiedostot odottamassa Pulua (poistetaan, kun Pulu on saanut ne)
 const FILES = ['./', 'index.html', 'app.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', event => {
@@ -9,12 +10,35 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+    .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== SHARED).map(key => caches.delete(key))))
     .then(() => self.clients.claim()));
 });
 
+// Androidin jakaminen (manifest share_target, POST): tiedostot välimuistiin ja Pulu auki ?jaettu=…; pelkkä teksti
+// ohjataan osoitteeseen ?title=&text=&url= kuten ennen.
+async function shareTarget(request) {
+  const base = new URL('./', self.registration.scope);
+  let data;
+  try { data = await request.formData(); } catch (_) { return Response.redirect(base.href, 303); }
+  const files = data.getAll('tiedostot').filter(f => f && typeof f !== 'string' && f.size > 0).slice(0, 20);
+  if (files.length) {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const cache = await caches.open(SHARED);
+    await Promise.all(files.map((f, i) => cache.put(new URL('jaettu/' + id + '/' + i, base).href,
+      new Response(f, { headers: { 'Content-Type': f.type || 'application/octet-stream', 'X-Nimi': encodeURIComponent(f.name || 'jaettu') } }))));
+    return Response.redirect(new URL('./?jaettu=' + id, base).href, 303);
+  }
+  const q = new URLSearchParams();
+  for (const k of ['title', 'text', 'url']) { const v = String(data.get(k) || '').trim(); if (v) q.set(k, v.slice(0, 4000)); }
+  return Response.redirect(new URL('./' + (String(q) ? '?' + q : ''), base).href, 303);
+}
+
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
+  if (event.request.method === 'POST' && url.origin === self.location.origin && url.pathname.endsWith('/jaa')) {
+    event.respondWith(shareTarget(event.request));
+    return;
+  }
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   // app.html (Pulun sivu, ~450 kt): heti välimuistista, päivitys haetaan taustalla seuraavaa avausta varten.
   if (url.pathname.endsWith('/app.html')) {
