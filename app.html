@@ -5683,7 +5683,7 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 .doc-item strong{display:block;font-size:16px;overflow-wrap:anywhere}.doc-item small{display:block;color:var(--muted);margin-top:2px}.doc-item .doc-ote{display:block;margin-top:4px;font-size:14px;overflow-wrap:anywhere}.doc-item mark{background:color-mix(in srgb,var(--green,#50d49a) 35%,transparent);color:inherit;border-radius:3px}
 #doc-detail .doc-meta{color:var(--muted);margin:4px 0 10px}#doc-detail .doc-pages{display:grid;gap:10px;margin:10px 0}#doc-detail .doc-pages img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 #doc-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monospace;background:var(--pulu-input,var(--panel));border:1px solid var(--line);border-radius:8px;padding:10px;max-height:none}
-#doc-detail .bar{flex-wrap:wrap}dialog.pulu-doc label{display:block;margin:6px 0}dialog.pulu-doc input,dialog.pulu-doc select{width:100%;box-sizing:border-box}dialog.pulu-doc small{display:block;color:var(--muted);margin:4px 0}#doc-suggest{margin:0 0 10px;padding:10px 12px}#doc-suggest h2,#doc-detail h3.doc-dates-h{font-size:16px;margin:0 0 6px}.doc-date{padding:8px 0;border-top:1px solid var(--line)}.doc-date:first-of-type{border-top:0}.doc-date strong{display:block;overflow-wrap:anywhere}.doc-date small{display:block;color:var(--muted)}.doc-date .bar{margin-top:6px;gap:6px;flex-wrap:wrap}.doc-date .bar button{min-height:40px}</style>
+#doc-detail .bar{flex-wrap:wrap}.doc-scan-prev{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;max-height:50vh;overflow:auto}.doc-scan-prev img{max-height:220px;max-width:100%;border:1px solid var(--line);background:#fff;border-radius:4px}dialog.pulu-doc label{display:block;margin:6px 0}dialog.pulu-doc input,dialog.pulu-doc select{width:100%;box-sizing:border-box}dialog.pulu-doc small{display:block;color:var(--muted);margin:4px 0}#doc-suggest{margin:0 0 10px;padding:10px 12px}#doc-suggest h2,#doc-detail h3.doc-dates-h{font-size:16px;margin:0 0 6px}.doc-date{padding:8px 0;border-top:1px solid var(--line)}.doc-date:first-of-type{border-top:0}.doc-date strong{display:block;overflow-wrap:anywhere}.doc-date small{display:block;color:var(--muted)}.doc-date .bar{margin-top:6px;gap:6px;flex-wrap:wrap}.doc-date .bar button{min-height:40px}</style>
 <script>'use strict';
 /* ---- Dokumentit: arkisto kotikoneella (pulu-ai, dokumentit.py), kuvat ja tekstit Driven Dokumentit-kansiossa.
    Mitään ei tallenneta tähän laitteeseen: lista, tekstit ja kuvat haetaan joka kerta kotikoneelta tunnuksella. ---- */
@@ -5803,6 +5803,114 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.88));if(!blob)throw new Error(file.name+': kuvan pakkaus epäonnistui.');
   return {tyyppi:'image/jpeg',data:await b64(blob)};
  }
+ /* Automaattinen skannaus laitteessa (ei verkkoa eikä kirjastoja): paperi erotetaan taustasta (Otsu-kynnys, suurin
+    vaalea alue), sen nelikulmio oikaistaan suorakulmioksi ja valaistus tasoitetaan (paperi valkoiseksi, teksti tummaksi,
+    harmaasävy). Epävarma reunatunnistus → ei rajata, vain tasoitetaan. Tulos näytetään ennen lähetystä. */
+ function scanQuad(g,w,h){
+  const hist=new Uint32Array(256);for(let i=0;i<g.length;i++)hist[g[i]]++;
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+  let sb=0,wb=0,best=-1,t=128;
+  for(let i=0;i<256;i++){wb+=hist[i];if(!wb)continue;const wf=g.length-wb;if(!wf)break;sb+=i*hist[i];const d=sb/wb-(sum-sb)/wf,v=wb*wf*d*d;if(v>best){best=v;t=i;}}
+  const seen=new Uint8Array(w*h),stack=new Int32Array(w*h);let top=null;
+  for(let s0=0;s0<w*h;s0++){
+   if(seen[s0]||g[s0]<=t)continue;
+   let sp=0,n=0,x0=w,x1=0,y0=h,y1=0,tlS=1e9,tlx=0,tly=0,brS=-1e9,brx=0,bry=0,trD=-1e9,trx=0,try_=0,blD=1e9,blx=0,bly=0;
+   stack[sp++]=s0;seen[s0]=1;
+   while(sp){
+    const p=stack[--sp],x=p%w,y=(p-x)/w;n++;
+    if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+    const S=x+y,D=x-y;
+    if(S<tlS){tlS=S;tlx=x;tly=y;}if(S>brS){brS=S;brx=x;bry=y;}if(D>trD){trD=D;trx=x;try_=y;}if(D<blD){blD=D;blx=x;bly=y;}
+    if(x>0&&!seen[p-1]&&g[p-1]>t){seen[p-1]=1;stack[sp++]=p-1;}
+    if(x<w-1&&!seen[p+1]&&g[p+1]>t){seen[p+1]=1;stack[sp++]=p+1;}
+    if(y>0&&!seen[p-w]&&g[p-w]>t){seen[p-w]=1;stack[sp++]=p-w;}
+    if(y<h-1&&!seen[p+w]&&g[p+w]>t){seen[p+w]=1;stack[sp++]=p+w;}
+   }
+   if(!top||n>top.n)top={n,x0,x1,y0,y1,q:[[tlx,tly],[trx,try_],[brx,bry],[blx,bly]]};
+  }
+  if(!top||top.n<0.12*w*h)return null;
+  if(top.x0<=1&&top.y0<=1&&top.x1>=w-2&&top.y1>=h-2&&top.n>0.8*w*h)return null; // paperi täyttää kuvan: jo rajattu
+  const q=top.q;let area=0,sign=0;
+  for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],c=q[(i+2)%4];area+=a[0]*b[1]-b[0]*a[1];
+   const cr=Math.sign((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]));if(!cr||(sign&&cr!==sign))return null;sign=cr;}
+  area=Math.abs(area)/2;
+  if(area<0.1*w*h||top.n<0.6*area||top.n>1.1*area)return null;
+  for(let i=0;i<4;i++)if(Math.hypot(q[i][0]-q[(i+1)%4][0],q[i][1]-q[(i+1)%4][1])<0.2*Math.min(w,h))return null;
+  return q;
+ }
+ function homography(src,dst){ // src = H·dst
+  const A=[],B=[];
+  for(let i=0;i<4;i++){const [x,y]=dst[i],[u,v]=src[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v);}
+  for(let c=0;c<8;c++){
+   let m=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;
+   [A[c],A[m]]=[A[m],A[c]];[B[c],B[m]]=[B[m],B[c]];
+   for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];B[r]-=f*B[c];}
+  }
+  return B.map((b,i)=>b/A[i][i]);
+ }
+ function flatten(g,W,H){
+  const B=Math.max(8,Math.round(Math.max(W,H)/48)),bw=Math.ceil(W/B),bh=Math.ceil(H/B),bg=new Float32Array(bw*bh),hist=new Uint32Array(256);
+  for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){
+   hist.fill(0);let n=0;
+   for(let y=by*B;y<Math.min(H,by*B+B);y++)for(let x=bx*B,i=y*W+x;x<Math.min(W,bx*B+B);x++,i++){hist[g[i]]++;n++;}
+   let k=n*0.15,v=255;while(v>0&&k>0){k-=hist[v];if(k>0)v--;}
+   bg[by*bw+bx]=Math.max(v,1);
+  }
+  const mx=new Float32Array(bw*bh); // tekstiä täynnä olevat lohkot naapureiden mukaan
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let m=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<bh&&xx>=0&&xx<bw&&bg[yy*bw+xx]>m)m=bg[yy*bw+xx];}mx[y*bw+x]=m;}
+  for(let y=0;y<H;y++){
+   const fy=Math.min(bh-1,Math.max(0,y/B-0.5)),y0=Math.floor(fy),y1=Math.min(bh-1,y0+1),ty=fy-y0;
+   for(let x=0;x<W;x++){
+    const fx=Math.min(bw-1,Math.max(0,x/B-0.5)),x0=Math.floor(fx),x1=Math.min(bw-1,x0+1),tx=fx-x0;
+    const b=(mx[y0*bw+x0]*(1-tx)+mx[y0*bw+x1]*tx)*(1-ty)+(mx[y1*bw+x0]*(1-tx)+mx[y1*bw+x1]*tx)*ty;
+    const i=y*W+x,v=Math.min(1,Math.max(0,(g[i]/b-0.4)/0.5));
+    g[i]=Math.round(255*Math.pow(v,1.3));
+   }
+  }
+ }
+ async function scanFile(file){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  try{
+   const k0=Math.min(1,3000/Math.max(bmp.width,bmp.height)),sw=Math.max(1,Math.round(bmp.width*k0)),sh=Math.max(1,Math.round(bmp.height*k0));
+   const c=document.createElement('canvas');c.width=sw;c.height=sh;const cx=c.getContext('2d',{willReadFrequently:true});
+   cx.fillStyle='#fff';cx.fillRect(0,0,sw,sh);cx.drawImage(bmp,0,0,sw,sh);
+   const px=cx.getImageData(0,0,sw,sh).data,src=new Uint8Array(sw*sh);
+   for(let i=0,j=0;j<src.length;i+=4,j++)src[j]=(px[i]*77+px[i+1]*150+px[i+2]*29)>>8;
+   const ks=Math.min(1,500/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*ks)),h=Math.max(1,Math.round(sh*ks));
+   const sc=document.createElement('canvas');sc.width=w;sc.height=h;const sx=sc.getContext('2d',{willReadFrequently:true});sx.drawImage(c,0,0,w,h);
+   const sp=sx.getImageData(0,0,w,h).data,small=new Uint8Array(w*h);
+   for(let i=0,j=0;j<small.length;i+=4,j++)small[j]=(sp[i]*77+sp[i+1]*150+sp[i+2]*29)>>8;
+   await new Promise(r=>setTimeout(r,0));
+   let q=scanQuad(small,w,h);const rajattu=!!q;
+   q=q?q.map(([x,y])=>[(x+0.5)/ks,(y+0.5)/ks]):[[0,0],[sw,0],[sw,sh],[0,sh]];
+   const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+   let W=Math.max(d(q[0],q[1]),d(q[3],q[2])),H=Math.max(d(q[0],q[3]),d(q[1],q[2]));
+   const k=Math.min(1,2400/Math.max(W,H));W=Math.max(1,Math.round(W*k));H=Math.max(1,Math.round(H*k));
+   const m=homography(q,[[0,0],[W,0],[W,H],[0,H]]),g=new Uint8Array(W*H);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const z=m[6]*x+m[7]*y+1,u=Math.min(sw-1.001,Math.max(0,(m[0]*x+m[1]*y+m[2])/z)),v=Math.min(sh-1.001,Math.max(0,(m[3]*x+m[4]*y+m[5])/z));
+    const ux=u|0,vy=v|0,fx=u-ux,fy=v-vy,i=vy*sw+ux;
+    g[y*W+x]=(src[i]*(1-fx)+src[i+1]*fx)*(1-fy)+(src[i+sw]*(1-fx)+src[i+sw+1]*fx)*fy;
+   }
+   await new Promise(r=>setTimeout(r,0));
+   flatten(g,W,H);
+   const oc=document.createElement('canvas');oc.width=W;oc.height=H;const ox=oc.getContext('2d'),img=ox.createImageData(W,H);
+   for(let i=0,j=0;j<g.length;i+=4,j++){img.data[i]=img.data[i+1]=img.data[i+2]=g[j];img.data[i+3]=255;}
+   ox.putImageData(img,0,0);
+   const blob=await new Promise(r=>oc.toBlob(r,'image/jpeg',0.85));if(!blob)throw new Error('pakkaus');
+   return {blob,rajattu,url:URL.createObjectURL(blob)};
+  }finally{bmp.close?.();}
+ }
+ function previewScans(imgs,scans){return ask((f,finish)=>{
+  const n=[...scans.values()].filter(s=>s.rajattu).length,yksi=imgs.length===1;
+  const p=el('p',n===imgs.length?(yksi?'Reunat rajattu ja kuva parannettu.':'Reunat rajattu ja kuvat parannettu.'):n?'Reunat rajattu '+n+'/'+imgs.length+' kuvasta, muut vain parannettu.':'Paperin reunoja ei löytynyt: '+(yksi?'kuva':'kuvat')+' vain parannettu.');
+  p.className='pulu-ask-text';
+  const box=el('div');box.className='doc-scan-prev';
+  for(const s of scans.values()){const i=document.createElement('img');i.src=s.url;i.alt='Esikatselu: skannattu kuva';box.append(i);}
+  const row=el('div');row.className='pulu-ask-buttons';row.append(button('Peruuta',()=>finish(null)),button('Käytä alkuperäistä',()=>finish('alkuperaiset')));
+  const ok=el('button','Lähetä');ok.type='submit';ok.className='primary';row.append(ok);
+  f.append(p,box,el('small','Kuva käsitellään tässä laitteessa ennen lähetystä.'),row);f.onsubmit=e=>{e.preventDefault();finish('skannatut');};
+ });}
  function b64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(new Error('Tiedoston luku epäonnistui.'));r.readAsDataURL(blob);});}
  async function addFiles(files){
   files=Array.from(files||[]).filter(f=>f.size>0);if(!files.length)return;
@@ -5815,19 +5923,31 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
    if(!v)return;groups=v==='yhdessa'?[images]:images.map(i=>[i]);
   }else if(images.length)groups=[images];
   groups=groups.concat(pdfs.map(p=>[p]));
+  const scans=new Map(),imgs=groups.flat().filter(f=>f.type!=='application/pdf');
+  if(imgs.length){
+   let i=0;for(const f of imgs){i++;st('Rajataan ja parannetaan'+(imgs.length>1?' '+i+'/'+imgs.length:'')+'…');await new Promise(r=>setTimeout(r,30));
+    try{scans.set(f,await scanFile(f));}catch(_){}}
+   st('');
+   if(scans.size){
+    const v=await previewScans(imgs,scans);
+    if(!v){scans.forEach(s=>URL.revokeObjectURL(s.url));st('Lisäys peruttu.');return;}
+    scans.forEach(s=>URL.revokeObjectURL(s.url));if(v==='alkuperaiset')scans.clear();
+   }
+  }
   let n=0;
-  try{for(const g of groups){n++;st('Valmistellaan '+(groups.length>1?n+'/'+groups.length+' ':'')+'…');const sivut=[];for(const f of g)sivut.push(await prepare(f));
+  try{for(const g of groups){n++;st('Valmistellaan '+(groups.length>1?n+'/'+groups.length+' ':'')+'…');const sivut=[];for(const f of g)sivut.push(scans.has(f)?{tyyppi:'image/jpeg',data:await b64(scans.get(f).blob)}:await prepare(f));
     st('Lähetetään kotikoneelle '+(groups.length>1?n+'/'+groups.length:'')+'…');await puluLocalAiPost('/v1/dokumentti/lisaa',{sivut},180000);}
    st((groups.length>1?groups.length+' dokumenttia':'Dokumentti')+' lähetetty. Kotikone lukee tekstin ja nimeää sen, yleensä alle minuutissa.');load(false);
   }catch(e){st(String(e.message||e));}
  }
- // Androidin jakaminen (kuori v42): puhelimen skanneri tai galleria → Jaa → Pulu. Yksi tiedosto varmistetaan ennen lähetystä.
+ // Androidin jakaminen (kuori v42): puhelimen skanneri tai galleria → Jaa → Pulu. Kuvista näytetään skannauksen esikatselu
+ // (se on varmistus); pelkät PDF:t varmistetaan erikseen.
  window.puluDocShare=async files=>{
   files=Array.from(files||[]).filter(f=>f&&f.size>0&&(/^image\//.test(f.type)||f.type==='application/pdf'));
   if(!files.length){st('Jaettua kuvaa tai PDF:ää ei saatu.');return;}
   const c=puluLocalAiCfg();if(!c.url||!c.token){st('Aseta Pulu-AI:n osoite ja tunnus (Asetukset → Paikallinen tekoäly).');return;}
-  if(files.filter(f=>f.type!=='application/pdf').length<2){
-   const v=await ask((f,finish)=>{const p=el('p',files.length===1?'Lisätäänkö jaettu '+(files[0].type==='application/pdf'?'PDF':'kuva')+' dokumentiksi?':'Lisätäänkö '+files.length+' jaettua tiedostoa dokumenteiksi?');p.className='pulu-ask-text';f.append(p);
+  if(files.every(f=>f.type==='application/pdf')){
+   const v=await ask((f,finish)=>{const p=el('p',files.length===1?'Lisätäänkö jaettu PDF dokumentiksi?':'Lisätäänkö '+files.length+' jaettua PDF:ää dokumenteiksi?');p.className='pulu-ask-text';f.append(p);
     const row=el('div');row.className='pulu-ask-buttons';row.append(button('Peruuta',()=>finish(null)));
     const ok=el('button','Lisää');ok.type='submit';ok.className='primary';row.append(ok);f.append(row);f.onsubmit=e=>{e.preventDefault();finish(true);};});
    if(!v){st('Jaettua ei lisätty.');return;}
