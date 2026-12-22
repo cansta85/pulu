@@ -6138,6 +6138,7 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 })();
 </script>
 <!--KOTI-SKRIPTI-ALKU--><style id="pulu-koti-style">
+#koti button{touch-action:manipulation}
 #koti .koti-rivi{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
 #koti .koti-rivi.koti-sisa{margin:0}
 #koti .koti-rivi button{min-height:36px;padding:0 12px;border-radius:18px}
@@ -6313,11 +6314,22 @@ function napautaLaite(d){
 
 /* --- zoom ja vieritys --- */
 const pct=(v,of)=>(v/of*100)+'%';
-function rajaaSiirto(){
- const vw=view.clientWidth,vh=view.clientHeight,sw=W*base*z,sh=H*base*z;
- tx=sw<=vw?(vw-sw)/2:Math.min(0,Math.max(vw-sw,tx));
- ty=sh<=vh?(vh-sh)/2:Math.min(0,Math.max(vh-sh,ty));
+/* Vieritysvara: pohjan reunan saa esiin alareunan palkkien/tekstien ja oikean reunan zoom-nappien alta. */
+function varat(){
+ const ala=sec.querySelector('.koti-ala'),zm=sec.querySelector('.koti-zoom');
+ const h=ala?ala.offsetHeight:0;
+ return[zm&&z>1.001?zm.offsetWidth+8:0,h?h+8:0];
 }
+function akseli(v,koko,nakyma,vara){
+ const keski=(nakyma-koko)/2;
+ if(koko<=nakyma)return Math.min(keski,Math.max(Math.min(keski,nakyma-vara-koko),v));
+ return Math.min(0,Math.max(nakyma-vara-koko,v));
+}
+function rajaaSiirto(){
+ const vw=view.clientWidth,vh=view.clientHeight,[vx,vy]=varat();
+ tx=akseli(tx,W*base*z,vw,vx);ty=akseli(ty,H*base*z,vh,vy);
+}
+const keskita=()=>{tx=(view.clientWidth-W*base*z)/2;ty=(view.clientHeight-H*base*z)/2;};
 function zoomaa(){
  rajaaSiirto();
  stage.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')';
@@ -6335,13 +6347,13 @@ function sovita(pidaZoom){
  const vanha=base;base=Math.min(vw/W,vh/H);
  stage.style.width=W*base+'px';stage.style.height=H*base+'px';
  stage.style.fontSize=Math.max(8,base*15)+'px';
- if(!pidaZoom){z=1;tx=0;ty=0;}else if(vanha){tx*=base/vanha;ty*=base/vanha;}
+ if(!pidaZoom){z=1;keskita();}else if(vanha){tx*=base/vanha;ty*=base/vanha;}
  zoomaa();
 }
 const keski=f=>{const r=view.getBoundingClientRect();zoomPisteeseen(r.left+r.width/2,r.top+r.height/2,z*f);};
 q('koti-zoom-in').onclick=()=>keski(1.5);
 q('koti-zoom-out').onclick=()=>keski(1/1.5);
-q('koti-zoom-fit').onclick=()=>{z=1;zoomaa();};
+q('koti-zoom-fit').onclick=()=>{z=1;keskita();zoomaa();};
 view.addEventListener('wheel',e=>{e.preventDefault();zoomPisteeseen(e.clientX,e.clientY,z*Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0015)));},{passive:false});
 view.addEventListener('dblclick',e=>{if(!st.muokkaa)zoomPisteeseen(e.clientX,e.clientY,z<2?2.5:1);});
 view.addEventListener('contextmenu',e=>e.preventDefault());
