@@ -591,7 +591,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 <div id="koti-kohde">
 <div class="koti-otsrivi"><strong id="koti-otsikko">Valittu huonekalu</strong><span><button id="koti-poista" type="button" class="koti-vaara">Poista</button><button id="koti-lomake-sulje" type="button" class="koti-sulje">Valmis</button></span></div>
 <label class="koti-nimirivi"><span>Nimi</span><input id="koti-nimi" type="text" maxlength="30" autocomplete="off"></label>
-<div id="koti-kalustelomake"><div class="koti-rivi"><span id="koti-muodot" class="koti-rivi koti-sisa" role="group" aria-label="Muoto"></span><button id="koti-kaanna" type="button">Käännä ↻</button></div><div id="koti-mitat"></div><div class="koti-varirivi"><span>Väri</span><div id="koti-varit-lomake" class="koti-varit" role="group" aria-label="Väri"></div></div></div>
+<div id="koti-kalustelomake"><div class="koti-rivi"><span id="koti-muodot" class="koti-rivi koti-sisa" role="group" aria-label="Muoto"></span><button id="koti-kaanna" type="button">Käännä ↻</button></div><div id="koti-mitat"></div><div class="koti-varirivi"><span>Väri</span><div id="koti-varit-lomake" class="koti-varit" role="group" aria-label="Väri"></div></div><div class="koti-varirivi"><span>Järjestys</span><div class="koti-rivi koti-sisa"><button id="koti-eteen" type="button">Eteen</button><button id="koti-taakse" type="button">Taakse</button></div></div></div>
 <p id="koti-ohje" class="koti-ohje"></p>
 </div>
 <details class="koti-tuonti"><summary>Tuo sijoittelu artefaktista</summary><textarea id="koti-koodi" rows="3" placeholder="Liitä tähän artefaktin Kopioi sijoittelu -koodi"></textarea><div class="koti-rivi"><button id="koti-tuo" type="button">Tuo</button><span id="koti-tuo-tila" role="status"></span></div></details>
@@ -6200,7 +6200,8 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti .koti-vihje{display:none}
 #koti .koti-pika{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;padding:5px 6px;border-radius:12px;background:rgba(32,34,36,.9);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #koti .koti-pika[hidden],#koti .koti-valikko[hidden]{display:none}
-#koti .koti-pika button{min-height:38px;padding:0 11px;border-radius:10px;font-size:15px}
+#koti .koti-pika button{min-height:38px;padding:0 10px;border-radius:10px;font-size:15px}
+@media(max-width:420px){#koti .koti-pika{gap:4px;padding:5px 4px}#koti .koti-pika button{padding:0 8px;font-size:14px}#koti .koti-pika button.koti-vari-nappi{width:36px;height:36px}}
 #koti .koti-pika-nimi{flex:1 1 100%;text-align:center;font-size:12px;line-height:1.2;color:#e6e7ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #koti .koti-valikko{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;max-height:min(45dvh,330px);overflow:auto;padding:8px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #koti .koti-valikko button{min-height:46px;padding:4px 8px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
@@ -6291,7 +6292,7 @@ function muuta(p){
  set(upd);
 }
 function valitse(k,note){
- const viim=st.kal[st.kal.length-1];if(viim&&viim.id!==k.id&&st.kal.some(x=>x.id===k.id))set({kal:st.kal.filter(x=>x.id!==k.id).concat([st.kal.find(x=>x.id===k.id)])});
+ const viim=st.kal[st.kal.length-1];if(st.valittu!==k.id&&viim&&viim.id!==k.id&&st.kal.some(x=>x.id===k.id))set({kal:st.kal.filter(x=>x.id!==k.id).concat([st.kal.find(x=>x.id===k.id)])});
  set({valittu:k.id,valittuD:null,tyokalu:'kaluste',nimi:k.nimi,muoto:k.muoto,kulma:k.kulma||0,valikko:false,
  lev:k.muoto==='pyorea'?st.lev:k.w,syv:k.muoto==='pyorea'?st.syv:k.h,halk:k.muoto==='pyorea'?k.w:st.halk,
  note:note||'Valittu: '+kuvaus(k)+'. Vedä siirtääksesi, kulmasta muutat kokoa.'});}
@@ -6325,6 +6326,10 @@ function kopioiValittu(){
  const k=valittuK();if(!k)return;const n=st.seq+1;
  const c=rajaa(Object.assign({},k,{id:'k'+n,x:k.x+20,y:k.y+20}));
  set({seq:n,kal:st.kal.concat([c])});valitse(c,k.nimi+' kopioitu. Vedä kopio paikalleen.');
+}
+function jarjesta(eteen){
+ const k=valittuK();if(!k)return;const muut=st.kal.filter(x=>x.id!==k.id);
+ set({kal:eteen?muut.concat([k]):[k].concat(muut),note:k.nimi+(eteen?' tuotu päällimmäiseksi.':' viety muiden alle.')});
 }
 function poistaValinta(){set({valittu:null,valittuD:null,dnimi:'',valikko:false,lomake:false,varit:false,note:''});}
 function napautaLaite(d){
@@ -6480,6 +6485,7 @@ q('koti-nimi').addEventListener('input',e=>{
  if(d)set({dnimi:v,devs:st.devs.map(x=>x.id===d.id?Object.assign({},x,{nimi:v.trim()||x.nimi}):x)});else st.dnimi=v;
 });
 q('koti-poista').onclick=poistaValittu;
+q('koti-eteen').onclick=()=>jarjesta(true);q('koti-taakse').onclick=()=>jarjesta(false);
 q('koti-nayta').onclick=()=>set({tasotAuki:!st.tasotAuki,valikko:false});
 document.addEventListener('pointerdown',e=>{if(st.tasotAuki&&!e.target.closest('#koti-tasot-ryhma,#koti-nayta'))set({tasotAuki:false});},true);
 q('koti-lomake-sulje').onclick=()=>set({lomake:false});
@@ -6487,7 +6493,7 @@ q('koti-lomake-sulje').onclick=()=>set({lomake:false});
 q('koti-pika').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=b.dataset.t;
  if(t==='lisaa-kaluste')set({valikko:!st.valikko});else if(t==='lisaa-valo')lisaa('valo');else if(t==='lisaa-pistorasia')lisaa('pistorasia');
  else if(t==='kaanna'){const k=valittuK();if(k)muuta({kulma:((k.kulma||0)+45)%360});}
- else if(t==='vari')set({varit:!st.varit});else if(t==='mitat')avaaLomake(false);else if(t==='nimea')avaaLomake(true);else if(t==='kopioi')kopioiValittu();
+ else if(t==='vari')set({varit:!st.varit});else if(t==='taakse')jarjesta(false);else if(t==='mitat')avaaLomake(false);else if(t==='nimea')avaaLomake(true);else if(t==='kopioi')kopioiValittu();
  else if(t==='poista')poistaValittu();else if(t==='sulje')poistaValinta();});
 [q('koti-varit'),q('koti-varit-lomake')].forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('button[data-vari]');if(b)asetaVari(b.dataset.vari);}));
 q('koti-valikko').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=Number(b.dataset.i);
@@ -6556,7 +6562,7 @@ function pikapalkki(){
  let html;
  if(k)html='<span class="koti-pika-nimi">'+esc(kuvaus(k))+'</span>'+(k.muoto==='pyorea'?'':nappi('kaanna','↻',' aria-label="Käännä 45 astetta" title="Käännä 45°"'))
   +'<button type="button" data-t="vari" class="koti-vari koti-vari-nappi" aria-label="Väri: '+esc(variNimi(k.vari))+'" aria-expanded="'+st.varit+'" title="Väri" style="--vari:'+(k.vari||VARI_OLETUS)+'"></button>'
-  +nappi('mitat','Mitat')+nappi('kopioi','Kopioi')+nappi('poista','Poista',' class="koti-vaara"')+nappi('sulje','✕',' aria-label="Poista valinta"');
+  +nappi('taakse','Taakse',' title="Vie muiden huonekalujen alle"')+nappi('mitat','Mitat')+nappi('kopioi','Kopioi')+nappi('poista','Poista',' class="koti-vaara"')+nappi('sulje','✕',' aria-label="Poista valinta"');
  else if(d)html='<span class="koti-pika-nimi">'+esc(d.nimi)+'</span>'+nappi('nimea','Nimeä')+nappi('poista','Poista',' class="koti-vaara"')+nappi('sulje','✕',' aria-label="Poista valinta"');
  else html=nappi('lisaa-kaluste','+ Huonekalu',' aria-expanded="'+st.valikko+'"')+nappi('lisaa-valo','+ Valo')+nappi('lisaa-pistorasia','+ Pistorasia');
  if(html!==pikaAvain){pikaAvain=html;el.innerHTML=html;}
