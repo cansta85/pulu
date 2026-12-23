@@ -582,7 +582,8 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
  <p id="read-status" class="status-strip" role="status">Valmis lukemaan.</p>
 </section>
 
-<!--KOTI-NAKYMA-ALKU--><section id="koti" class="panel scroll" hidden><div class="view-heading"><div><h1>Koti</h1><p id="koti-sub">Ei laitteita vielä</p></div><div class="head-btns"><button id="koti-edit" type="button" aria-pressed="false">Muokkaa</button><button id="koti-alloff" type="button">Kaikki pois</button></div></div>
+<!--KOTI-NAKYMA-ALKU--><section id="koti" class="panel scroll" hidden><div class="view-heading"><div><h1>Koti</h1><p id="koti-sub">Ei laitteita vielä</p></div><div class="head-btns"><button id="koti-hiekka" type="button" aria-pressed="false" title="Kokeile sijoitteluja muuttamatta oikeaa">Hiekkalaatikko</button><button id="koti-edit" type="button" aria-pressed="false">Muokkaa</button></div></div>
+<div id="koti-hiekka-palkki" class="koti-hiekka-palkki" role="region" aria-label="Hiekkalaatikko" hidden><p><strong>Hiekkalaatikko</strong> <span>Kokeile vapaasti, oikea sijoittelu ei muutu. Yhteinen kaikille.</span></p><div class="koti-rivi"><button id="koti-hiekka-alusta" type="button">Aloita alusta</button><button id="koti-hiekka-kayttoon" type="button">Ota käyttöön</button><button id="koti-hiekka-pois" type="button">Poistu</button></div></div>
 <div class="koti-runko"><div class="koti-ohjaimet">
 <div class="koti-ryhma koti-kerros-ryhma"><span class="koti-ots" id="koti-kerros-ots">Kerros</span><div id="koti-kerrokset" class="koti-seg" role="group" aria-labelledby="koti-kerros-ots"></div><button id="koti-nayta" class="koti-nayta-nappi" type="button" aria-expanded="false" aria-controls="koti-tasot-ryhma">Näytä ▾</button></div>
 <div class="koti-ryhma koti-tasot-ryhma" id="koti-tasot-ryhma"><span class="koti-ots" id="koti-tasot-ots">Näytä</span><div id="koti-tasot" class="koti-rivi koti-tasot" role="group" aria-labelledby="koti-tasot-ots"></div></div>
@@ -4392,7 +4393,7 @@ function puluRemoteApplied(kind,names){
  if(isObject(nt)&&nt.topic){$('ntfy-server').value=nt.server||'https://ntfy.sh';$('ntfy-topic').value=nt.topic;$('ntfy-token').value=nt.token||'';}}
  if(names.includes('quick_notes_cloud.json')){const cl=PULU_SHARED.files['quick_notes_cloud.json'];
  if(isObject(cl)&&cl.web_app_url&&cl.api_key&&!cloudBusy){try{const c=validateCloud(cl);if(!cloudConfig||cloudConfig.url!==c.url||cloudConfig.key!==c.key)connectCloud(cl).then(()=>runCloud(()=>refreshCloud(true))).catch(()=>{});}catch(_){}}}
- if((names.includes('pulu-koti-v1')||names.includes('koti_sijoittelu.json'))&&window.puluKotiRemote&&window.puluKotiRemote())labels.add('koti');
+ if((names.includes('pulu-koti-v1')||names.includes('koti_sijoittelu.json')||names.includes('koti_hiekkalaatikko.json'))&&window.puluKotiRemote&&window.puluKotiRemote())labels.add('koti');
  if(names.includes('shopping_lists.json')&&window.puluShopRemote&&window.puluShopRemote())labels.add('ostoslistat');
  if((names.includes('tasks.json')||names.includes('shared_tasks.json'))&&window.puluTaskRemote&&window.puluTaskRemote())labels.add('tehtävät');
  if(names.includes(googleVisibilityKey)){
@@ -6237,6 +6238,23 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti.koti-muokkaus .koti-muokkain{display:none}
 #koti.koti-muokkaus.koti-lomake .koti-muokkain{display:flex;position:fixed;left:8px;right:8px;bottom:calc(var(--pulu-dock-height,60px) + 8px);z-index:40;max-height:60dvh;overflow:auto;margin:0;box-shadow:0 -6px 24px rgba(0,0,0,.45)}
 #koti.koti-lomake .koti-tuonti,#koti.koti-lomake .koti-pika{display:none}#koti .koti-sulje{display:inline-block}#koti .koti-view{height:max(320px,calc(100dvh - var(--pulu-dock-height,60px) - 190px))}#koti .head-btns button{min-height:40px;padding:0 10px}}
+
+/* hiekkalaatikko */
+#koti .koti-hiekka-palkki{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 12px;padding:10px 12px;border:1px solid #c9a35a;border-radius:12px;background:rgba(201,163,90,.14)}
+#koti .koti-hiekka-palkki[hidden]{display:none}
+#koti .koti-hiekka-palkki p{margin:0;flex:1 1 220px;line-height:1.35}
+#koti .koti-hiekka-palkki strong{color:#e6c27a}
+#koti .koti-hiekka-palkki .koti-rivi{display:flex;flex-wrap:wrap;gap:6px}
+#koti #koti-hiekka[aria-pressed=true]{border-color:#c9a35a;background:rgba(201,163,90,.22);color:#f0d9a6}
+#koti.koti-hiekka-tila .koti-view{box-shadow:inset 0 0 0 3px #c9a35a}
+@media(max-width:850px){
+ #koti .view-heading{gap:8px}#koti .head-btns{gap:5px;flex-shrink:0}#koti .head-btns button{padding-left:9px;padding-right:9px}
+ #koti .koti-hiekka-palkki{flex-wrap:nowrap;padding:6px 8px;margin-bottom:8px;gap:8px}
+ #koti .koti-hiekka-palkki p{display:none}
+ #koti .koti-hiekka-palkki .koti-rivi{flex:1;flex-wrap:nowrap}
+ #koti .koti-hiekka-palkki button{flex:1 1 auto;min-height:36px;padding:0 8px;font-size:14px;white-space:nowrap}
+ #koti.koti-hiekka-tila .koti-view{height:max(300px,calc(100dvh - var(--pulu-dock-height,60px) - 244px))}
+}
 </style>
 <script>
 /* Pulu Koti -näkymä HTML-Puluun (lähde: koti_pohja/pulu_koti_moduuli.js, liitetään tyokalut/koti_html.py:llä).
@@ -6251,45 +6269,75 @@ const q=id=>document.getElementById(id);
 const sec=q('koti');if(!sec)return;
 const st={krs:1,nayta:{valot:true,pistorasiat:true,kalusteet:true,mitat:false,nimet:false},muokkaa:false,tyokalu:'kaluste',
  nimi:'Huonekalu',muoto:'suora',lev:80,syv:50,halk:80,kulma:0,valittu:null,valittuD:null,dnimi:'',raahattava:null,
- kal:[],devs:[],seq:1,note:'',valikko:false,lomake:false,tasotAuki:false,varit:false};
+ kal:[],devs:[],seq:1,note:'',valikko:false,lomake:false,tasotAuki:false,varit:false,hiekka:false};
 let z=1,tx=0,ty=0,base=1,piirretty='';
 const view=q('koti-view'),stage=q('koti-stage'),plan=q('koti-plan'),kalEl=q('koti-kal'),devEl=q('koti-devs');
 
 /* --- tallennus --- */
-/* Sijoittelu on yhteinen kaikille käyttäjille: Driven data/yhteiset/koti_sijoittelu.json (saveShared). PuluStoreen
-   (käyttäjän oma tila) jää paikallinen kopio. Uusin kokonaisuus voittaa (aikaleima t). */
-const TIEDOSTO='koti_sijoittelu.json';let docT=0,lahetysAjastin=0,yhteinenEstetty=false;
+/* Kaksi sijoittelua, molemmat yhteisiä kaikille käyttäjille (Driven data/yhteiset, saveShared):
+   oikea = koti_sijoittelu.json, hiekkalaatikko = koti_hiekkalaatikko.json (kokeiluja varten, ei koske oikeaa).
+   PuluStoreen (käyttäjän oma tila) jää paikallinen kopio kummastakin. Uusin kokonaisuus voittaa (aikaleima t). */
+const DOK={
+ oikea:{key:KEY,tied:'koti_sijoittelu.json',nimi:'Koti',t:0,ajastin:0,estetty:false,data:null},
+ hiekka:{key:'pulu-koti-hiekka-v1',tied:'koti_hiekkalaatikko.json',nimi:'Hiekkalaatikko',t:0,ajastin:0,estetty:false,data:null}};
+const nyk=()=>DOK[st.hiekka?'hiekka':'oikea'];
 const kelpo=o=>o&&typeof o==='object'&&Array.isArray(o.kal)&&Array.isArray(o.devs)?o:null;
-const yhteinen=()=>typeof PULU_SHARED!=='undefined'&&PULU_SHARED.files?kelpo(PULU_SHARED.files[TIEDOSTO]):null;
-function lue(){
- let paik=null;try{paik=kelpo(JSON.parse(PuluStore.getItem(KEY)||'null'));}catch(_){}
- const yht=yhteinen(),o=paik&&yht?((Number(yht.t)||0)>=(Number(paik.t)||0)?yht:paik):(yht||paik);
+const yhteinen=d=>typeof PULU_SHARED!=='undefined'&&PULU_SHARED.files?kelpo(PULU_SHARED.files[d.tied]):null;
+const seqOf=o=>Math.max(Number(o.seq)||1,o.kal.concat(o.devs).reduce((m,x)=>Math.max(m,parseInt(String(x.id).slice(1),10)||0),0)+1);
+/* Lukee dokumentin d (paikallinen vs. yhteinen, uudempi voittaa) kohteeseen d.data. */
+function lueDok(d){
+ let paik=null;try{paik=kelpo(JSON.parse(PuluStore.getItem(d.key)||'null'));}catch(_){}
+ const yht=yhteinen(d),o=paik&&yht?((Number(yht.t)||0)>=(Number(paik.t)||0)?yht:paik):(yht||paik);
  if(!o)return false;
- if(o===yht&&o!==paik&&(!paik||JSON.stringify(paik)!==JSON.stringify(yht)))try{PuluStore.setItem(KEY,JSON.stringify(yht));}catch(_){}/* paikallinen kopio = näkyvä */
- st.kal=o.kal;st.devs=o.devs;docT=Number(o.t)||0;
- const m=o.kal.concat(o.devs).reduce((m,x)=>Math.max(m,parseInt(String(x.id).slice(1),10)||0),0);
- st.seq=Math.max(Number(o.seq)||1,m+1);
- if(o===paik&&(!yht||(Number(yht.t)||0)<docT))ajastaLahetys();/* tämän laitteen tieto on uudempi: yhteiseen */
+ if(o===yht&&o!==paik&&(!paik||JSON.stringify(paik)!==JSON.stringify(yht)))try{PuluStore.setItem(d.key,JSON.stringify(yht));}catch(_){}/* paikallinen kopio = näkyvä */
+ d.t=Number(o.t)||0;d.data={kal:o.kal,devs:o.devs,seq:seqOf(o)};
+ if(o===paik&&(!yht||(Number(yht.t)||0)<d.t))ajastaLahetys(d);/* tämän laitteen tieto on uudempi: yhteiseen */
  return true;
 }
-function tallenna(){
- docT=Math.max(Date.now(),docT+1);/* aina uudempi kuin versio, jonka päälle muutos tehtiin (myös jos toisen laitteen kello edellä) */
- try{PuluStore.setItem(KEY,JSON.stringify({t:docT,seq:st.seq,kal:st.kal,devs:st.devs}));}catch(_){}
- ajastaLahetys();
+/* Näytettävä sijoittelu tilaan st. */
+function naytaDok(){const d=nyk(),o=d.data||{kal:[],devs:[],seq:1};st.kal=o.kal;st.devs=o.devs;st.seq=o.seq;}
+function lue(){lueDok(DOK.oikea);lueDok(DOK.hiekka);naytaDok();return!!nyk().data;}
+function tallennaDok(d,o){
+ d.t=Math.max(Date.now(),d.t+1);/* aina uudempi kuin versio, jonka päälle muutos tehtiin (myös jos toisen laitteen kello edellä) */
+ d.data={kal:o.kal,devs:o.devs,seq:o.seq};
+ try{PuluStore.setItem(d.key,JSON.stringify({t:d.t,seq:o.seq,kal:o.kal,devs:o.devs}));}catch(_){}
+ ajastaLahetys(d);
 }
-function ajastaLahetys(viive){clearTimeout(lahetysAjastin);lahetysAjastin=setTimeout(laheta,viive||700);}
-function laheta(){
- if(yhteinenEstetty||typeof serverCall!=='function'||typeof PULU_SHARED==='undefined')return;
+function tallenna(){tallennaDok(nyk(),{kal:st.kal,devs:st.devs,seq:st.seq});}
+function ajastaLahetys(d,viive){clearTimeout(d.ajastin);d.ajastin=setTimeout(()=>laheta(d),viive||700);}
+function laheta(d){
+ if(d.estetty||typeof serverCall!=='function'||typeof PULU_SHARED==='undefined'||!d.data)return;
  if(typeof puluHasServer!=='undefined'&&!puluHasServer)return;
- if(st.raahattava){ajastaLahetys();return;}
- const yht=yhteinen();
- if(yht&&(Number(yht.t)||0)>docT){if(window.puluKotiRemote)window.puluKotiRemote();return;}
- const doc={t:docT,seq:st.seq,kal:st.kal,devs:st.devs},teksti=JSON.stringify(doc);
+ if(st.raahattava){ajastaLahetys(d);return;}
+ const yht=yhteinen(d);
+ if(yht&&(Number(yht.t)||0)>d.t){if(window.puluKotiRemote)window.puluKotiRemote();return;}
+ const doc={t:d.t,seq:d.data.seq,kal:d.data.kal,devs:d.data.devs},teksti=JSON.stringify(doc);
  if(yht&&JSON.stringify(yht)===teksti)return;
- serverCall('saveShared',{[TIEDOSTO]:doc}).then(stamp=>{PULU_SHARED.stamp=stamp;PULU_SHARED.files[TIEDOSTO]=JSON.parse(teksti);})
+ serverCall('saveShared',{[d.tied]:doc}).then(stamp=>{PULU_SHARED.stamp=stamp;PULU_SHARED.files[d.tied]=JSON.parse(teksti);})
   .catch(e=>{const v=String(e&&e.message||e);
-   if(/Tuntematon tiedosto/.test(v)){yhteinenEstetty=true;set({note:'Koti tallentuu toistaiseksi vain sinulle: yhteinen sijoittelu vaatii Koodi.openai.gs-päivityksen.'});}
-   else ajastaLahetys(15000);});
+   if(/Tuntematon tiedosto/.test(v)){d.estetty=true;set({note:d.nimi+' tallentuu toistaiseksi vain sinulle: yhteinen tallennus vaatii Koodi.openai.gs-päivityksen.'});}
+   else ajastaLahetys(d,15000);});
+}
+const kopio=o=>JSON.parse(JSON.stringify(o));
+/* Hiekkalaatikko: oma sijoittelu kokeiluihin. Ensimmäisellä kerralla (ja Aloita alusta) kopio oikeasta. */
+function hiekkalaatikko(paalle){
+ const tyhja={valittu:null,valittuD:null,dnimi:'',valikko:false,lomake:false,varit:false,raahattava:null};
+ if(paalle){
+  if(!DOK.hiekka.data)tallennaDok(DOK.hiekka,kopio(DOK.oikea.data||{kal:[],devs:[],seq:1}));
+  st.hiekka=true;naytaDok();
+  set(Object.assign(tyhja,{muokkaa:true,note:'Hiekkalaatikko: kokeile vapaasti, oikea sijoittelu ei muutu. Hiekkalaatikko on yhteinen kaikille.'}));
+ }else{st.hiekka=false;naytaDok();set(Object.assign(tyhja,{muokkaa:false,note:'Takaisin oikeaan sijoitteluun.'}));}
+}
+function hiekkaAlusta(){
+ if(!confirm('Aloitetaanko hiekkalaatikko alusta? Nykyinen hiekkalaatikon sijoittelu korvataan oikealla sijoittelulla.'))return;
+ tallennaDok(DOK.hiekka,kopio(DOK.oikea.data||{kal:[],devs:[],seq:1}));naytaDok();
+ set({valittu:null,valittuD:null,valikko:false,lomake:false,note:'Hiekkalaatikko aloitettu alusta oikeasta sijoittelusta.'});
+}
+function hiekkaKayttoon(){
+ if(!confirm('Otetaanko hiekkalaatikon sijoittelu käyttöön? Oikea sijoittelu korvataan kaikilta käyttäjiltä.'))return;
+ const o=kopio(DOK.hiekka.data||{kal:st.kal,devs:st.devs,seq:st.seq});o.seq=Math.max(o.seq,(DOK.oikea.data&&DOK.oikea.data.seq)||1);
+ tallennaDok(DOK.oikea,o);st.hiekka=false;naytaDok();
+ set({valittu:null,valittuD:null,valikko:false,lomake:false,muokkaa:false,note:'Hiekkalaatikon sijoittelu on nyt käytössä.'});
 }
 function set(p){
  const muutos=!!(p.kal||p.devs);
@@ -6538,7 +6586,10 @@ view.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closes
 /* --- lomake ja valikot --- */
 const chip=(nappi,on)=>{nappi.setAttribute('aria-pressed',String(!!on));};
 q('koti-edit').onclick=()=>set({muokkaa:!st.muokkaa,valittu:null,valittuD:null,dnimi:'',valikko:false,lomake:false,note:st.muokkaa?'Muokkaus valmis.':'Lisää alareunan +-napeista. Napauta huonekalua valitaksesi, vedä siirtääksesi ja kulmasta muutat kokoa.'});
-q('koti-alloff').onclick=()=>set({devs:st.devs.map(d=>Object.assign({},d,{on:false})),note:'Kaikki valot ja pistorasiat pois.'});
+q('koti-hiekka').onclick=()=>hiekkalaatikko(!st.hiekka);
+q('koti-hiekka-pois').onclick=()=>hiekkalaatikko(false);
+q('koti-hiekka-alusta').onclick=hiekkaAlusta;
+q('koti-hiekka-kayttoon').onclick=hiekkaKayttoon;
 q('koti-nimi').addEventListener('input',e=>{
  const v=e.target.value;
  if(isKal()){muuta({nimi:v});return;}
@@ -6635,6 +6686,9 @@ function render(){
  const on=st.devs.filter(d=>d.on).length;
  q('koti-sub').textContent=!st.devs.length?'Ei laitteita vielä':on?on+' laitetta päällä':'Kaikki pois päältä';
  const e=q('koti-edit');e.textContent=st.muokkaa?'Valmis':'Muokkaa';chip(e,st.muokkaa);
+ const hk=q('koti-hiekka');chip(hk,st.hiekka);
+ sec.classList.toggle('koti-hiekka-tila',st.hiekka);q('koti-hiekka-palkki').hidden=!st.hiekka;
+ if(st.hiekka)q('koti-sub').textContent='Hiekkalaatikossa';
  nappirivi('koti-kerrokset',P.kerrokset.map((f,i)=>[f.nimi,st.krs===i,()=>set({krs:i,valittu:null,valittuD:null,valikko:false,lomake:false})]));
  nappirivi('koti-tasot',[['valot','Valot'],['pistorasiat','Pistorasiat'],['kalusteet','Huonekalut'],['mitat','Mitat'],['nimet','Nimet']].map(([k,n])=>{
   const lkm=k==='valot'||k==='pistorasiat'?st.devs.filter(d=>tyyppiTaso(d.tyyppi)===k&&d.krs===st.krs).length:0,c=lkm?' '+lkm:'';
@@ -6682,7 +6736,7 @@ function render(){
 }
 
 window.puluKotiOpen=()=>{requestAnimationFrame(()=>sovita(true));};
-window.puluKotiRemote=()=>{if(st.raahattava)return false;yhteinenEstetty=false;const ennen=JSON.stringify([st.kal,st.devs]);lue();const muuttui=ennen!==JSON.stringify([st.kal,st.devs]);if(muuttui){if(st.valittu&&!valittuK())st.valittu=null;if(st.valittuD&&!valittuD())st.valittuD=null;render();}return muuttui;};
+window.puluKotiRemote=()=>{if(st.raahattava)return false;DOK.oikea.estetty=DOK.hiekka.estetty=false;const ennen=JSON.stringify([st.kal,st.devs]);lue();const muuttui=ennen!==JSON.stringify([st.kal,st.devs]);if(muuttui){if(st.valittu&&!valittuK())st.valittu=null;if(st.valittuD&&!valittuD())st.valittuD=null;render();}return muuttui;};
 lue();render();
 if(!sec.hidden)sovita(false);
 }
