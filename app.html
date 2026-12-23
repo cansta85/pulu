@@ -592,7 +592,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 <div id="koti-kohde">
 <div class="koti-otsrivi"><strong id="koti-otsikko">Valittu huonekalu</strong><span><button id="koti-poista" type="button" class="koti-vaara">Poista</button><button id="koti-lomake-sulje" type="button" class="koti-sulje">Valmis</button></span></div>
 <label class="koti-nimirivi"><span>Nimi</span><input id="koti-nimi" type="text" maxlength="30" autocomplete="off"></label>
-<div id="koti-kalustelomake"><div class="koti-rivi"><span id="koti-muodot" class="koti-rivi koti-sisa" role="group" aria-label="Muoto"></span><button id="koti-kaanna" type="button">Käännä ↻</button></div><div id="koti-mitat"></div><div class="koti-varirivi"><span>Väri</span><div id="koti-varit-lomake" class="koti-varit" role="group" aria-label="Väri"></div></div><div class="koti-varirivi"><span>Järjestys</span><div class="koti-rivi koti-sisa"><button id="koti-eteen" type="button">Eteen</button><button id="koti-taakse" type="button">Taakse</button></div></div></div>
+<div id="koti-kalustelomake"><div class="koti-rivi koti-muotorivi"><span class="koti-lots">Muoto</span><span id="koti-muodot" class="koti-rivi koti-sisa" role="group" aria-label="Muoto"></span><button id="koti-kaanna" type="button" title="Käännä 90° (vaihda leveys ja syvyys)" aria-label="Käännä 90 astetta">↻ 90°</button></div><div id="koti-mitat"></div><div class="koti-varirivi koti-vari-osio"><span>Väri</span><div id="koti-varit-lomake" class="koti-varit" role="group" aria-label="Väri"></div></div><div class="koti-varirivi"><span>Järjestys</span><div class="koti-rivi koti-sisa"><button id="koti-eteen" type="button">Eteen</button><button id="koti-taakse" type="button">Taakse</button></div></div></div>
 <p id="koti-ohje" class="koti-ohje"></p>
 </div>
 <details class="koti-tuonti"><summary>Tuo sijoittelu artefaktista</summary><textarea id="koti-koodi" rows="3" placeholder="Liitä tähän artefaktin Kopioi sijoittelu -koodi"></textarea><div class="koti-rivi"><button id="koti-tuo" type="button">Tuo</button><span id="koti-tuo-tila" role="status"></span></div></details>
@@ -6223,7 +6223,7 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti .koti-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
 #koti .koti-zoom button{width:42px;height:42px;min-height:0;padding:0;border-radius:10px;font-size:20px;font-weight:700;background:var(--control);opacity:.92}
 #koti .koti-zoom span{font-size:11px;color:var(--muted);background:rgba(32,34,36,.8);border-radius:6px;padding:1px 4px}
-@media(min-width:851px){#koti .koti-tasot{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;flex:1}#koti .koti-tasot button{text-align:left;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#koti .koti-tasot-ryhma .koti-ots,#koti .koti-kerros-ryhma .koti-ots{width:58px}#koti .koti-runko{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:14px;align-items:start}#koti .koti-view{height:max(420px,calc(100dvh - 280px))}#koti .koti-ohjaimet{max-height:calc(100dvh - 280px);overflow:auto}}
+@media(min-width:851px){#koti .koti-tasot{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;flex:1}#koti .koti-tasot button{text-align:left;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#koti .koti-tasot-ryhma .koti-ots,#koti .koti-kerros-ryhma .koti-ots{width:58px}#koti .koti-runko{display:grid;grid-template-columns:minmax(290px,380px) minmax(0,1fr);gap:14px;align-items:start}#koti .koti-view{height:max(420px,calc(100dvh - 280px))}#koti .koti-ohjaimet{max-height:calc(100dvh - 280px);overflow:auto}}
 @media(max-width:850px){#koti .view-heading{margin-bottom:8px}
 #koti .koti-runko{display:flex;flex-direction:column;position:relative}#koti .koti-ohjaimet{display:contents}
 #koti .koti-alue{order:1}
@@ -6254,6 +6254,38 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
  #koti .koti-hiekka-palkki .koti-rivi{flex:1;flex-wrap:nowrap}
  #koti .koti-hiekka-palkki button{flex:1 1 auto;min-height:36px;padding:0 8px;font-size:14px;white-space:nowrap}
  #koti.koti-hiekka-tila .koti-view{height:max(300px,calc(100dvh - var(--pulu-dock-height,60px) - 244px))}
+}
+
+/* muokkauslomake: tasaleveä otsikkosarake, säätimet samaan linjaan */
+#koti .koti-muokkain{--kl:68px}
+#koti .koti-nimirivi>span,#koti .koti-mitta span,#koti .koti-varirivi>span,#koti .koti-lots{width:var(--kl);flex:none}
+#koti .koti-muotorivi{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+#koti .koti-muotorivi #koti-muodot{display:flex;gap:6px}
+#koti .koti-muotorivi button{min-height:36px;padding:0 11px;white-space:nowrap}
+#koti .koti-muotorivi #koti-muodot{flex-wrap:nowrap}
+
+#koti .koti-mitta strong{min-width:76px}
+#koti .koti-varirivi{align-items:flex-start}
+#koti .koti-varirivi>span{padding-top:7px}
+#koti #koti-varit-lomake{display:grid;grid-template-columns:repeat(auto-fill,32px);gap:8px;flex:1;min-width:0;max-width:calc(7*32px + 6*8px)}
+#koti #koti-varit-lomake button.koti-vari,#koti #koti-varit-lomake .koti-vari-oma{width:32px;height:32px}
+#koti .koti-varirivi .koti-rivi.koti-sisa{display:flex;gap:6px}
+#koti .koti-varirivi .koti-sisa button{min-height:34px;padding:0 14px}
+@media(min-width:851px){
+ #koti .koti-muokkain{padding:12px;gap:10px}
+ #koti #koti-kohde{display:flex;flex-direction:column;gap:10px}
+ #koti #koti-kalustelomake{display:flex;flex-direction:column;gap:8px}
+ #koti .koti-mitta,#koti .koti-varirivi{margin:0}
+ #koti .koti-ohje{padding-left:0}
+}
+
+/* jakajat osioiden välissä */
+#koti .koti-otsrivi,#koti .koti-nimirivi,#koti #koti-mitat,#koti .koti-vari-osio{padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.14)}
+#koti .koti-tuonti{padding-top:10px;border-top:1px solid rgba(255,255,255,.14)}
+@media(min-width:851px){
+ #koti .koti-ohjaimet{display:flex;flex-direction:column;gap:12px}
+ #koti .koti-ohjaimet>.koti-ryhma{margin:0}
+ #koti .koti-tasot-ryhma{padding:12px 0;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}
 }
 </style>
 <script>
