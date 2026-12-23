@@ -6301,11 +6301,18 @@ function set(p){
 /* --- apufunktiot (sama logiikka kuin artefaktin Koti-näkymässä) --- */
 const tyyppiTaso=t=>t==='valo'?'valot':'pistorasiat';
 const koko=s=>s.muoto==='pyorea'?[s.halk,s.halk]:[s.lev,s.syv];
-const ulottuma=k=>{const a=(((k.kulma||0)%180)+180)%180;if(k.muoto==='pyorea'||a===0)return[k.w,k.h];if(a===90)return[k.h,k.w];const d=(k.w+k.h)/Math.SQRT2;return[d,d];};
+const r2=v=>Math.round(v*100)/100;
+/* Näkyvä ulottuma (käännetyn ympäröivä laatikko). */
+const ulottuma=k=>{if(k.muoto==='pyorea')return[k.w,k.h];const a=(k.kulma||0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
+ return[r2(k.w*c+k.h*s),r2(k.w*s+k.h*c)];};
+/* Näkyvät reunat kiinnittyvät ruudukkoon, joka alkaa seinän sisäpinnasta (SL, 20) 5 cm välein; pysyy pohjan sisällä. */
 const rajaa=k=>{const[ew,eh]=ulottuma(k),dx=(ew-k.w)/2,dy=(eh-k.h)/2;
- const xmin=Math.ceil((SL+dx)/A)*A,xmax=Math.floor((SR-k.w-dx)/A)*A,ymin=Math.ceil((20+dy)/A)*A,ymax=Math.floor((H-20-k.h-dy)/A)*A;
- return Object.assign({},k,{x:Math.max(xmin,Math.min(k.x,xmax)),y:Math.max(ymin,Math.min(k.y,ymax))});};
-const kuvaus=k=>k.nimi+' '+(k.muoto==='pyorea'?'Ø '+k.w:k.w+' × '+k.h)+' cm'+(k.muoto!=='pyorea'&&k.kulma?', '+k.kulma+'°':'');
+ const nx=Math.max(0,Math.floor((SR-SL-ew)/A+1e-6)),ny=Math.max(0,Math.floor((H-40-eh)/A+1e-6));
+ const ex=SL+Math.max(0,Math.min(nx,Math.round((k.x-dx-SL)/A)))*A,ey=20+Math.max(0,Math.min(ny,Math.round((k.y-dy-20)/A)))*A;
+ return Object.assign({},k,{x:r2(ex+dx),y:r2(ey+dy)});};
+const sijainti=k=>{const[ew,eh]=ulottuma(k);return String(r2(k.x-(ew-k.w)/2-SL)).replace('.',',')+' cm vasemmasta seinästä, '+String(r2(k.y-(eh-k.h)/2-20)).replace('.',',')+' cm yläseinästä';};
+const asteet=v=>String(v).replace('.',',')+'°';
+const kuvaus=k=>k.nimi+' '+(k.muoto==='pyorea'?'Ø '+k.w:k.w+' × '+k.h)+' cm'+(k.muoto!=='pyorea'&&k.kulma?', '+asteet(k.kulma):'');
 const PRESETIT=[['Sohva','suora',200,90],['Nojatuoli','suora',80,80],['Sohvapöytä','suora',100,60],['Sänky','suora',160,200],
  ['Yhden hengen sänky','suora',90,200],['Ruokapöytä','suora',140,80],['Pyöreä pöytä','pyorea',100,100],['Tuoli','suora',45,45],
  ['Työpöytä','suora',120,70],['Vaatekaappi','suora',100,60],['Kirjahylly','suora',80,30],['TV-taso','suora',160,40],
@@ -6339,7 +6346,11 @@ const valittuK=()=>st.kal.find(k=>k.id===st.valittu);
 const valittuD=()=>st.devs.find(d=>d.id===st.valittuD);
 function muuta(p){
  const s=Object.assign({},st,p),upd=Object.assign({},p);
- if(st.valittu){const[w,h]=koko(s);upd.kal=st.kal.map(k=>k.id===st.valittu?rajaa(Object.assign({},k,{nimi:s.nimi||'Huonekalu',muoto:s.muoto,w,h,kulma:s.kulma})):k);}
+ if(st.valittu){const[w,h]=koko(s);upd.kal=st.kal.map(k=>{if(k.id!==st.valittu)return k;
+  const u=Object.assign({},k,{nimi:s.nimi||'Huonekalu',muoto:s.muoto,w,h,kulma:s.kulma});
+  if((k.kulma||0)===(s.kulma||0)){/* koon muutos: näkyvä vasen yläkulma pysyy (käännettäessä keskipiste pysyy) */
+   const[ow,oh]=ulottuma(k),[nw,nh]=ulottuma(u);u.x=k.x-(ow-k.w)/2+(nw-w)/2;u.y=k.y-(oh-k.h)/2+(nh-h)/2;}
+  return rajaa(u);});}
  set(upd);
 }
 function valitse(k,note){
@@ -6488,8 +6499,8 @@ view.addEventListener('pointermove',e=>{
   if(d){const nd=rajaaD(Object.assign({},d,{x:Math.round((px-g.ox)/A)*A,y:Math.round((py-g.oy)/A)*A}));
    if(nd.x!==d.x||nd.y!==d.y)set({devs:st.devs.map(x=>x.id===d.id?nd:x)});return;}
   const k=st.kal.find(x=>x.id===st.raahattava);if(!k)return;
-  const nk=rajaa(Object.assign({},k,{x:Math.round((px-g.ox)/A)*A,y:Math.round((py-g.oy)/A)*A}));
-  if(nk.x!==k.x||nk.y!==k.y)set({kal:st.kal.map(x=>x.id===k.id?nk:x),note:k.nimi+': '+nk.x+', '+nk.y});
+  const nk=rajaa(Object.assign({},k,{x:px-g.ox,y:py-g.oy}));
+  if(nk.x!==k.x||nk.y!==k.y)set({kal:st.kal.map(x=>x.id===k.id?nk:x),note:k.nimi+': '+sijainti(nk)});
   return;
  }
  if(g.liikkui){tx=g.tx0+dx;ty=g.ty0+dy;zoomaa();}
@@ -6515,9 +6526,8 @@ function muutaKokoa(k0,px,py){
  const ox=k0.x+k0.w/2-c*k0.w/2+s*k0.h/2,oy=k0.y+k0.h/2-s*k0.w/2-c*k0.h/2,dx=px-ox,dy=py-oy;
  const lim=v=>Math.max(MIN,Math.min(MAX,Math.round(v/A)*A));
  let w=lim(dx*c+dy*s),h=lim(-dx*s+dy*c);if(k0.muoto==='pyorea')w=h=Math.max(w,h);
- const cx=ox+c*w/2-s*h/2,cy=oy+s*w/2+c*h/2,suora=(k0.kulma||0)%90===0;
- const r=v=>suora?Math.round(v/A)*A:Math.round(v);
- return rajaa(Object.assign({},k0,{w,h,x:r(cx-w/2),y:r(cy-h/2)}));
+ const cx=ox+c*w/2-s*h/2,cy=oy+s*w/2+c*h/2;
+ return rajaa(Object.assign({},k0,{w,h,x:cx-w/2,y:cy-h/2}));
 }
 view.addEventListener('pointerup',loppu);view.addEventListener('pointercancel',loppu);
 /* Näppäimistö: Enter/välilyönti laitteen tai huonekalun päällä (hiiren ja kosketuksen napautukset hoitaa loppu()). */
@@ -6543,7 +6553,7 @@ q('koti-lomake-sulje').onclick=()=>set({lomake:false});
 /* Pikapalkki ja lisäysvalikko (delegointi: napit piirretään render():ssä). */
 q('koti-pika').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=b.dataset.t;
  if(t==='lisaa-kaluste')set({valikko:!st.valikko});else if(t==='lisaa-valo')lisaa('valo');else if(t==='lisaa-pistorasia')lisaa('pistorasia');
- else if(t==='kaanna'){const k=valittuK();if(k)muuta({kulma:((k.kulma||0)+45)%360});}
+ else if(t==='kaanna'){const k=valittuK();if(k)muuta({kulma:((k.kulma||0)+22.5)%360});}
  else if(t==='vari')set({varit:!st.varit});else if(t==='taakse')jarjesta(false);else if(t==='mitat')avaaLomake(false);else if(t==='nimea')avaaLomake(true);else if(t==='kopioi')kopioiValittu();
  else if(t==='poista')poistaValittu();else if(t==='sulje')poistaValinta();});
 [q('koti-varit'),q('koti-varit-lomake')].forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('button[data-vari]');if(b)asetaVari(b.dataset.vari);}));
@@ -6576,7 +6586,7 @@ function stepperit(){
  const el=q('koti-mitat'),pyorea=st.muoto==='pyorea';
  const askel=(k,d)=>()=>muuta({[k]:Math.max(MIN,Math.min(MAX,st[k]+d))});
  const rivit=(pyorea?[['halk','Halkaisija']]:[['lev','Leveys'],['syv','Syvyys']]).map(([k,n])=>[n,st[k]+' cm',askel(k,-A),askel(k,A),' −'+A+' cm',' +'+A+' cm']);
- if(!pyorea)rivit.push(['Kulma',st.kulma+'°',()=>muuta({kulma:(st.kulma+315)%360}),()=>muuta({kulma:(st.kulma+45)%360}),' −45°',' +45°']);
+ if(!pyorea)rivit.push(['Kulma',asteet(st.kulma),()=>muuta({kulma:(st.kulma+337.5)%360}),()=>muuta({kulma:(st.kulma+22.5)%360}),' −22,5°',' +22,5°']);
  el.replaceChildren(...rivit.map(([n,arvo,dec,inc,dl,il])=>{
   const r=document.createElement('div');r.className='koti-mitta';
   const s=document.createElement('span');s.textContent=n;
@@ -6611,7 +6621,7 @@ function pikapalkki(){
  const nappi=(t,teksti,lisa)=>'<button type="button" data-t="'+t+'"'+(lisa||'')+'>'+teksti+'</button>';
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  let html;
- if(k)html='<span class="koti-pika-nimi">'+esc(kuvaus(k))+'</span>'+(k.muoto==='pyorea'?'':nappi('kaanna','↻',' aria-label="Käännä 45 astetta" title="Käännä 45°"'))
+ if(k)html='<span class="koti-pika-nimi">'+esc(kuvaus(k))+'</span>'+(k.muoto==='pyorea'?'':nappi('kaanna','↻',' aria-label="Käännä 22,5 astetta" title="Käännä 22,5°"'))
   +'<button type="button" data-t="vari" class="koti-vari koti-vari-nappi" aria-label="Väri: '+esc(variNimi(k.vari))+'" aria-expanded="'+st.varit+'" title="Väri" style="--vari:'+(k.vari||VARI_OLETUS)+'"></button>'
   +nappi('taakse','Taakse',' title="Vie muiden huonekalujen alle"')+nappi('mitat','Mitat')+nappi('kopioi','Kopioi')+nappi('poista','Poista',' class="koti-vaara"')+nappi('sulje','✕',' aria-label="Poista valinta"');
  else if(d)html='<span class="koti-pika-nimi">'+esc(d.nimi)+'</span>'+nappi('nimea','Nimeä')+nappi('poista','Poista',' class="koti-vaara"')+nappi('sulje','✕',' aria-label="Poista valinta"');
