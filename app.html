@@ -592,6 +592,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 <div id="koti-kohde">
 <div class="koti-otsrivi"><strong id="koti-otsikko">Valittu huonekalu</strong><span><button id="koti-poista" type="button" class="koti-vaara">Poista</button><button id="koti-lomake-sulje" type="button" class="koti-sulje">Valmis</button></span></div>
 <label class="koti-nimirivi"><span>Nimi</span><input id="koti-nimi" type="text" maxlength="30" autocomplete="off"></label>
+<div id="koti-liitos"><label class="koti-nimirivi"><span>Laite</span><select id="koti-oikea"></select></label><p id="koti-liitos-ohje" class="koti-ohje"></p></div>
 <div id="koti-kalustelomake"><div class="koti-rivi koti-muotorivi"><span class="koti-lots">Muoto</span><span id="koti-muodot" class="koti-rivi koti-sisa" role="group" aria-label="Muoto"></span><button id="koti-kaanna" type="button" title="Käännä 90° (vaihda leveys ja syvyys)" aria-label="Käännä 90 astetta">↻ 90°</button></div><div id="koti-mitat"></div><div class="koti-varirivi koti-vari-osio"><span>Väri</span><div id="koti-varit-lomake" class="koti-varit" role="group" aria-label="Väri"></div></div><div class="koti-varirivi"><span>Järjestys</span><div class="koti-rivi koti-sisa"><button id="koti-eteen" type="button">Eteen</button><button id="koti-taakse" type="button">Taakse</button></div></div></div>
 <p id="koti-ohje" class="koti-ohje"></p>
 </div>
@@ -607,6 +608,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 </div>
 <p id="koti-note" class="koti-note" role="status"></p>
 <dialog id="koti-tilanne" class="koti-tilanne" aria-labelledby="koti-tilanne-ots"><div class="koti-tilanne-yla"><h2 id="koti-tilanne-ots">Tilanne</h2><button id="koti-tilanne-paivita" type="button">Päivitä</button><button id="koti-tilanne-sulje" type="button" aria-label="Sulje">✕</button></div>
+<div id="koti-tilanne-valot"></div>
 <h3>Pelipalvelimet</h3><div id="koti-tilanne-palvelimet"></div>
 <p id="koti-tilanne-viesti" class="koti-tilanne-viesti" role="status"></p></dialog>
 </section><!--KOTI-NAKYMA-LOPPU--></main></div><aside id="cal-alert" hidden><strong>Kalenterimuistutus</strong><div id="cal-alert-list" role="status" aria-live="polite"></div><button id="cal-dismiss" type="button">Kuittaa</button></aside>
@@ -6324,6 +6326,19 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
  #koti #koti-sub{order:3;flex:0 0 100%;margin:0}
 }
 @media(max-width:400px){#koti .view-heading h1 svg{display:none}}
+
+/* oikeat laitteet */
+#koti .koti-laite.ei-yhteytta{border-style:dashed;opacity:.6}
+#koti .koti-laite.kesken{animation:koti-kesken 1s ease-in-out infinite alternate}
+@keyframes koti-kesken{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#koti .koti-laite.kesken{animation:none;opacity:.5}}
+#koti #koti-oikea{flex:1;min-width:0;min-height:38px}
+#koti #koti-liitos .koti-nimirivi{border-bottom:0;padding-bottom:6px}
+#koti #koti-liitos .koti-ohje{padding-bottom:4px}
+#koti #koti-liitos[hidden]{display:none}
+#koti-tilanne-valot dt{color:var(--text);overflow-wrap:anywhere}
+#koti-tilanne-valot dl{grid-template-columns:minmax(0,1fr) max-content}
+#koti-tilanne-valot .koti-tila{font-weight:500}
 </style>
 <script>
 /* Pulu Koti -näkymä HTML-Puluun (lähde: koti_pohja/pulu_koti_moduuli.js, liitetään tyokalut/koti_html.py:llä).
@@ -6494,7 +6509,7 @@ function lisaa(tyyppi,pre){
   valitseD(d,d.nimi+' lisätty keskelle. Vedä se paikalleen ja nimeä.');
  }
 }
-function valitseD(d,note){set({valittuD:d.id,valittu:null,tyokalu:d.tyyppi,dnimi:d.nimi,valikko:false,note:note||'Valittu: '+d.nimi+'. Vedä siirtääksesi.'});}
+function valitseD(d,note){if(!oikeat.lista)haeOikeat();set({valittuD:d.id,valittu:null,tyokalu:d.tyyppi,dnimi:d.nimi,valikko:false,note:note||'Valittu: '+d.nimi+'. Vedä siirtääksesi.'});}
 function avaaLomake(nimeen){set({lomake:true});if(nimeen)requestAnimationFrame(()=>{const i=q('koti-nimi');i.focus();i.select();});}
 function poistaValittu(){
  const k=valittuK(),d=valittuD();
@@ -6511,8 +6526,52 @@ function jarjesta(eteen){
  set({kal:eteen?muut.concat([k]):[k].concat(muut),note:k.nimi+(eteen?' tuotu päällimmäiseksi.':' viety muiden alle.')});
 }
 function poistaValinta(){set({valittu:null,valittuD:null,dnimi:'',valikko:false,lomake:false,varit:false,note:''});}
+/* --- Oikeat laitteet (IKEA-silta, pulu-ai /v1/valot ja /v1/valo). Merkin d.laite = sillan laitenumero. Oikea tila pidetään
+   vain muistissa: sitä ei kirjoiteta sijoitteluun. Hiekkalaatikossa ei ohjata oikeita laitteita. */
+const oikeat={lista:null,virhe:'',kesken:new Set(),versio:0,haku:false};
+const liitetty=d=>!st.hiekka&&d.laite!=null;
+const live=d=>oikeat.lista&&oikeat.lista.find(x=>x.id===d.laite)||null;
+const onPaalla=d=>{if(!liitetty(d))return!!d.on;const l=live(d);return!!(l&&l.tavoitettavissa&&l.paalla);};
+const lomakeLaite=()=>st.muokkaa&&!!valittuD();
+async function haeOikeat(){
+ if(oikeat.haku||typeof puluLocalAiPost!=='function')return;oikeat.haku=true;const v=oikeat.versio;
+ try{const r=await puluLocalAiPost('/v1/valot',{},9000);if(!Array.isArray(r.laitteet))throw new Error('Tuntematon vastaus.');
+  if(v===oikeat.versio){oikeat.lista=r.laitteet;oikeat.virhe='';}
+ }catch(e){const t=String(e&&e.message||e);if(v===oikeat.versio){oikeat.lista=null;oikeat.virhe=/HTTP 404/.test(t)?'Kotikoneen Pulu-AI pitää päivittää.':/Failed to fetch|NetworkError|Load failed/i.test(t)?'Kotikoneeseen ei saatu yhteyttä. Onko Tailscale päällä?':t;}}
+ finally{oikeat.haku=false;}
+ render();
+}
+const tarvitaanOikeat=()=>!sec.hidden&&!document.hidden&&(lomakeLaite()||(!st.hiekka&&st.devs.some(d=>d.laite!=null)));
+const paivitaOikeat=()=>{if(tarvitaanOikeat())haeOikeat();};
+setInterval(paivitaOikeat,10000);document.addEventListener('visibilitychange',paivitaOikeat);
+async function ohjaa(d){
+ if(oikeat.kesken.has(d.laite))return;oikeat.kesken.add(d.laite);set({note:d.nimi+'…'});
+ let teksti;
+ try{
+  if(!live(d)){await haeOikeat();if(!oikeat.lista)throw new Error(oikeat.virhe||'Laitteiden tilaa ei saatu.');if(!live(d))throw new Error('laitetta ei löydy sillalta.');}
+  const paalle=!live(d).paalla||!live(d).tavoitettavissa;oikeat.versio++;
+  const l=(await puluLocalAiPost('/v1/valo',{id:d.laite,paalla:paalle},12000)).laite;oikeat.versio++;
+  if(oikeat.lista)oikeat.lista=oikeat.lista.map(x=>x.id===l.id?l:x);
+  teksti=l.tavoitettavissa?d.nimi+(l.paalla?' päälle':' pois'):d.nimi+': ei yhteyttä. Onko lampun virta katkaistu seinäkytkimestä?';
+ }catch(e){oikeat.versio++;const t=String(e&&e.message||e);teksti=d.nimi+': '+(/Failed to fetch|NetworkError|Load failed/i.test(t)?'kotikoneeseen ei saatu yhteyttä. Onko Tailscale päällä?':t);}
+ oikeat.kesken.delete(d.laite);set({note:teksti});
+}
+function liitosLomake(d){
+ const s=q('koti-oikea'),l=oikeat.lista,oh=q('koti-liitos-ohje');
+ const avain=JSON.stringify([d.id,d.laite??null,d.tyyppi,l&&l.map(x=>[x.id,x.nimi,x.tyyppi])]);
+ if(s.dataset.avain!==avain){s.dataset.avain=avain;
+  const opt=(arvo,t)=>{const o=document.createElement('option');o.value=arvo;o.textContent=t;return o;},osat=[opt('','Ei liitetty')];
+  if(d.laite!=null&&!(l||[]).some(x=>x.id===d.laite))osat.push(opt(String(d.laite),l?'Laite ei löydy sillalta':'Liitetty laite'));
+  const lajit=[['valo','Valot'],['pistorasia','Pistorasiat']];if(d.tyyppi==='pistorasia')lajit.reverse();
+  for(const[laji,n]of lajit){const r=(l||[]).filter(x=>x.tyyppi===laji).sort((a,b)=>a.nimi.localeCompare(b.nimi,'fi'));if(!r.length)continue;
+   const g=document.createElement('optgroup');g.label=n;g.append(...r.map(x=>opt(String(x.id),x.nimi)));osat.push(g);}
+  s.replaceChildren(...osat);s.value=d.laite==null?'':String(d.laite);}
+ s.disabled=!l;
+ oh.textContent=!l?(oikeat.virhe||'Haetaan laitteita…'):st.hiekka?'Hiekkalaatikossa napautus ei ohjaa oikeaa laitetta.':d.laite!=null?'Kun muokkaus ei ole päällä, napautus sytyttää ja sammuttaa oikean laitteen.':'Valitse oikea laite, niin merkki ohjaa sitä.';
+}
 function napautaLaite(d){
  if(st.muokkaa){valitseD(d);return;}
+ if(liitetty(d)){ohjaa(d);return;}
  const devs=st.devs.map(x=>x.id===d.id?Object.assign({},x,{on:!x.on}):x),dd=devs.find(x=>x.id===d.id);
  set({devs,note:dd.nimi+(dd.on?' päälle':' pois')});
 }
@@ -6677,6 +6736,9 @@ document.addEventListener('keydown',e=>{
  else set({devs:st.devs.map(x=>x.id===d.id?rajaaD(Object.assign({},x,{x:x.x+m[0]*f,y:x.y+m[1]*f})):x)});
 });
 q('koti-kaanna').onclick=()=>muuta({lev:st.syv,syv:st.lev});
+q('koti-oikea').onchange=e=>{const d=valittuD();if(!d)return;const id=e.target.value===''?null:Number(e.target.value),l=(oikeat.lista||[]).find(x=>x.id===id);
+ const u=Object.assign({},d);if(id==null)delete u.laite;else{u.laite=id;if(l&&/^(Valo|Pistorasia) \d+$/.test(d.nimi))u.nimi=l.nimi.replace(/\s+/g,' ').trim().slice(0,30)||d.nimi;}
+ set({dnimi:u.nimi,devs:st.devs.map(x=>x.id===d.id?u:x),note:id==null?u.nimi+': liitos poistettu.':u.nimi+' liitetty. Paina Valmis, niin napautus ohjaa sitä.'});};
 q('koti-tuo').onclick=()=>{
  const t=q('koti-koodi').value.trim();let o=null;try{o=JSON.parse(t);}catch(_){}
  if(!o||!Array.isArray(o.kal)||!Array.isArray(o.devs)){q('koti-tuo-tila').textContent='Koodi ei kelpaa. Kopioi se artefaktin Kopioi sijoittelu -napilla.';return;}
@@ -6731,7 +6793,7 @@ function pikapalkki(){
  if(k)html='<span class="koti-pika-nimi">'+esc(kuvaus(k))+'</span>'+(k.muoto==='pyorea'?'':nappi('kaanna','↻',' aria-label="Käännä 22,5 astetta" title="Käännä 22,5°"'))
   +'<button type="button" data-t="vari" class="koti-vari koti-vari-nappi" aria-label="Väri: '+esc(variNimi(k.vari))+'" aria-expanded="'+st.varit+'" title="Väri" style="--vari:'+(k.vari||VARI_OLETUS)+'"></button>'
   +nappi('taakse','Taakse',' title="Vie muiden huonekalujen alle"')+nappi('mitat','Mitat')+nappi('kopioi','Kopioi')+nappi('poista','Poista',' class="koti-vaara"')+nappi('sulje','✕',' aria-label="Poista valinta"');
- else if(d)html='<span class="koti-pika-nimi">'+esc(d.nimi)+'</span>'+nappi('nimea','Nimeä')+nappi('poista','Poista',' class="koti-vaara"')+nappi('sulje','✕',' aria-label="Poista valinta"');
+ else if(d)html='<span class="koti-pika-nimi">'+esc(d.nimi)+'</span>'+nappi('nimea','Nimeä ja liitä')+nappi('poista','Poista',' class="koti-vaara"')+nappi('sulje','✕',' aria-label="Poista valinta"');
  else html=nappi('lisaa-kaluste','+ Huonekalu',' aria-expanded="'+st.valikko+'"')+nappi('lisaa-valo','+ Valo')+nappi('lisaa-pistorasia','+ Pistorasia');
  if(html!==pikaAvain){pikaAvain=html;el.innerHTML=html;}
  const vr=q('koti-varit');vr.hidden=!(st.muokkaa&&st.varit&&k);if(!vr.hidden)variNapit(vr,k.vari);
@@ -6739,7 +6801,7 @@ function pikapalkki(){
   +'<button type="button" data-i="-1">Oma…<small>nimeä itse</small></button>';
 }
 function render(){
- const on=st.devs.filter(d=>d.on).length;
+ const on=st.devs.filter(onPaalla).length;
  q('koti-sub').textContent=!st.devs.length?'Ei laitteita vielä':on?on+' laitetta päällä':'Kaikki pois päältä';
  const e=q('koti-edit');e.textContent=st.muokkaa?'Valmis':'Muokkaa';chip(e,st.muokkaa);
  const hk=q('koti-hiekka');chip(hk,st.hiekka);
@@ -6762,7 +6824,7 @@ function render(){
   q('koti-otsikko').textContent=kal?'Valittu huonekalu':'Valittu '+(st.tyokalu==='valo'?'valo':'pistorasia');
   const ni=q('koti-nimi'),arvo=kal?st.nimi:st.dnimi;if(document.activeElement!==ni||ni.value.trim()!==String(arvo).trim())ni.value=arvo;
   ni.placeholder=kal?'Huonekalu':st.tyokalu==='valo'?'esim. Kattovalo':'esim. TV-taso';
-  q('koti-kalustelomake').hidden=!kal;
+  q('koti-kalustelomake').hidden=!kal;q('koti-liitos').hidden=!vd;if(vd)liitosLomake(vd);
   if(kal){nappirivi('koti-muodot',[['suora','Suorakaide'],['pyorea','Pyöreä']].map(([k,n])=>[n,st.muoto===k,()=>muuta({muoto:k})]));
    q('koti-kaanna').hidden=st.muoto==='pyorea';stepperit();if(vk)variNapit(q('koti-varit-lomake'),vk.vari);}
   q('koti-ohje').textContent=kal?'Vedä huonekalua pohjassa siirtääksesi. Koon muutat Leveys- ja Syvyys-säätimillä (5 cm ruudukko).'
@@ -6784,14 +6846,15 @@ function render(){
  avainpaivitys(devEl,laitteet,'dev',d=>{const b=document.createElement('button');b.type='button';b.className='koti-laite';return b;},(b,d)=>{
   b.style.left=pct(d.x,W);b.style.top=pct(d.y,H);
   if(b.dataset.tyyppi!==d.tyyppi){b.innerHTML=d.tyyppi==='valo'?BULB:PLUG;b.dataset.tyyppi=d.tyyppi;}
-  b.setAttribute('aria-pressed',String(!!d.on));b.classList.toggle('valittu',st.muokkaa&&d.id===st.valittuD);b.classList.toggle('veto',d.id===st.raahattava);
-  b.title=d.nimi;b.setAttribute('aria-label',d.nimi+', '+(d.on?'päällä':'pois')+(st.muokkaa?', napauta valitaksesi':''));
+  const pa=onPaalla(d),lv=liitetty(d)?live(d):null,ei=liitetty(d)&&!(lv&&lv.tavoitettavissa);
+  b.setAttribute('aria-pressed',String(pa));b.classList.toggle('ei-yhteytta',ei);b.classList.toggle('kesken',liitetty(d)&&oikeat.kesken.has(d.laite));b.classList.toggle('valittu',st.muokkaa&&d.id===st.valittuD);b.classList.toggle('veto',d.id===st.raahattava);
+  b.title=d.nimi;b.setAttribute('aria-label',d.nimi+', '+(ei?'ei yhteyttä':pa?'päällä':'pois')+(st.muokkaa?', napauta valitaksesi':''));
  });
  q('koti-note').textContent=st.note;
  const vh=q('koti-vihje');vh.textContent=st.note;vh.hidden=!st.note;
 }
 
-window.puluKotiOpen=()=>{requestAnimationFrame(()=>sovita(true));};
+window.puluKotiOpen=()=>{requestAnimationFrame(()=>sovita(true));paivitaOikeat();};
 window.puluKotiRemote=()=>{if(st.raahattava)return false;DOK.oikea.estetty=DOK.hiekka.estetty=false;const ennen=JSON.stringify([st.kal,st.devs]);lue();const muuttui=ennen!==JSON.stringify([st.kal,st.devs]);if(muuttui){if(st.valittu&&!valittuK())st.valittu=null;if(st.valittuD&&!valittuD())st.valittuD=null;render();}return muuttui;};
 lue();render();
 if(!sec.hidden)sovita(false);
@@ -6853,12 +6916,23 @@ function kortti(s){
  if(s.varmuuskopio_virhe)rivi('Viimeisin yöajo','epäonnistui',true);
  return a;
 }
+function valotOsio(v){
+ const e=q('koti-tilanne-valot');if(!v){e.replaceChildren();return;}
+ const k=el('article',null,'koti-palvelin'),y=el('div',null,'koti-palvelin-yla'),r=v.laitteet||[],pa=x=>x.tavoitettavissa&&x.paalla;
+ y.append(el('h4',v.virhe?'IKEA-silta':r.filter(pa).length+' päällä'));k.append(y);
+ if(v.virhe)k.append(el('p',v.virhe,'koti-tilanne-viesti'));
+ else{const dl=el('dl'),jar=x=>pa(x)?0:x.tavoitettavissa?1:2;
+  for(const x of[...r].sort((a,b)=>jar(a)-jar(b)||a.nimi.localeCompare(b.nimi,'fi'))){const t=el('span',jar(x)===2?'Ei yhteyttä':pa(x)?'Päällä'+(x.kirkkaus==null||x.kirkkaus===100?'':' '+x.kirkkaus+' %'):'Pois','koti-tila');t.dataset.tila=pa(x)?'paalla':'pois';
+   const dd=el('dd');dd.append(t);dl.append(el('dt',x.nimi),dd);}
+  k.append(dl);}
+ e.replaceChildren(el('h3','Valot ja pistorasiat'),k);
+}
 async function paivita(){
  if(kesken)return;kesken=true;if(!tieto)viesti.textContent='Haetaan tietoja kotikoneelta…';
  try{
   const r=await puluLocalAiPost('/v1/tilanne',{},12000);
   if(!Array.isArray(r.palvelimet))throw new Error('Tuntematon vastaus.');
-  tieto=r;lista.replaceChildren(...r.palvelimet.map(kortti));dlg.classList.remove('koti-vanha');
+  tieto=r;valotOsio(r.valot);lista.replaceChildren(...r.palvelimet.map(kortti));dlg.classList.remove('koti-vanha');
   viesti.textContent='Päivitetty klo '+klo(new Date(r.paivitetty));
  }catch(e){
   const v=String(e&&e.message||e),syy=/HTTP 404/.test(v)?'Kotikoneen Pulu-AI pitää päivittää.':/Failed to fetch|NetworkError|Load failed/i.test(v)?'Kotikoneeseen ei saatu yhteyttä. Tarkista, että Tailscale on päällä.':v;
