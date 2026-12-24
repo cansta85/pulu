@@ -610,8 +610,13 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 <dialog id="koti-tilanne" class="koti-tilanne" aria-labelledby="koti-tilanne-ots"><div class="koti-tilanne-yla"><h2 id="koti-tilanne-ots">Tilanne</h2><button id="koti-tilanne-paivita" type="button">Päivitä</button><button id="koti-tilanne-sulje" type="button" aria-label="Sulje">✕</button></div>
 <div id="koti-tilanne-valot"></div>
 <div id="koti-tilanne-media"></div>
+<div id="koti-tilanne-kulutus"></div>
 <h3>Pelipalvelimet</h3><div id="koti-tilanne-palvelimet"></div>
 <p id="koti-tilanne-viesti" class="koti-tilanne-viesti" role="status"></p></dialog>
+<dialog id="koti-kirkkaus" class="koti-media" aria-labelledby="koti-kirkkaus-nimi"><div class="koti-tilanne-yla"><h2 id="koti-kirkkaus-nimi">Valo</h2><button id="koti-kirkkaus-virta" type="button" aria-pressed="false">Päällä</button><button id="koti-kirkkaus-sulje" type="button" aria-label="Sulje">✕</button></div>
+<div class="koti-media-rivi"><input id="koti-kirkkaus-saadin" type="range" min="1" max="100" step="1" aria-label="Kirkkaus"><output id="koti-kirkkaus-arvo"></output></div>
+<div class="koti-media-rivi" role="group" aria-label="Pikavalinnat"><button type="button" data-k="10">10 %</button><button type="button" data-k="40">40 %</button><button type="button" data-k="70">70 %</button><button type="button" data-k="100">100 %</button></div>
+<p id="koti-kirkkaus-viesti" class="koti-tilanne-viesti" role="status"></p></dialog>
 <dialog id="koti-media" class="koti-media" aria-labelledby="koti-media-nimi"><div class="koti-tilanne-yla"><h2 id="koti-media-nimi">TV</h2><button id="koti-media-virta" type="button" aria-pressed="false">Virta</button><button id="koti-media-sulje" type="button" aria-label="Sulje">✕</button></div>
 <p id="koti-media-tila" class="koti-media-tila"></p><p id="koti-media-otsikko" class="koti-media-otsikko"></p>
 <div class="koti-media-rivi" role="group" aria-label="Toisto"><button type="button" data-m="toisto">Toista / tauko</button><button type="button" data-m="pysayta">Lopeta</button></div>
@@ -6369,33 +6374,39 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti .koti-tv[aria-pressed=false]{background:#1d1f22;border-color:#55585f;color:#7d818a}
 #koti .koti-tv[aria-pressed=true]{background:linear-gradient(135deg,#dbe8ff,#7fa9ff);border-color:#e8f0ff;color:#12305f;box-shadow:0 0 12px 3px rgba(130,175,255,.8)}
 #koti .koti-tv.valittu{border-color:#8fb0e8}
-#koti-media{width:min(420px,calc(100vw - 20px));max-height:88dvh;overflow:auto;box-sizing:border-box;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text)}
-#koti-media::backdrop{background:rgba(0,0,0,.55)}
-#koti-media [hidden]{display:none!important}
-#koti-media h2,#koti-media p{margin:0}
-#koti-media .koti-tilanne-yla{display:flex;align-items:center;gap:8px}
-#koti-media h2{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere}
-#koti-media button{min-height:44px;touch-action:manipulation}
-#koti-media button:disabled{opacity:.4}
-#koti-media button[aria-pressed=true]{border-color:#8fb0e8;font-weight:600}
-#koti-media .koti-media-tila{margin-top:6px;color:var(--muted)}
-#koti-media .koti-media-otsikko{margin-top:2px;font-weight:600;overflow-wrap:anywhere}
-#koti-media .koti-media-rivi{display:flex;align-items:center;gap:8px;margin-top:10px}
-#koti-media .koti-media-rivi>button{flex:1 1 0;min-width:0;padding:0 8px}
-#koti-media #koti-media-aanirivi>button{flex:0 0 auto}
-#koti-media input[type=range]{flex:1;min-width:0;min-height:44px}
-#koti-media #koti-media-koodi{flex:1;min-width:0;min-height:44px;text-transform:uppercase}
-#koti-media output{min-width:46px;text-align:right}
-#koti-media .koti-media-risti{display:grid;grid-template-columns:repeat(3,64px);justify-content:center;gap:8px;margin-top:12px}
-#koti-media .koti-media-risti button{min-height:52px;padding:0}
-#koti-media .koti-media-risti [data-n=ylos]{grid-area:1/2}#koti-media .koti-media-risti [data-n=vasen]{grid-area:2/1}#koti-media .koti-media-risti [data-n=ok]{grid-area:2/2}#koti-media .koti-media-risti [data-n=oikea]{grid-area:2/3}#koti-media .koti-media-risti [data-n=alas]{grid-area:3/2}
-#koti-media #koti-media-liitos{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-#koti-media #koti-media-liitos p,#koti-media .koti-tilanne-viesti{font-size:13px;color:var(--muted)}
-#koti-media .koti-tilanne-viesti{margin-top:10px;min-height:1.3em}
+:is(#koti-media,#koti-kirkkaus){width:min(420px,calc(100vw - 20px));max-height:88dvh;overflow:auto;box-sizing:border-box;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text)}
+:is(#koti-media,#koti-kirkkaus)::backdrop{background:rgba(0,0,0,.55)}
+:is(#koti-media,#koti-kirkkaus) [hidden]{display:none!important}
+:is(#koti-media,#koti-kirkkaus) h2,:is(#koti-media,#koti-kirkkaus) p{margin:0}
+:is(#koti-media,#koti-kirkkaus) .koti-tilanne-yla{display:flex;align-items:center;gap:8px}
+:is(#koti-media,#koti-kirkkaus) h2{flex:1;min-width:0;font-size:20px;overflow-wrap:anywhere}
+:is(#koti-media,#koti-kirkkaus) button{min-height:44px;touch-action:manipulation}
+:is(#koti-media,#koti-kirkkaus) button:disabled{opacity:.4}
+:is(#koti-media,#koti-kirkkaus) button[aria-pressed=true]{border-color:#8fb0e8;font-weight:600}
+:is(#koti-media,#koti-kirkkaus) .koti-media-tila{margin-top:6px;color:var(--muted)}
+:is(#koti-media,#koti-kirkkaus) .koti-media-otsikko{margin-top:2px;font-weight:600;overflow-wrap:anywhere}
+:is(#koti-media,#koti-kirkkaus) .koti-media-rivi{display:flex;align-items:center;gap:8px;margin-top:10px}
+:is(#koti-media,#koti-kirkkaus) .koti-media-rivi>button{flex:1 1 0;min-width:0;padding:0 8px}
+:is(#koti-media,#koti-kirkkaus) #koti-media-aanirivi>button{flex:0 0 auto}
+:is(#koti-media,#koti-kirkkaus) input[type=range]{flex:1;min-width:0;min-height:44px}
+:is(#koti-media,#koti-kirkkaus) #koti-media-koodi{flex:1;min-width:0;min-height:44px;text-transform:uppercase}
+:is(#koti-media,#koti-kirkkaus) output{min-width:46px;text-align:right}
+:is(#koti-media,#koti-kirkkaus) .koti-media-risti{display:grid;grid-template-columns:repeat(3,64px);justify-content:center;gap:8px;margin-top:12px}
+:is(#koti-media,#koti-kirkkaus) .koti-media-risti button{min-height:52px;padding:0}
+:is(#koti-media,#koti-kirkkaus) .koti-media-risti [data-n=ylos]{grid-area:1/2}:is(#koti-media,#koti-kirkkaus) .koti-media-risti [data-n=vasen]{grid-area:2/1}:is(#koti-media,#koti-kirkkaus) .koti-media-risti [data-n=ok]{grid-area:2/2}:is(#koti-media,#koti-kirkkaus) .koti-media-risti [data-n=oikea]{grid-area:2/3}:is(#koti-media,#koti-kirkkaus) .koti-media-risti [data-n=alas]{grid-area:3/2}
+:is(#koti-media,#koti-kirkkaus) #koti-media-liitos{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+:is(#koti-media,#koti-kirkkaus) #koti-media-liitos p,:is(#koti-media,#koti-kirkkaus) .koti-tilanne-viesti{font-size:13px;color:var(--muted)}
+:is(#koti-media,#koti-kirkkaus) .koti-tilanne-viesti{margin-top:10px;min-height:1.3em}
 #koti-tilanne-media dt{color:var(--text)}
 #koti-tilanne-media dd small{display:block;color:var(--muted)}
 @media(max-width:850px){#koti .koti-pika{gap:5px}}
 @media(max-width:400px){#koti .koti-pika{gap:4px}#koti .koti-pika button:not(.koti-vari){font-size:13px;padding-left:7px;padding-right:7px}}
+/* kulutus */
+#koti-tilanne .koti-kulutus{width:100%;margin-top:8px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#koti-tilanne .koti-kulutus th{text-align:left;font-weight:400;color:var(--muted);padding:3px 0}
+#koti-tilanne .koti-kulutus td{text-align:right;padding:3px 0 3px 12px;white-space:nowrap}
+#koti-tilanne .koti-kulutus .koti-arvio>*{border-top:1px solid var(--line);padding-top:6px;font-weight:600;color:var(--text)}
+#koti-tilanne-kulutus .koti-palvelin .koti-tilanne-viesti{margin-top:8px}
 </style>
 <script>
 /* Pulu Koti -näkymä HTML-Puluun (lähde: koti_pohja/pulu_koti_moduuli.js, liitetään tyokalut/koti_html.py:llä).
@@ -6608,7 +6619,7 @@ async function haeOikeat(){
   if(v===oikeat.versio){oikeat.lista=r.laitteet;oikeat.virhe='';}
  }catch(e){if(v===oikeat.versio){oikeat.lista=null;oikeat.virhe=yhteysVirhe(e);}}
  finally{oikeat.haku=false;}
- render();
+ render();piirraKirkkaus();
 }
 const tarvitaan=tv=>!sec.hidden&&!document.hidden&&((lomakeLaite()&&onMedia(valittuD())===tv)||(!st.hiekka&&st.devs.some(d=>d.laite!=null&&onMedia(d)===tv)));
 const paivitaOikeat=()=>{if(tarvitaan(false))haeOikeat();if(tarvitaan(true))haeMedia();};
@@ -6664,10 +6675,39 @@ async function ohjaa(d){
   const paalle=!live(d).paalla||!live(d).tavoitettavissa;oikeat.versio++;
   const l=(await puluLocalAiPost('/v1/valo',{id:d.laite,paalla:paalle},12000)).laite;oikeat.versio++;
   if(oikeat.lista)oikeat.lista=oikeat.lista.map(x=>x.id===l.id?l:x);
-  teksti=l.tavoitettavissa?d.nimi+(l.paalla?' päälle':' pois'):d.nimi+': ei yhteyttä. Onko lampun virta katkaistu seinäkytkimestä?';
+  setTimeout(()=>{if(l.paalla&&l.himmennys)kVihje=true;},0);/* vihje kerran */
+  teksti=l.tavoitettavissa?d.nimi+(l.paalla?' päälle':' pois')+(l.paalla&&l.himmennys&&!kVihje?'. Pidä painettuna, niin säädät kirkkautta.':''):d.nimi+': ei yhteyttä. Onko lampun virta katkaistu seinäkytkimestä?';
  }catch(e){oikeat.versio++;const t=String(e&&e.message||e);teksti=d.nimi+': '+(/Failed to fetch|NetworkError|Load failed/i.test(t)?'kotikoneeseen ei saatu yhteyttä. Onko Tailscale päällä?':t);}
  oikeat.kesken.delete(d.laite);set({note:teksti});
 }
+/* --- kirkkaus: pitkä painallus (tai hiiren oikea nappi) liitetystä valosta --- */
+const kdlg=q('koti-kirkkaus');let kId=null,kVeto=false,kVihje=false;
+const kValo=()=>(oikeat.lista||[]).find(x=>x.id===kId)||null;
+function piirraKirkkaus(){
+ if(!kdlg.open)return;const l=kValo(),ok=!!(l&&l.tavoitettavissa),pa=ok&&l.paalla,v=q('koti-kirkkaus-virta');
+ v.textContent=pa?'Päällä':'Pois';v.setAttribute('aria-pressed',String(pa));v.disabled=!l;
+ const s=q('koti-kirkkaus-saadin');s.disabled=!l;if(l&&!kVeto){s.value=String(l.kirkkaus||1);q('koti-kirkkaus-arvo').textContent=(l.kirkkaus||0)+' %';}
+ kdlg.querySelectorAll('[data-k]').forEach(b=>{b.disabled=!l;});
+}
+async function asetaValo(muutos){
+ const id=kId,m=q('koti-kirkkaus-viesti');m.textContent='…';oikeat.versio++;
+ try{const l=(await puluLocalAiPost('/v1/valo',Object.assign({id},muutos),12000)).laite;oikeat.versio++;if(oikeat.lista)oikeat.lista=oikeat.lista.map(x=>x.id===l.id?l:x);
+  m.textContent=l.tavoitettavissa?'':'Ei yhteyttä. Onko lampun virta katkaistu seinäkytkimestä?';}
+ catch(e){oikeat.versio++;m.textContent=yhteysVirhe(e);}
+ render();piirraKirkkaus();
+}
+/* true = pitkä painallus käsiteltiin */
+function avaaKirkkaus(d){
+ if(st.muokkaa||!liitetty(d)||onMedia(d)||kdlg.open)return false;const l=live(d);if(!l||l.lukittu||!l.himmennys)return false;
+ ptrs.clear();nip=null;g=null;kId=d.laite;kVeto=false;q('koti-kirkkaus-nimi').textContent=d.nimi;q('koti-kirkkaus-viesti').textContent='';kdlg.showModal();piirraKirkkaus();return true;
+}
+q('koti-kirkkaus-sulje').onclick=()=>kdlg.close();
+q('koti-kirkkaus-virta').onclick=()=>{const l=kValo();if(l)asetaValo({paalla:!(l.paalla&&l.tavoitettavissa)});};
+q('koti-kirkkaus-saadin').oninput=e=>{kVeto=true;q('koti-kirkkaus-arvo').textContent=e.target.value+' %';};
+q('koti-kirkkaus-saadin').onchange=e=>asetaValo({kirkkaus:Number(e.target.value)}).finally(()=>{kVeto=false;piirraKirkkaus();});
+kdlg.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){asetaValo({kirkkaus:Number(b.dataset.k)});return;}
+ if(e.target===kdlg){const r=kdlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)kdlg.close();}});
+view.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-dev]'),d=b&&st.devs.find(x=>x.id===b.dataset.dev);if(d&&d.laite!=null){e.preventDefault();avaaKirkkaus(d);}});
 function liitosLomake(d){
  const tv=onMedia(d),s=q('koti-oikea'),l=tv?oikeat.media:oikeat.lista,oh=q('koti-liitos-ohje');
  const avain=JSON.stringify([d.id,d.laite??null,d.tyyppi,l&&l.map(x=>[x.id,x.nimi,x.tyyppi])]);
@@ -6750,6 +6790,8 @@ view.addEventListener('pointerdown',e=>{
  if(ptrs.size>2)return;
  const kohde=e.target.closest('[data-kal],[data-dev]');
  g={id:e.pointerId,sx:e.clientX,sy:e.clientY,tx0:tx,ty0:ty,kohde,liikkui:false,veto:false,t:null};
+ if(!st.muokkaa&&kohde&&kohde.dataset.dev){const d=st.devs.find(x=>x.id===kohde.dataset.dev);
+  if(d&&liitetty(d))g.t=setTimeout(()=>{if(g&&!g.liikkui&&avaaKirkkaus(d))try{navigator.vibrate&&navigator.vibrate(15);}catch(_){}},500);}
  if(!st.muokkaa||!kohde)return;
  const kid=kohde.dataset.kal,did=kohde.dataset.dev,[px,py]=cmXY(e.clientX,e.clientY);
  if(kid&&kid===st.valittu){const k=valittuK();if(k){g.ox=px-k.x;g.oy=py-k.y;g.veto=true;}return;}
@@ -7036,6 +7078,20 @@ function kortti(s){
  if(s.varmuuskopio_virhe)rivi('Viimeisin yöajo','epäonnistui',true);
  return a;
 }
+const luku=(x,n)=>x.toLocaleString('fi-FI',{minimumFractionDigits:n,maximumFractionDigits:n});
+const hintana=e=>Math.abs(e)<1?luku(e*100,1)+' snt':luku(e,2)+' €';
+function kulutusOsio(v){
+ const e=q('koti-tilanne-kulutus');if(!v||!v.laitteet||!v.laitteet.length){e.replaceChildren();return;}
+ const osat=[el('h3','Sähkönkulutus')];
+ for(const x of v.laitteet){
+  const a=el('article',null,'koti-palvelin'),t=el('table',null,'koti-kulutus'),alku=new Date(x.alkaen);a.append(el('h4',x.nimi),t);
+  for(const[k,n]of[['tanaan','Tänään'],['eilen','Eilen'],['viikko','7 päivää'],['kuukausi','Tässä kuussa']]){const j=x[k];if(!j||!j.mitattu)continue;
+   const r=el('tr');r.append(el('th',n),el('td',luku(j.kwh,2)+' kWh'),el('td',j.hinta_puuttuu?'hinta puuttuu':hintana(j.eur)));t.append(r);}
+  if(x.arvio_kk){const r=el('tr',null,'koti-arvio');r.append(el('th','Arvio kuukaudessa'),el('td',luku(x.arvio_kk.kwh,0)+' kWh'),el('td',hintana(x.arvio_kk.eur)));t.append(r);}
+  const vajaa=x.kuukausi.mitattu<.95;a.append(el('p','Mitattu '+alku.getDate()+'.'+(alku.getMonth()+1)+'. klo '+klo(alku)+' alkaen.'+(x.arvio_kk?'':' Kuukausiarvio tulee, kun mittausta on vuorokausi.')+(vajaa&&x.arvio_kk?' Osa ajasta puuttuu summista.':''),'koti-tilanne-viesti'));
+  osat.push(a);}
+ osat.push(el('p','Pörssisähkö sis. ALV 25,5 %, ilman marginaalia ja siirtoa.','koti-tilanne-viesti'));e.replaceChildren(...osat);
+}
 function mediaOsio(v){
  const e=q('koti-tilanne-media');if(!v){e.replaceChildren();return;}
  const k=el('article',null,'koti-palvelin');
@@ -7061,7 +7117,7 @@ async function paivita(){
  try{
   const r=await puluLocalAiPost('/v1/tilanne',{},12000);
   if(!Array.isArray(r.palvelimet))throw new Error('Tuntematon vastaus.');
-  tieto=r;valotOsio(r.valot);mediaOsio(r.media);lista.replaceChildren(...r.palvelimet.map(kortti));dlg.classList.remove('koti-vanha');
+  tieto=r;valotOsio(r.valot);mediaOsio(r.media);kulutusOsio(r.kulutus);lista.replaceChildren(...r.palvelimet.map(kortti));dlg.classList.remove('koti-vanha');
   viesti.textContent='Päivitetty klo '+klo(new Date(r.paivitetty));
  }catch(e){
   const v=String(e&&e.message||e),syy=/HTTP 404/.test(v)?'Kotikoneen Pulu-AI pitää päivittää.':/Failed to fetch|NetworkError|Load failed/i.test(v)?'Kotikoneeseen ei saatu yhteyttä. Tarkista, että Tailscale on päällä.':v;
