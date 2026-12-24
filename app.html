@@ -599,7 +599,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 <details class="koti-tuonti"><summary>Tuo sijoittelu artefaktista</summary><textarea id="koti-koodi" rows="3" placeholder="Liitä tähän artefaktin Kopioi sijoittelu -koodi"></textarea><div class="koti-rivi"><button id="koti-tuo" type="button">Tuo</button><span id="koti-tuo-tila" role="status"></span></div></details>
 </div>
 </div>
-<div class="koti-alue"><div id="koti-view" class="koti-view" aria-label="Pohjapiirros. Zoomaa nipistämällä, hiiren rullalla tai napeilla."><div id="koti-stage"><div id="koti-plan"></div><div id="koti-kal"></div><div id="koti-devs"></div></div></div>
+<div class="koti-alue"><div id="koti-view" class="koti-view" aria-label="Pohjapiirros. Zoomaa nipistämällä, hiiren rullalla tai napeilla."><div id="koti-stage"><div id="koti-plan"></div><div id="koti-kal"></div><div id="koti-hohto" aria-hidden="true"></div><div id="koti-devs"></div></div></div>
 <div class="koti-zoom" role="group" aria-label="Zoomaus"><button id="koti-zoom-in" type="button" aria-label="Lähennä" title="Lähennä">+</button><button id="koti-zoom-out" type="button" aria-label="Loitonna" title="Loitonna">−</button><button id="koti-zoom-fit" type="button" aria-label="Näytä koko kerros" title="Näytä koko kerros">⤢</button><span id="koti-zoom-arvo" aria-live="polite"></span></div>
 <div class="koti-ala"><div id="koti-valikko" class="koti-valikko" role="group" aria-label="Lisättävä huonekalu" hidden></div>
 <div id="koti-varit" class="koti-varit koti-varit-pika" role="group" aria-label="Huonekalun väri" hidden></div>
@@ -6341,6 +6341,17 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti-tilanne-valot .koti-tila{font-weight:500}
 /* mittaavan rasian teho merkin alla */
 #koti .koti-laite[data-teho]::after{content:attr(data-teho);position:absolute;top:100%;left:50%;transform:translate(-50%,2px);padding:1px 5px;border-radius:7px;background:rgba(20,21,23,.85);color:#fff;font-size:11px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none}
+/* valot kuin oikeat: päällä hehkuu ja valaisee ympäristönsä, pois on tumma; pistorasia ei hohda */
+#koti #koti-hohto{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+#koti #koti-hohto i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,214,130,.62) 0,rgba(255,196,96,.36) 28%,rgba(255,180,76,.14) 58%,rgba(255,170,60,0) 72%);animation:koti-syttyy .35s ease-out}
+@keyframes koti-syttyy{from{opacity:0}}
+#koti .koti-laite[aria-pressed=true]:not(.koti-lamppu){box-shadow:none}
+#koti .koti-lamppu{transition:background-color .3s,box-shadow .3s,color .3s}
+#koti .koti-lamppu[aria-pressed=false]{background:#1d1f22;border-color:#55585f;color:#7d818a;box-shadow:none}
+#koti .koti-lamppu[aria-pressed=true]{background:radial-gradient(circle,#fffdf2 0 30%,#ffe9a6 62%,#ffd15c);border-color:#fff3c9;color:#7a4d00;box-shadow:0 0 10px 3px rgba(255,236,170,.95),0 0 30px 10px rgba(255,200,90,.6)}
+#koti .koti-lamppu[aria-pressed=true] svg path{fill:rgba(255,196,60,.55)}
+#koti .koti-lamppu.valittu{border-color:#8fb0e8}
+@media(prefers-reduced-motion:reduce){#koti #koti-hohto i{animation:none}#koti .koti-lamppu{transition:none}}
 </style>
 <script>
 /* Pulu Koti -näkymä HTML-Puluun (lähde: koti_pohja/pulu_koti_moduuli.js, liitetään tyokalut/koti_html.py:llä).
@@ -6847,11 +6858,17 @@ function render(){
  });
  /* laitteet */
  const laitteet=st.devs.filter(d=>d.krs===st.krs&&st.nayta[tyyppiTaso(d.tyyppi)]);
+ /* palavan valon hohto lattialle ja huonekaluille: mitat pohjan senttimetreinä, voimakkuus lampun kirkkaudesta; ei ulkoseinien yli */
+ const hohto=q('koti-hohto');hohto.style.clipPath='inset('+pct(20,H)+' '+pct(W-SR,W)+' '+pct(20,H)+' '+pct(SL,W)+')';
+ avainpaivitys(hohto,laitteet.filter(d=>d.tyyppi==='valo'&&onPaalla(d)),'hohto',()=>document.createElement('i'),(e,d)=>{
+  const k=liitetty(d)?(live(d)||{}).kirkkaus:null,v=k==null?1:Math.max(.05,Math.min(1,k/100)),r=95+75*v;
+  e.style.left=pct(d.x-r,W);e.style.top=pct(d.y-r,H);e.style.width=pct(2*r,W);e.style.height=pct(2*r,H);e.style.opacity=String(Math.round((.35+.65*v)*100)/100);
+ });
  avainpaivitys(devEl,laitteet,'dev',d=>{const b=document.createElement('button');b.type='button';b.className='koti-laite';return b;},(b,d)=>{
   b.style.left=pct(d.x,W);b.style.top=pct(d.y,H);
   if(b.dataset.tyyppi!==d.tyyppi){b.innerHTML=d.tyyppi==='valo'?BULB:PLUG;b.dataset.tyyppi=d.tyyppi;}
   const pa=onPaalla(d),lv=liitetty(d)?live(d):null,ei=liitetty(d)&&!(lv&&lv.tavoitettavissa);
-  b.setAttribute('aria-pressed',String(pa));b.classList.toggle('ei-yhteytta',ei);b.classList.toggle('kesken',liitetty(d)&&oikeat.kesken.has(d.laite));b.classList.toggle('valittu',st.muokkaa&&d.id===st.valittuD);b.classList.toggle('veto',d.id===st.raahattava);
+  b.setAttribute('aria-pressed',String(pa));b.classList.toggle('koti-lamppu',d.tyyppi==='valo');b.classList.toggle('ei-yhteytta',ei);b.classList.toggle('kesken',liitetty(d)&&oikeat.kesken.has(d.laite));b.classList.toggle('valittu',st.muokkaa&&d.id===st.valittuD);b.classList.toggle('veto',d.id===st.raahattava);
   const w=lv&&!ei&&lv.teho!=null?wattia(lv):'';if((b.dataset.teho||'')!==w){if(w)b.dataset.teho=w;else delete b.dataset.teho;}
   b.title=d.nimi+(w?' '+w:'');b.setAttribute('aria-label',d.nimi+(w?', '+w:'')+', '+(ei?'ei yhteyttä':pa?'päällä':'pois')+(st.muokkaa?', napauta valitaksesi':''));
  });
