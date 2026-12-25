@@ -6450,6 +6450,10 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti .koti-3d-porras span{display:flex;justify-content:space-between}
 #koti .koti-3d-porras output{color:var(--muted);font-variant-numeric:tabular-nums}
 #koti .koti-3d-porras input{width:124px;min-height:34px;height:34px;margin:0;padding:0;cursor:pointer}
+/* telkkarin valo elää myös 2D:ssä */
+#koti #koti-hohto i.koti-tvhohto{animation:koti-syttyy .35s ease-out,koti-tvelaa 13s ease-in-out .4s infinite}
+@keyframes koti-tvelaa{0%,100%{filter:brightness(1)}9%{filter:brightness(1.25)}14%,22%{filter:brightness(.55)}25%,37%{filter:brightness(1.1) hue-rotate(-20deg)}41%,52%{filter:brightness(.75) hue-rotate(12deg)}55%{filter:brightness(1.3)}68%{filter:brightness(.9)}71%,83%{filter:brightness(.5) hue-rotate(-12deg)}87%{filter:brightness(1.15)}}
+@media(prefers-reduced-motion:reduce){#koti #koti-hohto i.koti-tvhohto{animation:none}}
 </style>
 <script>
 /* Koti 3D: sama pohja ja sijoittelu kolmiulotteisena (vain katselu ja laitteiden ohjaus; muokkaus tehdään 2D:ssä).
@@ -6637,7 +6641,7 @@ function kalusteet(o,lista,palaa,tvPaalla,taysi,vain){
    const s=poydasta(k,cx,cz,/pöytä|piste/i),{lev,syv,L}=suunnattu(s);L(-lev+2,43,5,lev-2,47,2*syv-1,v,vaalea);for(let i=0;i<7;i++){const q1=lev-3-[0,0,0,0,.8,2.4,6][i],y1=47+(h-47)*i/7;L(-q1,y1,2.5,q1,47+(h-47)*(i+1)/7,5.5,v,vaalea);}for(let i=0;i<4;i++)for(const x of[-1,1]){const w0=5+i*syv*.3;L(x<0?-lev+1:lev-3,46,w0,x<0?-lev+3:lev-1,56-i*2.4,w0+syv*.3,v,vaalea);}for(const u of[-lev+5,lev-7.5])for(const w of[6,2*syv-8])L(u,0,w,u+2.5,43,w+2.5,TAMMI);}
   else if(l==='wc'){const s=selka(o,k,[0,1,2,3]),{lev,syv,L}=suunnattu(s);L(-lev*.9,38,0,lev*.9,h,Math.min(18,syv*.6),v,vaalea);L(-lev*.75,0,8,lev*.75,40,2*syv,v,vaalea);L(-lev*.5,40,Math.min(24,syv*.8),lev*.5,40.6,2*syv-7,hex('#8fa9bd'));}
   else if(l==='poyta')kansipoyta(4);else if(l==='matalapoyta')kansipoyta(4);
-  else if(l==='tv'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,syv,L}=suunnattu(s),pa=tvPaalla.has(k.id);if(!(k.lattiasta>0))L(-lev*.35,0,syv-6,lev*.35,3,syv+6,v);L(-lev,5,syv-3,lev,h,syv+3,hex('#1a1b1e'));L(-lev+2,7,syv+3,lev-2,h-2,syv+3.6,pa?hex('#86b4ff'):hex('#0c0d10'),null,pa?2:0);}
+  else if(l==='tv'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,syv,L}=suunnattu(s),pa=tvPaalla.get(k.id);if(!(k.lattiasta>0))L(-lev*.35,0,syv-6,lev*.35,3,syv+6,v);L(-lev,5,syv-3,lev,h,syv+3,hex('#1a1b1e'));L(-lev+2,7,syv+3,lev-2,h-2,syv+3.6,pa?hex('#86b4ff'):hex('#0c0d10'),null,pa||0);}
   else if(l==='seinahylly'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,syv,L}=suunnattu(s);L(-lev,0,0,lev,h,2*syv,v,vaalea);for(const u of[-lev*.8,lev*.8-2])L(u,-14,0,u+2,0,2,METALLI);for(const u of[-lev*.8,lev*.8-2])L(u,-2,0,u+2,0,syv*1.6,METALLI);}
   else if(l==='peili'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,syv,L}=suunnattu(s);L(-lev,0,0,lev,h,2*syv,v);L(-lev+1.5,1.5,2*syv,lev-1.5,h-1.5,2*syv+.4,hex('#c4d6e0'),hex('#c4d6e0'));}
   else if(l==='tuuletin'){r.lierio(a,0,a*.98,4,hex('#a58a4c'));r.lierio(a*.98,4,a*.27,Math.min(42,h*.6),v,vaalea);r.lierio(a*.27,Math.min(42,h*.6),a*.27,h,v,vaalea);}
@@ -6676,9 +6680,9 @@ function laiteY1(d,kork){
 let gl=null,ohj=null,paikat={},verkot=[],dirty=true,odottaa=false,toimii=true;
 const VS='attribute vec3 p,n,c;attribute float m;uniform mat4 u;uniform vec3 y;varying vec3 P,N,C;varying float M;void main(){P=p;N=n;C=c;M=m;gl_Position=u*vec4(p+y,1.);}';
 const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
- +'varying vec3 P,N,C;varying float M;uniform sampler2D valo,aine,lvalo,lamppu;uniform float tausta;uniform vec2 koko;uniform float alfa;uniform vec3 silma;'
+ +'varying vec3 P,N,C;varying float M;uniform sampler2D valo,aine,lvalo,lamppu,tvalo;uniform float tausta,aika;uniform vec3 tv1,tv2,tvp1,tvp2;uniform vec2 koko;uniform float alfa;uniform vec3 silma;'
  +'float h(float a){return fract(sin(a*12.9898)*43758.5453);}'
- +'void main(){vec3 c=C;float M0=M;if(M>2.5){if(dot(N,silma-P)<0.)discard;M0=0.;}if(M0>1.5){gl_FragColor=vec4(c,1.);return;}'
+ +'void main(){vec3 c=C;float M0=M;if(M>3.5){vec3 k=M>4.5?tv2:tv1;float a=aika+M;/* ruudun kuva: hitaasti liikkuvia vaaleampia ja tummempia alueita */float b=.62+.24*sin(P.x*.07+P.z*.07+a*.9)*sin(P.y*.09-a*.6)+.2*sin((P.x+P.z)*.031-a*1.3+P.y*.04);gl_FragColor=vec4(min(vec3(1.),k*b*.8+.03),1.);return;}if(M>2.5){if(dot(N,silma-P)<0.)discard;M0=0.;}if(M0>1.5){gl_FragColor=vec4(c,1.);return;}'
  +'float ao=1.;if(M0>.5){vec2 t=texture2D(aine,P.xz/koko).rg;ao=1.-.75*t.r;'
  +'if(t.g>.5){vec2 g=fract(P.xz/20.);float s=step(.05,g.x)*step(.05,g.y);c=mix(vec3(.40,.43,.46),vec3(.60,.64,.67),s);}'
  +'else{float i=floor(P.x/13.);float z=P.z/110.+h(i)*7.;float k=h(i*3.1+floor(z)*7.7);c*=.88+.2*k;c*=1.-.22*step(.94,fract(P.x/13.))-.18*step(.985,fract(z));}}'
@@ -6688,13 +6692,15 @@ const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprec
  +'vec2 q=(P.xz+N.xz*6.)/koko;float yl=P.y<4.?0.:(N.y>.5?1.:smoothstep(4.,50.,P.y));'
  +'vec3 v=mix(texture2D(lvalo,q).rgb,texture2D(valo,q).rgb,yl)*2.;'
  +'float nl=max(0.,dot(N,normalize(texture2D(lamppu,q).rgb*vec3(koko.x,300.,koko.y)-P)));'
- +'vec3 r=c*(s*2.*tausta*ao*vec3(.90,.96,1.10)+v*(.16+1.08*nl)*(.5+.5*ao));gl_FragColor=vec4(1.-exp(-1.35*r),alfa);}';
+ +'vec3 r=c*(s*2.*tausta*ao*vec3(.90,.96,1.10)+v*(.16+1.08*nl)*(.5+.5*ao));'
+ +'vec4 t=texture2D(tvalo,q);vec2 tl=mix(t.ga,t.rb,yl)*2.;'
+ +'r+=c*(.5+.5*ao)*(tv1*tl.x*(.12+1.1*max(0.,dot(N,normalize(tvp1-P))))+tv2*tl.y*(.12+1.1*max(0.,dot(N,normalize(tvp2-P)))));gl_FragColor=vec4(1.-exp(-1.35*r),alfa);}';
 function alusta(){
  gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'low-power'});if(!gl)return false;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error(gl.getShaderInfoLog(x));return x;};
  ohj=gl.createProgram();gl.attachShader(ohj,sh(gl.VERTEX_SHADER,VS));gl.attachShader(ohj,sh(gl.FRAGMENT_SHADER,FS));['p','n','c','m'].forEach((k,i)=>gl.bindAttribLocation(ohj,i,k));gl.linkProgram(ohj);gl.useProgram(ohj);
- paikat={};for(const k of['u','y','silma','lvalo','lamppu','tausta','valo','aine','koko','alfa'])paikat[k]=gl.getUniformLocation(ohj,k);
- gl.uniform1i(paikat.valo,0);gl.uniform1i(paikat.aine,1);gl.uniform1i(paikat.lvalo,2);gl.uniform1i(paikat.lamppu,3);gl.uniform2f(paikat.koko,GW*SOLU,GH*SOLU);gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ paikat={};for(const k of['u','y','silma','lvalo','lamppu','tvalo','tausta','aika','tv1','tv2','tvp1','tvp2','valo','aine','koko','alfa'])paikat[k]=gl.getUniformLocation(ohj,k);
+ gl.uniform1i(paikat.valo,0);gl.uniform1i(paikat.aine,1);gl.uniform1i(paikat.lvalo,2);gl.uniform1i(paikat.lamppu,3);gl.uniform1i(paikat.tvalo,4);gl.uniform2f(paikat.koko,GW*SOLU,GH*SOLU);gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
  verkot=P.kerrokset.map(()=>null);return true;
 }
@@ -6729,13 +6735,17 @@ function paivitaKerros(i){
  const o=pohja(i),v=verkot[i]||(verkot[i]={m:null,kal:null,kalAvain:'',valoAvain:null,valo:null,aine:null});
  if(!v.m){v.m={};const s=staattiset(o,i);for(const k in s)v.m[k]=puskuri(s[k]);}
  const kalut=st.nayta.kalusteet?st.kal.filter(k=>k.krs===i):[],tvt=st.nayta.tv?st.devs.filter(d=>d.krs===i&&d.tyyppi==='tv'):[],devs=st.devs.filter(d=>d.krs===i&&koti.naytetaan(d)),taysi=st.taydet&&!st.talo;
- const pa=devs.filter(d=>d.tyyppi!=='pistorasia'&&koti.paalla(d)).map(d=>[d.id,d.x,d.y,d.tyyppi,...koti.valo(d),laiteY1(d,o.kork)]);
- const avain=JSON.stringify([kalut,tvt.map(d=>[d.id,d.x,d.y,d.nimi,koti.paalla(d)]),devs.map(d=>[d.x,d.y,d.nimi,koti.paalla(d)&&koti.valo(d)[1]]),st.nayta.kalusteet,taysi,st.talo]);
+ const pa=devs.filter(d=>d.tyyppi==='valo'&&koti.paalla(d)).map(d=>[d.id,d.x,d.y,d.tyyppi,...koti.valo(d),laiteY1(d,o.kork)]);
+ const avain=JSON.stringify([kalut,tvt.map(d=>[d.id,d.x,d.y,d.nimi,koti.paalla(d),koti.toistaa(d)]),devs.map(d=>[d.x,d.y,d.nimi,koti.paalla(d)&&koti.valo(d)[1]]),st.nayta.kalusteet,taysi,st.talo]);
  if(avain!==v.kalAvain){v.kalAvain=avain;
-  const tvPa=new Set(),omat=[];
-  for(const d of tvt){const k=kalut.filter(k=>laji(k)==='tv').find(k=>Math.hypot(keski(k)[0]-d.x,keski(k)[1]-d.y)<80);if(k){if(koti.paalla(d))tvPa.add(k.id);}
+  const tvPa=new Map(),omat=[];v.telkkarit=[];
+  const liita=(d,k)=>{if(!koti.paalla(d))return;const t={x:d.x,y:laiteY1(d,o.kork),z:d.y,nx:0,nz:0,toistaa:koti.toistaa(d)};
+   if(k){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),a=(k.kulma||0)*Math.PI/180,[lx,lz]=[[0,1],[-1,0],[0,-1],[1,0]][s],[cx,cz]=keski(k);t.nx=lx*Math.cos(a)-lz*Math.sin(a);t.nz=lx*Math.sin(a)+lz*Math.cos(a);t.x=cx+t.nx*10;t.z=cz+t.nz*10;t.y=lattiasta(k)>0?lattiasta(k)+korkeus(k)/2:85;
+    tvPa.set(k.id,4+Math.min(1,v.telkkarit.length));}
+   v.telkkarit.push(t);};
+  for(const d of tvt){const k=kalut.filter(k=>laji(k)==='tv').find(k=>Math.hypot(keski(k)[0]-d.x,keski(k)[1]-d.y)<80);if(k)liita(d,k);
    else if(!/tykki|projektori/i.test(d.nimi)){const c={x:d.x-50,y:d.y-3,w:100,h:6},e={x:d.x-3,y:d.y-50,w:6,h:100},et=k=>{const s=selka(o,k,k.w>k.h?[0,2]:[1,3]),[dx,dz]=[[0,-1],[1,0],[0,1],[-1,0]][s];let n=0;while(n<100){const x=Math.floor((d.x+dx*n*SOLU)/SOLU),z=Math.floor((d.y+dz*n*SOLU)/SOLU);if(x<0||z<0||x>=GW||z>=GH||o.este[z*GW+x])break;n++;}return n;};
-    const k=Object.assign(et(c)<=et(e)?c:e,{id:'tv-'+d.id,nimi:'TV',muoto:'suora',kulma:0});if(koti.paalla(d))tvPa.add(k.id);omat.push(k);}}
+    const k=Object.assign(et(c)<=et(e)?c:e,{id:'tv-'+d.id,nimi:'TV',muoto:'suora',kulma:0});liita(d,k);omat.push(k);}else liita(d,null);}
   const kaikki=kalut.filter(k=>taysi||!seinalla(k)).concat(omat),valot=devs.filter(d=>d.tyyppi==='valo'&&koti.paalla(d)),seinilla=x=>kalusteet(o,kaikki,valot,tvPa,taysi,kaikki.filter(k=>(taysi?ulkoseina(k):'')===x)),{r,paikat:pk}=seinilla('');
   v.seinilla=v.seinilla||{};for(const x of'NSWE')v.seinilla[x]=puskuri(taysi?seinilla(x).r.d:[],v.seinilla[x]);/* seinälle kiinnitetyt näkyvät vain korkeiden seinien kanssa */void(0);
   if(st.nayta.kalusteet)for(const w of o.verhot){const y=taysi?235:MATALA,c=hex('#c98a72');for(let a=w.a0;a<w.a1-1;a+=8){const e=(Math.round((a-w.a0)/8)%2)*3-1.5,b=Math.min(w.a1,a+8);if(w.h)r.laatikko(a,2,w.b+e-1.5,b,y,w.b+e+1.5,c,kerroin(c,1.1));else r.laatikko(w.b+e-1.5,2,a,w.b+e+1.5,y,b,c,kerroin(c,1.1));}}
@@ -6752,14 +6762,37 @@ function paivitaKerros(i){
  const va=JSON.stringify([pa,v.kalNro]);
  if(va!==v.valoAvain){v.valoAvain=va;const N=GW*GH,s=new Float32Array(N*3),l=new Float32Array(N*3),w=new Float32Array(N*4);
   /* lampun kirkkausprosentti määrää valon määrän: suoraan verrannollinen, 100 % = 2,7 */
-  for(const[,x,z,tyyppi,rgb,voima,y]of pa){const tv=tyyppi==='tv',sade=tv?240:460,m=nakyvyys(i,x,z,sade),ml=nakyvyys(i,x,z,sade,v,y),f=tv?.9:2.7*voima;
+  for(const[,x,z,,rgb,voima,y]of pa){const sade=460,m=nakyvyys(i,x,z,sade),ml=nakyvyys(i,x,z,sade,v,y),f=2.7*voima;
    for(let k=0;k<N;k++)if(m[k]){const e=m[k]*f;for(let j=0;j<3;j++){const c=rgb[j]/255;s[k*3+j]+=e*c;l[k*3+j]+=ml[k]*f*c;}w[k*4]+=e*x;w[k*4+1]+=e*y;w[k*4+2]+=e*z;w[k*4+3]+=e;}}
   const pakkaa=a=>{const t=new Uint8Array(N*4);for(let k=0;k<N;k++){for(let j=0;j<3;j++)t[k*4+j]=Math.min(255,a[k*3+j]/(1+.18*a[k*3+j])*127.5);t[k*4+3]=255;}return t;};
   const t=new Uint8Array(N*4);for(let k=0;k<N;k++){const e=w[k*4+3];t[k*4]=(e?w[k*4]/e:(k%GW)*SOLU)/(GW*SOLU)*255;t[k*4+1]=Math.min(255,(e?w[k*4+1]/e:200)/300*255);t[k*4+2]=(e?w[k*4+2]/e:Math.floor(k/GW)*SOLU)/(GH*SOLU)*255;t[k*4+3]=255;}
   v.valo=kuvio(v.valo,pakkaa(s));v.lvalo=kuvio(v.lvalo,pakkaa(l));v.lamppu=kuvio(v.lamppu,t);
+  /* telkkarien valo erikseen (R,B = seinät ja kalusteet, G,A = lattia varjoineen), jotta se voi elää joka kuvassa */
+  const e=new Float32Array(N*4);v.telkkarit.forEach((t,j)=>{const m=nakyvyys(i,t.x,t.z,430),ml=nakyvyys(i,t.x,t.z,430,v,t.y),c=Math.min(1,j)*2;
+   for(let k=0;k<N;k++)if(m[k]){let g=.55;if(t.nx||t.nz){const dx=(k%GW+.5)*SOLU-t.x,dz=(Math.floor(k/GW)+.5)*SOLU-t.z,a=(dx*t.nx+dz*t.nz)/(Math.hypot(dx,dz)+1);g=Math.max(0,Math.min(1,a*1.3+.05));}e[k*4+c]+=m[k]*g;e[k*4+c+1]+=ml[k]*g;}});
+  v.tvalo=kuvio(v.tvalo,Uint8Array.from(e,x=>Math.min(255,x*190)));
   }
  return v;
 }
+
+/* Telkkarin valo elää kuten ohjelma: kohtaus vaihtuu 1,2–6 s välein (kirkkaus ja sävy), ja kirkkaus aaltoilee kohtauksen sisällä.
+   Vaihdot ovat pehmeitä ja harvoja, ei välkyntää. Tauolla ja vähennetyn liikkeen asetuksella valo on tasainen. */
+const kohtaukset=[],SAVYT=[[.62,.78,1.15],[.5,.7,1.25],[.9,.92,1],[1.1,.86,.62],[.7,1,.85],[1,.72,.95],[.8,.88,1.1]];let tvAika=0,tvAjastin=0;
+const rauhallinen=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function tvVari(n,toistaa){
+ if(!toistaa||rauhallinen())return[1,1.25,1.75];
+ let k=kohtaukset[n];if(!k)k=kohtaukset[n]={nyt:[.6,.75,1.1],kohde:[.6,.75,1.1],loppu:0,t:tvAika};
+ if(tvAika>=k.loppu){const v=.22+1.5*Math.pow(Math.random(),1.3),s=SAVYT[Math.floor(Math.random()*SAVYT.length)];k.kohde=s.map(x=>x*v);k.loppu=tvAika+1.2+4.8*Math.random();}
+ const e=1-Math.exp(-Math.max(0,tvAika-k.t)/.13);k.t=tvAika;for(let j=0;j<3;j++)k.nyt[j]+=(k.kohde[j]-k.nyt[j])*e;
+ const a=1+.16*Math.sin(tvAika*2.1+n)+.1*Math.sin(tvAika*4.7+n*2)+.06*Math.sin(tvAika*7.3);return k.nyt.map(x=>x*a*1.7);
+}
+/* noin 16 kuvaa sekunnissa ja vain, kun 3D on näkyvissä ja jokin näkyvä telkkari toistaa */
+function tvElaa(){
+ if(tvAjastin||juuri.hidden||rauhallinen())return;
+ if(!kerrokset().some(i=>verkot[i]&&verkot[i].telkkarit&&verkot[i].telkkarit.some(t=>t.toistaa)))return;
+ tvAjastin=setTimeout(()=>{tvAjastin=0;if(document.hidden||!cv.clientWidth)return;pyydaPiirto();},60);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!juuri.hidden)pyydaPiirto();});
 
 /* --- kamera --- */
 const FOV=32*Math.PI/180,oletus=()=>({yaw:st.talo?-.32:cv.clientWidth<cv.clientHeight?.3:.42,pitch:st.talo?.6+.32*st.porras:.92}),kam={yaw:.42,pitch:.92,zoom:1,sovitus:1500,x:W/2,y:0,z:H/2};let mat=null;
@@ -6785,7 +6818,7 @@ function laskeSovitus(){
 const etaisyys=()=>kam.sovitus/kam.zoom;
 function pyydaPiirto(){dirty=true;if(!odottaa){odottaa=true;requestAnimationFrame(kuva);}}
 function kuva(){
- odottaa=false;if(!dirty||juuri.hidden||!gl||gl.isContextLost()||!cv.clientWidth)return;dirty=false;
+ odottaa=false;if(!dirty||juuri.hidden||!gl||gl.isContextLost()||!cv.clientWidth)return;dirty=false;tvAika=performance.now()/1000;
  const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
  const ker=kerrokset().map(i=>[i,paivitaKerros(i)]);/* ennen piirtoa: vaihtaa puskureita */
  gl.viewport(0,0,w,h);gl.clearColor(.098,.106,.118,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -6793,10 +6826,12 @@ function kuva(){
  const taysi=st.taydet&&!st.talo,s=Math.sin(kam.yaw),c=Math.cos(kam.yaw),piilo={N:c<-.12,S:c>.12,W:s<-.12,E:s>.12};
  const osat=taysi?['sisa',...['N','S','W','E'].map(k=>piilo[k]?k+'-':k)]:['matala'];
  for(const lasi of[false,true]){if(lasi){gl.enable(gl.BLEND);gl.depthMask(false);}gl.uniform1f(paikat.alfa,lasi?.42:1);
-  for(const[i,v]of ker){{const t=siirto(i),D=etaisyys(),cp=Math.cos(kam.pitch);gl.uniform3fv(paikat.y,t);gl.uniform3f(paikat.silma,kam.x+Math.sin(kam.yaw)*cp*D-t[0],kam.y+Math.sin(kam.pitch)*D-t[1],kam.z+Math.cos(kam.yaw)*cp*D-t[2]);}gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,v.valo);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,v.aine);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,v.lvalo);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,v.lamppu);gl.uniform1f(paikat.tausta,.33);/* vakio: lampun sytyttäminen ei saa himmentää muita huoneita */
+  for(const[i,v]of ker){{const t=siirto(i),D=etaisyys(),cp=Math.cos(kam.pitch);gl.uniform3fv(paikat.y,t);gl.uniform3f(paikat.silma,kam.x+Math.sin(kam.yaw)*cp*D-t[0],kam.y+Math.sin(kam.pitch)*D-t[1],kam.z+Math.cos(kam.yaw)*cp*D-t[2]);}gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,v.valo);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,v.aine);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,v.lvalo);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,v.lamppu);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,v.tvalo);
+   for(const j of[0,1]){const t=v.telkkarit[j]||{x:0,y:0,z:0},c1=v.telkkarit[j]?tvVari(i*2+j,t.toistaa):[0,0,0];gl.uniform3f(paikat['tvp'+(j+1)],t.x,t.y,t.z);gl.uniform3f(paikat['tv'+(j+1)],...c1);}
+   gl.uniform1f(paikat.aika,tvAika%1000);gl.uniform1f(paikat.tausta,.33);/* vakio: lampun sytyttäminen ei saa himmentää muita huoneita */
    gl.activeTexture(gl.TEXTURE0);
    if(!lasi){piirra(v.m.perus);piirra(v.kal);for(const x of'NSWE')if(taysi&&!piilo[x])piirra(v.seinilla[x]);}for(const k of osat)piirra(v.m[k+(lasi?'-lasi':'')]);}}
- gl.disable(gl.BLEND);gl.depthMask(true);sijoitaMerkit();
+ gl.disable(gl.BLEND);gl.depthMask(true);sijoitaMerkit();tvElaa();
 }
 /* --- merkit ja nimet DOM:ina kuvan päällä --- */
 /* koko talossa: jääkö merkki kamerasta katsoen ylemmän kerroksen alle */
@@ -7501,7 +7536,7 @@ function render(){
 }
 /* --- 3D (koti3d.js) --- */
 function saatimet3(){for(const k of['porras','vali']){const v=String(Math.round(st[k]*100)),e=q('koti-3d-'+k);if(e.value!==v)e.value=v;q('koti-3d-'+k+'-arvo').textContent=v+' %';}}
-const K3=window.puluKoti3D({P,st,koti:{naytetaan:d=>st.nayta[tyyppiTaso(d.tyyppi)],paalla:onPaalla,merkit:laiteMerkit,napauta:napautaLaite,saada:avaaKirkkaus,
+const K3=window.puluKoti3D({P,st,koti:{naytetaan:d=>st.nayta[tyyppiTaso(d.tyyppi)],paalla:onPaalla,toistaa:d=>{const l=liitetty(d)?live(d):null;return!l||l.tila!=='tauko';},merkit:laiteMerkit,napauta:napautaLaite,saada:avaaKirkkaus,
  valo:d=>{if(onMedia(d))return[[120,165,255],.6];const l=liitetty(d)?live(d):null,k=l&&l.kirkkaus;return[valonVari(l),k==null?1:Math.max(.05,Math.min(1,k/100))];}}});
 const OHJE3='Vedä kääntääksesi. Kahdella sormella siirrät ja zoomaat.';
 q('koti-3d-nappi').onclick=()=>{set(st.kolmi?{kolmi:false,note:''}:{kolmi:true,muokkaa:false,valittu:null,valittuD:null,dnimi:'',valikko:false,lomake:false,varit:false,note:OHJE3});if(st.kolmi)setTimeout(()=>{if(st.note===OHJE3)set({note:''});},6000);};
