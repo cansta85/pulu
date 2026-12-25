@@ -608,6 +608,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 </div>
 <p id="koti-note" class="koti-note" role="status"></p>
 <dialog id="koti-tilanne" class="koti-tilanne" aria-labelledby="koti-tilanne-ots"><div class="koti-tilanne-yla"><h2 id="koti-tilanne-ots">Tilanne</h2><button id="koti-tilanne-paivita" type="button">Päivitä</button><button id="koti-tilanne-sulje" type="button" aria-label="Sulje">✕</button></div>
+<div id="koti-tilanne-lasna"></div>
 <div id="koti-tilanne-valot"></div>
 <div id="koti-tilanne-media"></div>
 <div id="koti-tilanne-kulutus"></div>
@@ -6407,6 +6408,9 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti-tilanne .koti-kulutus td{text-align:right;padding:3px 0 3px 12px;white-space:nowrap}
 #koti-tilanne .koti-kulutus .koti-arvio>*{border-top:1px solid var(--line);padding-top:6px;font-weight:600;color:var(--text)}
 #koti-tilanne-kulutus .koti-palvelin .koti-tilanne-viesti{margin-top:8px}
+/* läsnäolo */
+#koti-tilanne-lasna .koti-lasna-ehdotus{margin-top:8px}
+#koti-tilanne-lasna .koti-tilanne-viesti{margin-top:8px}
 </style>
 <script>
 /* Pulu Koti -näkymä HTML-Puluun (lähde: koti_pohja/pulu_koti_moduuli.js, liitetään tyokalut/koti_html.py:llä).
@@ -7078,6 +7082,17 @@ function kortti(s){
  if(s.varmuuskopio_virhe)rivi('Viimeisin yöajo','epäonnistui',true);
  return a;
 }
+function lasnaOsio(v){
+ const e=q('koti-tilanne-lasna');if(!v){e.replaceChildren();return;}
+ const k=el('article',null,'koti-palvelin'),y=el('div',null,'koti-palvelin-yla'),dl=el('dl'),t=el('span',{kotona:'Joku on kotona',poissa:'Ketään ei ole kotona'}[v.tila]||'Ei varmaa tietoa','koti-tila');
+ t.dataset.tila=v.tila==='kotona'?'paalla':v.tila==='poissa'?'pois':'kaynnistyy';y.append(t);k.append(y,dl);
+ for(const h of v.henkilot)dl.append(el('dt',h.nimi),el('dd',!h.liitetty?'puhelinta ei ole liitetty':h.kotona?'kotona':h.kotona===false?'poissa':'selvitetään…'));
+ if(v.liike&&v.liike.length){const d=el('dd');v.liike.forEach(x=>d.append(el('div',x.paikka+' '+aika(x.aika))));dl.append(el('dt','Viimeisin liike'),d);}
+ if(v.merkki&&!v.henkilot.some(h=>h.nimi===v.merkki))dl.append(el('dt','Viimeisin merkki'),el('dd',v.merkki));
+ const o=v.ehdotus;if(o)k.append(el('p',aika(o.aika)+' '+(o.laitteet.length?'olisin '+o.toimi+': '+o.laitteet.join(', ')+'.':'ei olisi ollut mitään '+(o.toimi==='sammuttanut'?'sammutettavaa.':'sytytettävää.')),'koti-lasna-ehdotus'));
+ k.append(el('p',(v.henkilot.some(h=>!h.liitetty)?'Kotia ei todeta tyhjäksi, ennen kuin kaikkien puhelimet on liitetty. ':'')+(v.ohjaa?'':'Vain seuranta: valoja ei ohjata.'),'koti-tilanne-viesti'));
+ e.replaceChildren(el('h3','Kotona'),k);
+}
 const luku=(x,n)=>x.toLocaleString('fi-FI',{minimumFractionDigits:n,maximumFractionDigits:n});
 const hintana=e=>Math.abs(e)<1?luku(e*100,1)+' snt':luku(e,2)+' €';
 function kulutusOsio(v){
@@ -7117,7 +7132,7 @@ async function paivita(){
  try{
   const r=await puluLocalAiPost('/v1/tilanne',{},12000);
   if(!Array.isArray(r.palvelimet))throw new Error('Tuntematon vastaus.');
-  tieto=r;valotOsio(r.valot);mediaOsio(r.media);kulutusOsio(r.kulutus);lista.replaceChildren(...r.palvelimet.map(kortti));dlg.classList.remove('koti-vanha');
+  tieto=r;lasnaOsio(r.lasna);valotOsio(r.valot);mediaOsio(r.media);kulutusOsio(r.kulutus);lista.replaceChildren(...r.palvelimet.map(kortti));dlg.classList.remove('koti-vanha');
   viesti.textContent='Päivitetty klo '+klo(new Date(r.paivitetty));
  }catch(e){
   const v=String(e&&e.message||e),syy=/HTTP 404/.test(v)?'Kotikoneen Pulu-AI pitää päivittää.':/Failed to fetch|NetworkError|Load failed/i.test(v)?'Kotikoneeseen ei saatu yhteyttä. Tarkista, että Tailscale on päällä.':v;
