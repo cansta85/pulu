@@ -600,7 +600,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 </div>
 </div>
 <div class="koti-alue"><div id="koti-view" class="koti-view" aria-label="Pohjapiirros. Zoomaa nipistämällä, hiiren rullalla tai napeilla."><div id="koti-stage"><div id="koti-plan"></div><div id="koti-kal"></div><div id="koti-hohto" aria-hidden="true"></div><div id="koti-devs"></div></div></div>
-<div id="koti-3d" class="koti-3d" hidden><canvas id="koti-3d-kuva" tabindex="0" role="img" aria-label="Koti kolmiulotteisena. Vedä kääntääksesi, nuolinäppäimet kääntävät."></canvas><div id="koti-3d-nimet" aria-hidden="true"></div><div id="koti-3d-devs"></div><div class="koti-3d-napit" role="group" aria-label="3D-näkymä"><button id="koti-3d-talo" type="button" aria-pressed="false">Koko talo</button><button id="koti-3d-seinat" type="button" aria-pressed="false">Korkeat seinät</button><label id="koti-3d-porras-osa" class="koti-3d-porras" hidden><span>Porrastus</span><input id="koti-3d-porras" type="range" min="0" max="100" step="5" value="100"></label></div></div>
+<div id="koti-3d" class="koti-3d" hidden><canvas id="koti-3d-kuva" tabindex="0" role="img" aria-label="Koti kolmiulotteisena. Vedä kääntääksesi, nuolinäppäimet kääntävät."></canvas><div id="koti-3d-nimet" aria-hidden="true"></div><div id="koti-3d-devs"></div><div class="koti-3d-napit" role="group" aria-label="3D-näkymä"><button id="koti-3d-talo" type="button" aria-pressed="false">Koko talo</button><button id="koti-3d-seinat" type="button" aria-pressed="false">Korkeat seinät</button><div id="koti-3d-porras-osa" class="koti-3d-porras" hidden><label><span>Porrastus <output id="koti-3d-porras-arvo"></output></span><input id="koti-3d-porras" type="range" min="0" max="100" step="5" value="100"></label><label><span>Väli <output id="koti-3d-vali-arvo"></output></span><input id="koti-3d-vali" type="range" min="0" max="100" step="5" value="0"></label></div></div></div>
 <div class="koti-zoom" role="group" aria-label="Zoomaus"><button id="koti-3d-nappi" type="button" aria-pressed="false" title="Näytä koti kolmiulotteisena">3D</button><button id="koti-zoom-in" type="button" aria-label="Lähennä" title="Lähennä">+</button><button id="koti-zoom-out" type="button" aria-label="Loitonna" title="Loitonna">−</button><button id="koti-zoom-fit" type="button" aria-label="Näytä koko kerros" title="Näytä koko kerros">⤢</button><span id="koti-zoom-arvo" aria-live="polite"></span></div>
 <div class="koti-ala"><div id="koti-valikko" class="koti-valikko" role="group" aria-label="Lisättävä huonekalu" hidden></div>
 <div id="koti-varit" class="koti-varit koti-varit-pika" role="group" aria-label="Huonekalun väri" hidden></div>
@@ -6445,8 +6445,11 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti.koti-kolmi #koti-zoom-arvo{display:none}
 #koti.koti-kolmi.koti-hiekka-tila .koti-3d{box-shadow:inset 0 0 0 3px #c9a35a}
 #koti .koti-3d-napit [hidden]{display:none}
-#koti .koti-3d-porras{display:flex;flex-direction:column;gap:0;padding:6px 10px 0;border:1px solid var(--line);border-radius:10px;background:var(--control);opacity:.94;font-size:13px;color:var(--text)}
-#koti .koti-3d-porras input{width:118px;min-height:36px;height:36px;margin:0;padding:0;cursor:pointer}
+#koti .koti-3d-porras{display:flex;flex-direction:column;gap:0;padding:6px 10px 0;line-height:1.2;border:1px solid var(--line);border-radius:10px;background:var(--control);opacity:.94;font-size:13px;color:var(--text)}
+#koti .koti-3d-porras label{display:flex;flex-direction:column}
+#koti .koti-3d-porras span{display:flex;justify-content:space-between}
+#koti .koti-3d-porras output{color:var(--muted);font-variant-numeric:tabular-nums}
+#koti .koti-3d-porras input{width:124px;min-height:34px;height:34px;margin:0;padding:0;cursor:pointer}
 </style>
 <script>
 /* Koti 3D: sama pohja ja sijoittelu kolmiulotteisena (vain katselu ja laitteiden ohjaus; muokkaus tehdään 2D:ssä).
@@ -6697,10 +6700,10 @@ function paivitaKerros(i){
 
 /* --- kamera --- */
 const FOV=32*Math.PI/180,oletus=()=>({yaw:st.talo?-.32:cv.clientWidth<cv.clientHeight?.3:.42,pitch:st.talo?.6+.32*st.porras:.92}),kam={yaw:.42,pitch:.92,zoom:1,sovitus:1500,x:W/2,y:0,z:H/2};let mat=null;
-const kerrokset=()=>st.talo?P.kerrokset.map((_,i)=>i):[st.krs],nosto=i=>st.talo?(i-1)*VALI:0;
+const kerrokset=()=>st.talo?P.kerrokset.map((_,i)=>i):[st.krs],askel=()=>VALI+320*st.vali,nosto=i=>st.talo?(i-1)*askel():0;
 /* porrastus: kerrokset ovat kiinni toisissaan kuin portaat. Ylempi alkaa alemman seinien yläreunasta ja siirtyy sivulle;
-   täysi porrastus (1) = talon leveys, jolloin pitkät seinät ovat vierekkäin ja kaikki kerrokset näkyvät kokonaan. */
-const siirto=i=>st.talo?[(i-1)*W*st.porras,nosto(i),0]:[0,0,0];
+   väli (0–1) erottaa kerrokset toisistaan pysty- ja sivusuunnassa. Täysi porrastus (1) = talon leveys, jolloin pitkät seinät ovat vierekkäin ja kaikki kerrokset näkyvät kokonaan. */
+const siirto=i=>st.talo?[(i-1)*(W+150*st.vali)*st.porras,nosto(i),0]:[0,0,0];
 function matriisi(yaw,pitch,D){
  const a=cv.clientWidth/Math.max(1,cv.clientHeight),sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
  const r=[cy,0,-sy],b=[sy*cp,sp,cy*cp],u=[-sy*sp,cp,-cy*sp],e=[kam.x+b[0]*D,kam.y+b[1]*D,kam.z+b[2]*D],dot=v=>-(v[0]*e[0]+v[1]*e[1]+v[2]*e[2]);
@@ -6712,7 +6715,7 @@ function keskita(){
  Object.assign(kam,oletus(),{zoom:1,x:W/2,z:H/2,y:0});laskeSovitus();
 }
 function laskeSovitus(){
- const y0=st.talo?-VALI-10:0,y1=st.talo?VALI+MATALA:(st.taydet?200:MATALA),o=oletus(),mahtuu=D=>{const m=matriisi(o.yaw,o.pitch,D);/* aina oletusasennosta: ei muutu kesken käännön */for(const i of kerrokset())for(const x of[0,W])for(const y of st.talo?[-14,MATALA]:[y0,y1])for(const z of[0,H]){const s=siirto(i),p=projisoi(m,x+s[0],y+s[1],z+s[2]);if(p[2]<=0||Math.abs(p[0])>.93||Math.abs(p[1])>.93)return false;}return true;};
+ const y0=st.talo?-askel()-10:0,y1=st.talo?askel()+MATALA:(st.taydet?200:MATALA),o=oletus(),mahtuu=D=>{const m=matriisi(o.yaw,o.pitch,D);/* aina oletusasennosta: ei muutu kesken käännön */for(const i of kerrokset())for(const x of[0,W])for(const y of st.talo?[-14,MATALA]:[y0,y1])for(const z of[0,H]){const s=siirto(i),p=projisoi(m,x+s[0],y+s[1],z+s[2]);if(p[2]<=0||Math.abs(p[0])>.93||Math.abs(p[1])>.93)return false;}return true;};
  const t=[kam.x,kam.y,kam.z];kam.x=W/2;kam.z=H/2;kam.y=st.talo?(y0+y1)/2-30:30;let a=200,b=14000;for(let i=0;i<24;i++){const c=(a+b)/2;if(mahtuu(c))b=c;else a=c;}kam.sovitus=b;
  if(kam.zoom!==1){kam.x=t[0];kam.z=t[2];}
 }
@@ -6739,7 +6742,7 @@ function sijoitaMerkit(){
  const w=cv.clientWidth,h=cv.clientHeight,aseta=(e,x,y,z)=>{const p=projisoi(mat,x,y,z),ulkona=p[2]<=0||Math.abs(p[0])>1.05||Math.abs(p[1])>1.05;e.style.visibility=ulkona?'hidden':'';if(ulkona)return;
   e.style.left=((p[0]+1)/2*w).toFixed(1)+'px';e.style.top=((1-p[1])/2*h).toFixed(1)+'px';e.style.zIndex=String(Math.max(1,9000-Math.round(p[2])));};
  for(const e of merkit.children){const d=st.devs.find(d=>d.id===e.dataset.dev);if(!d)continue;const s=siirto(d.krs),y=s[1]+laiteY(d,KORK(d.krs));aseta(e,d.x+s[0],y,d.y+s[2]);if(peitossa(d,d.x+s[0],y,d.y+s[2]))e.style.visibility='hidden';}
- for(const e of nimiEl.children){const[x,y,z,i]=e.dataset.p.split(',').map(Number),s=siirto(i);aseta(e,x+s[0],y+s[1],z+s[2]);if(e.className==='kerros')e.style.left=Math.max(e.offsetWidth/2+6,parseFloat(e.style.left)||0)+'px';}
+ for(const e of nimiEl.children){const[x,y,z,i]=e.dataset.p.split(',').map(Number),s=siirto(i);aseta(e,x+s[0],y+s[1],z+s[2]);if(e.className==='kerros'){const r=e.offsetWidth/2+6;e.style.left=Math.max(r,Math.min(w-r,parseFloat(e.style.left)||0))+'px';}}
 }
 function paivitaMerkit(){
  const ker=kerrokset();merkit.style.setProperty('--kz',st.talo?'1.5':'1.1');
@@ -6752,7 +6755,7 @@ function paivitaMerkit(){
 /* --- eleet: yksi sormi/hiiri kääntää, kaksi sormea zoomaa, siirtää ja kiertää; Shift tai oikea nappi siirtää --- */
 const rajaa=(v,a,b)=>Math.max(a,Math.min(b,v)),ptr=new Map();let ele=null,kaksi=null;
 function siirra(dx,dy){const s=2*etaisyys()*Math.tan(FOV/2)/cv.clientHeight,sy=Math.sin(kam.yaw),cy=Math.cos(kam.yaw),e=dy*s/Math.max(.45,Math.sin(kam.pitch));
- const v=st.talo?50+st.porras*W:50;kam.x=rajaa(kam.x-cy*dx*s-sy*e,-v,W+v);kam.z=rajaa(kam.z+sy*dx*s-cy*e,-v,H+v);}
+ const v=st.talo?50+st.porras*(W+150):50;kam.x=rajaa(kam.x-cy*dx*s-sy*e,-v,W+v);kam.z=rajaa(kam.z+sy*dx*s-cy*e,-v,H+v);}
 const zoomaa=f=>{kam.zoom=rajaa(kam.zoom*f,.6,7);pyydaPiirto();};
 const ohi=()=>{if(ele&&ele.t)clearTimeout(ele.t);ele=null;};
 juuri.addEventListener('pointerdown',e=>{if(e.target.closest('.koti-3d-napit'))return;if(e.pointerType==='mouse'&&e.button===1)return;
@@ -6793,7 +6796,7 @@ return{
   if(!gl&&toimii){try{toimii=alusta();}catch(e){toimii=false;}}if(!toimii)return false;
   juuri.hidden=false;const t=String(st.talo);if(!auki){auki=true;tila=t;keskita();kallista();}else if(t!==tila){tila=t;anim=0;keskita();}
   paivitaMerkit();pyydaPiirto();return true;},
- porrasta(){if(!juuri.hidden&&st.talo){anim=0;keskita();pyydaPiirto();}},
+ porrasta(){if(!juuri.hidden&&st.talo){anim=0;laskeSovitus();pyydaPiirto();}},/* oma katselukulma säilyy */
  zoomaa,keskita(){anim=0;keskita();pyydaPiirto();},
  tila:()=>Object.assign({},kam),/* testejä varten */
  pohja
@@ -6811,8 +6814,8 @@ const q=id=>document.getElementById(id);
 const sec=q('koti');if(!sec)return;
 const st={krs:1,nayta:{valot:true,pistorasiat:true,tv:true,kalusteet:true,mitat:false,nimet:false},muokkaa:false,tyokalu:'kaluste',
  nimi:'Huonekalu',muoto:'suora',lev:80,syv:50,halk:80,kulma:0,valittu:null,valittuD:null,dnimi:'',raahattava:null,
- kal:[],devs:[],seq:1,note:'',valikko:false,lomake:false,tasotAuki:false,varit:false,hiekka:false,kolmi:false,talo:false,taydet:false,porras:1};
-try{const v=localStorage.getItem('pulu-koti-3d-porras');if(v!==null&&v>=0&&v<=100)st.porras=v/100;}catch(_){}/* laitekohtainen */
+ kal:[],devs:[],seq:1,note:'',valikko:false,lomake:false,tasotAuki:false,varit:false,hiekka:false,kolmi:false,talo:false,taydet:false,porras:1,vali:0};
+try{for(const k of['porras','vali']){const v=localStorage.getItem('pulu-koti-3d-'+k);if(v!==null&&v>=0&&v<=100)st[k]=v/100;}}catch(_){}/* laitekohtainen */
 let z=1,tx=0,ty=0,base=1,piirretty='';
 const view=q('koti-view'),stage=q('koti-stage'),plan=q('koti-plan'),kalEl=q('koti-kal'),devEl=q('koti-devs');
 
@@ -7425,15 +7428,16 @@ function render(){
  if(!K3.paivita()){st.kolmi=false;st.note='3D ei toimi tällä laitteella (WebGL puuttuu).';q('koti-note').textContent=st.note;}
  const vh=q('koti-vihje');vh.textContent=st.note;vh.hidden=!st.note;
  const kn=q('koti-3d-nappi');kn.textContent=st.kolmi?'2D':'3D';chip(kn,st.kolmi);kn.title=st.kolmi?'Takaisin pohjapiirrokseen':'Näytä koti kolmiulotteisena';
- sec.classList.toggle('koti-kolmi',st.kolmi);view.inert=st.kolmi;chip(q('koti-3d-talo'),st.talo);const ks=q('koti-3d-seinat');chip(ks,st.taydet);ks.hidden=st.talo;q('koti-3d-porras-osa').hidden=!st.talo;q('koti-3d-porras').value=String(Math.round(st.porras*100));zoomNapit();
+ sec.classList.toggle('koti-kolmi',st.kolmi);view.inert=st.kolmi;chip(q('koti-3d-talo'),st.talo);const ks=q('koti-3d-seinat');chip(ks,st.taydet);ks.hidden=st.talo;q('koti-3d-porras-osa').hidden=!st.talo;saatimet3();zoomNapit();
 }
 /* --- 3D (koti3d.js) --- */
+function saatimet3(){for(const k of['porras','vali']){const v=String(Math.round(st[k]*100)),e=q('koti-3d-'+k);if(e.value!==v)e.value=v;q('koti-3d-'+k+'-arvo').textContent=v+' %';}}
 const K3=window.puluKoti3D({P,st,koti:{naytetaan:d=>st.nayta[tyyppiTaso(d.tyyppi)],paalla:onPaalla,merkit:laiteMerkit,napauta:napautaLaite,saada:avaaKirkkaus,
  valo:d=>{if(onMedia(d))return[[120,165,255],.6];const l=liitetty(d)?live(d):null,k=l&&l.kirkkaus;return[valonVari(l),k==null?1:Math.max(.05,Math.min(1,k/100))];}}});
 const OHJE3='Vedä kääntääksesi. Kahdella sormella siirrät ja zoomaat.';
 q('koti-3d-nappi').onclick=()=>{set(st.kolmi?{kolmi:false,note:''}:{kolmi:true,muokkaa:false,valittu:null,valittuD:null,dnimi:'',valikko:false,lomake:false,varit:false,note:OHJE3});if(st.kolmi)setTimeout(()=>{if(st.note===OHJE3)set({note:''});},6000);};
-q('koti-3d-porras').oninput=e=>{st.porras=Number(e.target.value)/100;K3.porrasta();};
-q('koti-3d-porras').onchange=()=>{try{localStorage.setItem('pulu-koti-3d-porras',String(Math.round(st.porras*100)));}catch(_){}};
+for(const k of['porras','vali']){const e=q('koti-3d-'+k);e.oninput=()=>{st[k]=Number(e.value)/100;saatimet3();K3.porrasta();};
+ e.onchange=()=>{try{localStorage.setItem('pulu-koti-3d-'+k,e.value);}catch(_){}};}
 q('koti-3d-talo').onclick=()=>set({talo:!st.talo});q('koti-3d-seinat').onclick=()=>set({taydet:!st.taydet});
 
 window.puluKotiOpen=()=>{requestAnimationFrame(()=>sovita(true));paivitaOikeat();};
