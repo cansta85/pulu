@@ -7805,8 +7805,8 @@ function lasnaOsio(v){
  for(const h of v.henkilot)dl.append(el('dt',h.nimi),el('dd',!h.liitetty?'puhelinta ei ole liitetty':h.kotona?'kotona':h.kotona===false?'poissa':'selvitetään…'));
  if(v.liike&&v.liike.length){const d=el('dd');v.liike.forEach(x=>d.append(el('div',x.paikka+' '+aika(x.aika))));dl.append(el('dt','Viimeisin liike'),d);}
  if(v.merkki&&!v.henkilot.some(h=>h.nimi===v.merkki))dl.append(el('dt','Viimeisin merkki'),el('dd',v.merkki));
- const o=v.ehdotus;if(o)k.append(el('p',aika(o.aika)+' '+(o.laitteet.length?'olisin '+o.toimi+': '+o.laitteet.join(', ')+'.':'ei olisi ollut mitään '+(o.toimi==='sammuttanut'?'sammutettavaa.':'sytytettävää.')),'koti-lasna-ehdotus'));
- k.append(el('p',(v.henkilot.some(h=>!h.liitetty)?'Kotia ei todeta tyhjäksi, ennen kuin kaikkien puhelimet on liitetty. ':'')+(v.ohjaa?'':'Vain seuranta: valoja ei ohjata.'),'koti-tilanne-viesti'));
+ const o=v.ehdotus;if(o&&v.ohjaa&&o.toimi==='sammuttanut')k.append(el('p',aika(o.aika)+' koti jäi tyhjäksi'+(o.laitteet.length?', sammutin: '+o.laitteet.join(', '):', valot olivat jo pois')+'.','koti-lasna-ehdotus'));else if(o)k.append(el('p',aika(o.aika)+' '+(o.laitteet.length?'olisin '+o.toimi+': '+o.laitteet.join(', ')+'.':'ei olisi ollut mitään '+(o.toimi==='sammuttanut'?'sammutettavaa.':'sytytettävää.')),'koti-lasna-ehdotus'));
+ k.append(el('p',(v.henkilot.some(h=>!h.liitetty)?'Kotia ei todeta tyhjäksi, ennen kuin kaikkien puhelimet on liitetty. ':'')+(v.ohjaa?'Kun kaikki ovat poissa, sammutan valot, telkkarit ja tykin.':'Vain seuranta: valoja ei ohjata.'),'koti-tilanne-viesti'));
  e.replaceChildren(el('h3','Kotona'),k);
 }
 const luku=(x,n)=>x.toLocaleString('fi-FI',{minimumFractionDigits:n,maximumFractionDigits:n});
