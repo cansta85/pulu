@@ -2845,7 +2845,7 @@ function puluOldSlotHistory(){
 const PULU_NOHIST_TAG=' • ei historiaan';
 const PULU_NOHIST_RE=/\[[^\[\]\n]*ei historiaan\]\s*$/;
 const PULU_NOHIST_KINDS=new Set(['shop','memory','quick_note','reminder_list','calendar_query','calendar_add','reminder']);
-const PULU_NOHIST_LOCAL_AI=/\((?:kalenteri|muistettava|ostos_lisaa|ostos_ostettu|muisti)[,)]/;
+const PULU_NOHIST_LOCAL_AI=/\((?:koti|kalenteri|muistettava|ostos_lisaa|ostos_ostettu|muisti)[,)]/;
 function puluHistoryFilter(msgs){
  const turns=[];let cur=null;
  for(const m of msgs){if(m.role==='user'&&(!cur||cur.answered)){cur={list:[],answered:false,drop:false};turns.push(cur);}
@@ -3381,6 +3381,10 @@ $('composer').onsubmit=async e=>{
    $('chat-status').textContent=persist()?'':'Vastaus jäi vain välilehden muistiin.';if(spoken)puluSpeak(res);return;}
   puluShopAskQ=null;
  }
+ /* Kodin komennot (valot, telkkarit, kuka on kotona): kotikone tulkitsee, ei koskaan pilveen. */
+ const koti=await puluKoti(text,target);
+ if(koti!=null){slots[target].push({role:'user',content:text},{role:'assistant',content:koti+'\n\n[Kotikomento'+PULU_NOHIST_TAG+']'});answered=true;$('text').value='';
+  $('chat-status').textContent=persist()?'':'Vastaus jäi vain välilehden muistiin.';if(spoken||puluAutoSpeak())puluSpeak(koti);return;}
  const local=await puluLocal(text);
  if(local!=null){
  const nohist=PULU_NOHIST_KINDS.has((puluParse(text)||{}).kind)?PULU_NOHIST_TAG:'';
@@ -3424,6 +3428,29 @@ $('composer').onsubmit=async e=>{
 /* ---- Paikallinen tekoäly (pulu-ai kotiverkossa / Tailscalessa). Osoite ja tunnus vain tässä laitteessa (PULU_LOCAL_ONLY). ---- */
 function puluLocalAiCfg(){try{const c=JSON.parse(PuluStore.getItem('pulu-local-ai-v1')||'{}');return c&&typeof c==='object'?c:{};}catch(_){return {};}}
 let puluLocalAiNote='';
+/* Kodin komennot: vain kodilta kuulostava viesti lähetetään tulkittavaksi. Laitteiden nimet ja säännöt ovat vain kotikoneella (puhe.py).
+   Selvää käskyä ei päästetä pilveen, vaikka kotikone ei vastaisi: pilvi ei voi ohjata kotia. */
+const PULU_KOTI_RE=/valo|lamp|\bled|telkk|televis|teevee|\btv\b|tykki|tyki|projektor|ään(?:i|en|tä|et|envoimakkuus)(?![a-zåäö])|volyy|netflix|youtube|areena|prosent|%|himmen|kirkas|hiljem|hiljenn|kovem|lujem|tauko|tauol|mykis|kotona|^\W*(?:hei )?(?:pulu\W+)?(?:sammuta|sytytä|sulje)(?![a-zåäö])/i;
+/* Selvä käsky: lyhyt, laite ja toimi mainittu (\b ei tunne ä-kirjainta, siksi (?![a-zåäö])). */
+const puluKotiKasky=t=>t.split(/\s+/).length<=10&&/valo|lamp|\bled|telkk|televis|\btv\b|tykki|tykin|ääni|ääntä/i.test(t)&&/(?:^|[^a-zåäö])(?:sammuta|sytytä|himmennä|kirkasta|sulje|pois|päälle|tauolle|hiljemmalle|kovemmalle|mykistä)(?![a-zåäö])|prosent|%/i.test(t);
+let puluKotiKys=null;
+async function puluKoti(text,target){
+ const edellinen=puluKotiKys&&puluKotiKys.slot===target?puluKotiKys.text:null;puluKotiKys=null;
+ if(!edellinen&&!PULU_KOTI_RE.test(text))return null;
+ const c=puluLocalAiCfg();if(!c.url||!c.token||!/^https:\/\//.test(c.url)||text.length>200)return null;
+ const kasky=puluKotiKasky(text)||!!edellinen;
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),kasky?25000:8000);
+ try{
+  const res=await window.puluNativeFetch(c.url.replace(/\/+$/,'')+'/v1/koti',{method:'POST',headers:{'Content-Type':'application/json','X-Pulu-Token':c.token},body:JSON.stringify(edellinen?{text,edellinen}:{text}),signal:ctl.signal,cache:'no-store'});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const r=await res.json();if(!r||r.toiminto!=='koti'||!r.text)return null;
+  if(r.kysymys)puluKotiKys={slot:target,text:(edellinen&&text.split(/\s+/).length<=5?edellinen+' ':'')+text};
+  return String(r.text);
+ }catch(e){
+  if(!puluKotiKasky(text))return null;
+  return e&&e.name==='AbortError'?'Kotikone ei ehtinyt vastata. Tarkista laitteiden tila Koti-näkymästä.':'Kotikoneeseen ei saada yhteyttä, joten en voinut ohjata laitteita.';
+ }finally{clearTimeout(t);}
+}
 const PULU_TAG_RE=/\n\n\[[^\[\]\n]*\]\s*$/;
 async function puluLocalAiForced(text,slot){
  const c=puluLocalAiCfg();
