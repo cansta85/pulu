@@ -633,6 +633,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 <div class="koti-media-risti" role="group" aria-label="Nuolinäppäimet"><button type="button" data-n="ylos" aria-label="Ylös">▲</button><button type="button" data-n="vasen" aria-label="Vasemmalle">◀</button><button type="button" data-n="ok">OK</button><button type="button" data-n="oikea" aria-label="Oikealle">▶</button><button type="button" data-n="alas" aria-label="Alas">▼</button></div>
 <div class="koti-media-rivi"><button type="button" data-n="takaisin">Takaisin</button><button type="button" data-n="koti">Alkuun</button></div>
 <div class="koti-media-rivi" role="group" aria-label="Sovellukset"><button type="button" data-s="youtube">YouTube</button><button type="button" data-s="netflix">Netflix</button><button type="button" data-s="areena">Areena</button></div></div>
+<div id="koti-media-sammutus" hidden><p id="koti-media-sammutus-tila"></p><div class="koti-media-rivi"><button id="koti-media-sammuta" type="button">Sammuta</button></div></div>
 <div id="koti-media-liitos"><p>Liitä kaukosäädin, niin saat myös virran, nuolet ja sovellukset. Televisio näyttää koodin.</p><div class="koti-media-rivi"><button id="koti-media-liita" type="button">Liitä kaukosäädin</button></div><form id="koti-media-koodilomake" class="koti-media-rivi" hidden><input id="koti-media-koodi" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Koodi TV:stä" aria-label="Television näyttämä koodi"><button type="submit">Valmis</button></form></div>
 <p id="koti-media-viesti" class="koti-tilanne-viesti" role="status"></p></dialog>
 </section><!--KOTI-NAKYMA-LOPPU--></main></div><aside id="cal-alert" hidden><strong>Kalenterimuistutus</strong><div id="cal-alert-list" role="status" aria-live="polite"></div><button id="cal-dismiss" type="button">Kuittaa</button></aside>
@@ -6454,6 +6455,8 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti #koti-hohto i.koti-tvhohto{animation:koti-syttyy .35s ease-out,koti-tvelaa 13s ease-in-out .4s infinite}
 @keyframes koti-tvelaa{0%,100%{filter:brightness(1)}9%{filter:brightness(1.25)}14%,22%{filter:brightness(.55)}25%,37%{filter:brightness(1.1) hue-rotate(-20deg)}41%,52%{filter:brightness(.75) hue-rotate(12deg)}55%{filter:brightness(1.3)}68%{filter:brightness(.9)}71%,83%{filter:brightness(.5) hue-rotate(-12deg)}87%{filter:brightness(1.15)}}
 @media(prefers-reduced-motion:reduce){#koti #koti-hohto i.koti-tvhohto{animation:none}}
+#koti-media #koti-media-sammutus{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#koti-media #koti-media-sammutus p{font-size:13px;color:var(--muted)}
 </style>
 <script>
 /* Koti 3D: sama pohja ja sijoittelu kolmiulotteisena (vain katselu ja laitteiden ohjaus; muokkaus tehdään 2D:ssä).
@@ -7150,7 +7153,9 @@ function piirraMedia(){
  q('koti-media-aanirivi').hidden=!(ok&&l.saadettava_aani&&l.aani!=null);
  if(ok&&l.aani!=null&&!aaniVeto){q('koti-media-aani').value=String(l.aani);q('koti-media-aaniarvo').textContent=l.aani+' %';}
  mq('[data-m=mykista]').setAttribute('aria-pressed',String(!!(ok&&l.mykistetty)));
- q('koti-media-kauko').hidden=!kauko;q('koti-media-tvaani').hidden=!q('koti-media-aanirivi').hidden;q('koti-media-liitos').hidden=!(l&&l.kauko&&!l.liitetty);q('koti-media-koodilomake').hidden=!paritus;
+ q('koti-media-kauko').hidden=!kauko;q('koti-media-tvaani').hidden=!q('koti-media-aanirivi').hidden;q('koti-media-liitos').hidden=!(l&&l.kauko&&!l.liitetty);
+ const sm=l&&l.sammutus;q('koti-media-sammutus').hidden=!sm;if(sm){const mi=Math.max(1,Math.ceil((sm.jaljella||0)/60)),k=sm.tila==='katko';q('koti-media-sammuta').textContent=k?'Palauta heti':'Sammuta';
+  q('koti-media-sammutus-tila').textContent=k?'Sammuu. Ohjelman voi lähettää taas noin '+mi+' min päästä.':sm.tila==='tauko'?'Tauolla. Sammutetaan noin '+mi+' min päästä, ellei katselu jatku.':sm.tila==='lepo'?'Katselu loppui. Sammutetaan noin '+mi+' min päästä, ellei uutta ohjelmaa lähetetä.':sm.tila==='katsotaan'?'Sammuu itsestään katselun jälkeen.':'Sammuu itsestään, kun jotain on katsottu.';}q('koti-media-koodilomake').hidden=!paritus;
 }
 const mediaViesti=t=>{q('koti-media-viesti').textContent=t;};
 async function mediaKasky(toiminto,arvo){
@@ -7171,6 +7176,7 @@ mdlg.addEventListener('click',e=>{
  else if(b.dataset.m==='mykista')mediaKasky('mykista',!(l&&l.mykistetty));
 });
 q('koti-media-sulje').onclick=()=>mdlg.close();
+q('koti-media-sammuta').onclick=()=>{const l=mediaLaite();if(l&&l.sammutus)mediaKasky(l.sammutus.tila==='katko'?'palauta':'sammuta');};
 q('koti-media-virta').onclick=()=>{const l=mediaLaite();if(l)mediaKasky('virta',!l.paalla);};
 q('koti-media-aani').oninput=e=>{aaniVeto=true;q('koti-media-aaniarvo').textContent=e.target.value+' %';};
 q('koti-media-aani').onchange=e=>{const a=Number(e.target.value);mediaKasky('aani',a).finally(()=>{aaniVeto=false;piirraMedia();});};
