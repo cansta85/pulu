@@ -6493,10 +6493,12 @@ function luePohja(f,i){
     o.seinat.push(w);}
    else if(c==='#2b2d31'&&v.w>=10)aukko(v,'ovi');
    else if(c==='#7fb8e6')aukko(v,'ikkuna');
-   else if(c==='#b9bdc2'&&v.w===3&&!k)o.ovet.push(v);
+   else if(c==='#b9bdc2'&&v.w===3&&!k)o.ovet.push(Object.assign(v,{sx:parseFloat(e.getAttribute('x1')),sz:parseFloat(e.getAttribute('y1'))}));
    else if(c==='#b9bdc2'&&porras&&v.w===1.5)porras.n++;
    else if(c==='#f2f2f2'&&porras&&v.w===3&&!k)porras.ylos=true;
    else if(c==='#f2f2f2'&&v.w===2)o.kynnykset.push(v);
+  }else if(t==='path'&&e.getAttribute('stroke')==='#b9bdc2'&&o.ovet.length){/* aukeamiskaari alkaa suljetun oven päästä */
+   const p=/^M\s*([\d.]+)[ ,]([\d.]+)\s*A/.exec(e.getAttribute('d')||''),v=o.ovet[o.ovet.length-1];if(p&&v.kx===undefined){v.kx=parseFloat(p[1]);v.kz=parseFloat(p[2]);}
   }}
  s.innerHTML='<svg>'+(f.verhot||'')+'</svg>';for(const e of s.firstChild.children)if(e.tagName.toLowerCase()==='line')o.verhot.push(viiva(e));
  s.innerHTML='<svg>'+(f.nimet||'')+'</svg>';for(const e of s.firstChild.children)if(e.tagName.toLowerCase()==='text'&&e.getAttribute('font-weight')==='700')o.nimet.push({t:e.textContent,x:parseFloat(e.getAttribute('x')),z:parseFloat(e.getAttribute('y'))});
@@ -6582,8 +6584,8 @@ function staattiset(o,i){
   for(const k of o.kaaret){const N=40,R=(k.x1-k.x0)/2,cx=(k.x0+k.x1)/2,y0=212-R;for(let n=0;n<N;n++){const a=k.x0+n*2*R/N,b=a+2*R/N,d=Math.min(Math.abs(a-cx),Math.abs(b-cx)),y=y0+Math.sqrt(Math.max(0,R*R-d*d))*.98;r.laatikko(a,y,k.z0,b+.3,o.kork,k.z1,SEINAT[i],LEIKKAUS,0,true);}}};
  const laatat=(r,puoli)=>{for(const t of o.tasot)if(t.keittio&&t.x0>W/2&&puoli==='E')for(let z=t.z0,n=0;z<t.z1-1;z+=15,n++)for(let y=90,j=0;y<150;y+=15,j++)r.laatikko(t.x1-1,y+.4,z+.4,t.x1,y+14.6,Math.min(t.z1,z+14.6),kerroin(hex('#77716e'),.88+.24*(((n*7+j*5)%9)/9)));};
  const ovet=(r,katto)=>{const OVI=i===2?hex('#9a6238'):i===0?hex('#b5895a'):OVI0;for(const v of o.ovet){const y=Math.min(200,katto);if(v.h)r.laatikko(v.a0,1,v.b-2,v.a1,y,v.b+2,OVI,kerroin(OVI,1.25));else r.laatikko(v.b-2,1,v.a0,v.b+2,y,v.a1,OVI,kerroin(OVI,1.25));}};
- const osa=(nimi,lista,katto,ovilla)=>{const r=Rakentaja(),l=Rakentaja();lista.forEach(w=>seinanOsa(r,l,w,katto));if(ovilla)ovet(r,katto);if(nimi==='sisa')korkeat(r);laatat(r,nimi);m[nimi]=r.d;m[nimi+'-lasi']=l.d;};
- osa('matala',o.seinat,MATALA,true);osa('sisa',o.seinat.filter(w=>!w.puoli),o.kork,true);
+ const osa=(nimi,lista,katto)=>{const r=Rakentaja(),l=Rakentaja();lista.forEach(w=>seinanOsa(r,l,w,katto));if(nimi==='sisa')korkeat(r);laatat(r,nimi);m[nimi]=r.d;m[nimi+'-lasi']=l.d;};
+ osa('matala',o.seinat,MATALA);osa('sisa',o.seinat.filter(w=>!w.puoli),o.kork);
  for(const s of'NSWE'){const l=o.seinat.filter(w=>w.puoli===s);osa(s,l,o.kork);osa(s+'-',l,12);}
  return m;
 }
@@ -6669,7 +6671,7 @@ function kalusteet(o,lista,palaa,tvPaalla,taysi,vain){
   else if(l==='kaarilamppu'){/* jalka oman alueen seinän puolella, kaari huoneeseen päin */const pitka=k.w>=k.h,P1=pitka?a:b,J1=(u0,y0,w0,u1,y1,w1,c1,c2,g)=>pitka?r.laatikko(Math.min(u0,u1),y0,w0,Math.max(u0,u1),y1,w1,c1,c2,g||0,true):r.laatikko(w0,y0,Math.min(u0,u1),w1,y1,Math.max(u0,u1),c1,c2,g||0,true),ui=1;for(let i=0;i<10;i++){const q1=16*Math.sqrt(1-Math.pow((i+.5)/5-1,2));J1(P1-34+i*3.2,0,-q1,P1-34+(i+1)*3.2,3,q1,v,vaalea);}
    const N1=120;for(let i=0;i<N1;i++){const t=i/N1*Math.PI*.86,T=(i+1)/N1*Math.PI*.86,u=P1-18-(1-Math.cos(t))*(P1-14),U=P1-18-(1-Math.cos(T))*(P1-14),y0=3+Math.sin(t)*(h-3),y1=3+Math.sin(T)*(h-3);J1(Math.min(u,U)-.9,Math.min(y0,y1),-.9,Math.max(u,U)+.9,Math.max(y0,y1)+1.2,.9,v);if(i===N1-1){const pa=palaa.find(d=>Math.hypot(d.x-cx,d.y-cz)<P1+20);r.paikka(cx+(pitka?U:0),cz+(pitka?0:U),0,y);r.lierio(15,y1-14,6,y1+2,v,vaalea);r.laatikko(-9,y1-14.5,-9,9,y1-14,9,pa?hex('#ffe9b8'):hex('#c9c6be'),null,pa?2:0,true);}}}
   else if(l==='string'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,syv,L}=suunnattu(s);for(const u of[-lev,lev-.8]){for(const w of[0,2*syv-1])L(u,0,w,u+.8,h,w+1,METALLI);for(let i=0;i<=8;i++)L(u,i*h/8.2,0,u+.8,i*h/8.2+.7,2*syv,METALLI);}for(let j=0;j<3;j++){const y1=h*(.02+.44*j);L(-lev+.8,y1,.5,lev-.8,y1+2,2*syv-.5,v,vaalea);for(let i=0;i<5;i++){const u=-lev+5+i*(2*lev-10)/5;L(u,y1+2,syv-3,u+7,y1+4.2+(i+j)%2*1.6,syv+3,hex(['#5a5f4a','#6b6257','#4c5358'][(i+j)%3]));L(u+2,y1+4,syv-1.2,u+4.6,y1+7,syv+1.2,hex('#6a6f58'));}}}
-  else if(l==='kaihdin'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,L}=suunnattu(s);L(-lev,h-3,0,lev,h,4,vaalea);const n=Math.floor(h/3.4);for(let i=0;i<n;i++)L(-lev,i*3.4,1,lev,i*3.4+2.5,1.8+(i%2)*.3,kerroin(v,.94+.06*(i%3)));}
+  else if(l==='kaihdin'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,L}=suunnattu(s);L(-lev,h-3,0,lev,h,4,vaalea);const n=Math.floor(h/3.4),ylos=vipu('k:'+k.id);if(ylos)for(let i=0;i<8;i++)L(-lev,h-15+i*1.5,1,lev,h-14+i*1.5,3,kerroin(v,.92+.08*(i%2)));else for(let i=0;i<n;i++)L(-lev,i*3.4,1,lev,i*3.4+2.5,1.8+(i%2)*.3,kerroin(v,.94+.06*(i%3)));}
   else if(l==='ilmastointi'){const s=selka(o,k,[0,1,2,3]),{lev,syv,L}=suunnattu(s);L(-lev,3,0,lev,h,2*syv,v,vaalea);L(-lev*.62,7,2*syv,lev*.62,h-3,2*syv+1,hex('#17181b'));L(-lev*.5,h-14,2*syv+1,lev*.5,h-13.2,2*syv+1.3,hex('#6fa8ff'),null,2);for(let i=0;i<4;i++)L(-lev*.8,h,4+i*4,lev*.8,h+.4,6+i*4,tumma);}
   else if(l==='riippu'&&/varjostin/i.test(k.nimi)){const pa=palaa.find(d=>Math.hypot(d.x-cx,d.y-cz)<50),f=pa?.5+.5*koti.valo(pa)[1]:1,c1=pa?kerroin(hex('#fff2d6'),f):v;for(let i=0;i<48;i++)r.paikka(cx,cz,i*7.5,y).laatikko(a-.8,0,-a*.068,a,h,a*.068,i%2?c1:kerroin(c1,.88),null,pa?2:0,true);r.paikka(cx,cz,0,y).lierio(a*.98,.4,a*.98,.8,pa?hex('#ffffff'):vaalea).laatikko(-.5,h*.4,-.5,.5,o.kork-lattiasta(k),.5,hex('#e8e8e6'));}
   else if(l==='pinta'){r.taso(-a,-b,a,b,h,v);for(let i=0;i<24;i++){const x=(((i*.618)%1)*2-1)*a*.92,z=(((i*.755+.2)%1)*2-1)*b*.92,q1=2+(i%4)*1.6;r.taso(Math.max(-a,x-q1),Math.max(-b,z-q1*.7),Math.min(a,x+q1),Math.min(b,z+q1*.7),h+.05,kerroin(hex('#8d8a80'),.95+.1*(i%2)));}}
@@ -6691,7 +6693,7 @@ function kalusteet(o,lista,palaa,tvPaalla,taysi,vain){
   else if(l==='jakkara'){const R=Math.min(a,b);r.lierio(R,h-4,R*.95,h,v,vaalea);for(let i=0;i<4;i++)r.paikka(cx,cz,45+i*90,y).laatikko(R*.75,0,-1,R*.75+2,h-4,1,METALLI);r.paikka(cx,cz,0,y).lierio(R*.8,12,R*.8,13.5,METALLI);}
   else if(l==='sammutin'){const R=Math.min(a,b);r.lierio(R,0,R,h*.76,v,vaalea);r.lierio(R,h*.76,R*.3,h*.88,v);r.laatikko(-2,h*.88,-2,2,h,2,TUMMA).laatikko(-1.5,h*.94,-2,R+3,h*.98,2,TUMMA);}
   else if(l==='pyyhe'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,L}=suunnattu(s);L(-lev,h,0,lev,h+5,2,hex('#8a5f3c'));L(-lev+1,h*.12,2,-1,h,5,v,vaalea);L(1,0,2,lev-1,h,6,kerroin(v,.86),vaalea);}
-  else if(l==='verho'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,syv,L}=suunnattu(s),n=Math.max(4,Math.round(2*lev/6)),h=Math.min(korkeus(k),o.kork-4);L(-lev-3,h,syv-1,lev+3,h+2,syv+1,METALLI);for(let i=0;i<n;i++)L(-lev+i*2*lev/n,2,syv+(i%2?-2:-.6),-lev+(i+1)*2*lev/n,h,syv+(i%2?.6:2),v,i%2?tumma:v);}
+  else if(l==='verho'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,syv,L}=suunnattu(s),n=Math.max(4,Math.round(2*lev/6)),h=Math.min(korkeus(k),o.kork-4);L(-lev-3,h,syv-1,lev+3,h+2,syv+1,METALLI);const kasa=vipu('k:'+k.id),F=f=>!kasa?f:2*lev<90?f*.34:f<.5?f*.26:1-(1-f)*.26,D=kasa?3:0;for(let i=0;i<n;i++){const f0=F(i/n),f1=kasa&&i+1===n/2?F(i/n)+.26/n:F((i+1)/n);if(f1-f0>.3)continue;L(-lev+f0*2*lev,2,syv+(i%2?-2:-.6)-D,-lev+f1*2*lev,h,syv+(i%2?.6:2)+D*(i%3)/2,v,i%2?tumma:v);}}
   else if(l==='taulu'&&/tyhjä/i.test(k.nimi)){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,L}=suunnattu(s);L(-lev,0,0,lev,5,3,v,vaalea);L(-lev,h-5,0,lev,h,3,v,vaalea);L(-lev,5,0,-lev+5,h-5,3,v);L(lev-5,5,0,lev,h-5,3,v);}
   else if(l==='taulu'&&/metsä/i.test(k.nimi)){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,L}=suunnattu(s),W1=lev-5,H1=h-10;L(-lev,0,0,lev,h,3,v,vaalea);const N1=22;for(let i=0;i<N1;i++)for(let j=0;j<10;j++){const u=(i+.5)/N1*2-1,y1=(j+.5)/10,q1=Math.exp(-((u-.15)*(u-.15)*3.2+(y1-.45)*(y1-.45)*3)),c1=[.10+.56*q1,.095+.44*q1,.085+.30*q1];L(-W1+i*2*W1/N1,5+j*H1/10,3,-W1+(i+1)*2*W1/N1+.05,5+(j+1)*H1/10+.05,3.3,c1,c1);}
    const R0=hex('#17140f');for(let i=0;i<17;i++){const u=-W1+((i*.618+.05)%1)*2*W1,w=1+((i*7)%4)*.8,k1=((i*5)%7-3)*1.1;let x=u;for(let j=0;j<8;j++){const X=x+k1*(.4+j*.12);if(Math.abs(X)<W1-3)L(X-w*(1-j*.07),5+j*H1/8,3.3,X+w*(1-j*.07),5+(j+1)*H1/8+.3,3.6,R0);x=X;if(j>3&&i%2){const b1=(i%4<2?1:-1)*(6+j*2.5);if(Math.abs(X+b1)<W1-2)L(Math.min(X,X+b1),5+(j+.6)*H1/8,3.3,Math.max(X,X+b1),6.2+(j+.6)*H1/8,3.5,R0);}}}
@@ -6824,8 +6826,16 @@ function sumenna(a,n){const b=new Float32Array(a.length);for(const[dx,dz]of[[1,G
 const nakyvyydet=new Map();let kalLaskuri=0;
 /* v: kerroksen tiedot, kun huonekalujen varjot lattialle halutaan mukaan: säde lampusta (korkeus y) lattiaan osuu kalusteeseen,
    jos se kulkee sen yläpintaa matalammalla. Kaluste, jossa lamppu itse on, ei varjosta. */
+const vipu=a=>!!(st.tilat&&st.tilat[a]),esteMuisti=[];
+function esteet(i){
+ const o=pohja(i),a=o.ovet.map((d,n)=>d.kx!==undefined&&vipu('o:'+i+':'+n)?1:0).join('')+'/'+o.verhot.map((w,n)=>st.nayta.kalusteet&&!vipu('v:'+i+':'+n)?1:0).join('');
+ if(esteMuisti[i]&&esteMuisti[i].a===a)return esteMuisti[i];const e=Uint8Array.from(o.este),viiva=(x0,z0,x1,z1)=>{const vaaka=x1-x0>z1-z0;for(let q1=vaaka?x0:z0;q1<=(vaaka?x1:z1);q1+=SOLU/2)for(const d of[-SOLU/2,SOLU/2]){const x=Math.floor((vaaka?q1:x0+d)/SOLU),z=Math.floor((vaaka?z0+d:q1)/SOLU);if(x>=0&&z>=0&&x<GW&&z<GH)e[z*GW+x]=1;}};
+ o.ovet.forEach((d,n)=>{if(d.kx!==undefined&&vipu('o:'+i+':'+n))viiva(Math.min(d.sx,d.kx),Math.min(d.sz,d.kz),Math.max(d.sx,d.kx),Math.max(d.sz,d.kz));});
+ o.verhot.forEach((w,n)=>{if(st.nayta.kalusteet&&!vipu('v:'+i+':'+n))w.h?viiva(w.a0,w.b,w.a1,w.b):viiva(w.b,w.a0,w.b,w.a1);});
+ return esteMuisti[i]={a,e};
+}
 function nakyvyys(i,x,z,sade,v,y){
- const avain=[i,x,z,sade,v?v.kalNro+'/'+y:''].join();let m=nakyvyydet.get(avain);if(m)return m;const este=pohja(i).este;
+ const E1=esteet(i),avain=[i,E1.a,x,z,sade,v?v.kalNro+'/'+y:''].join();let m=nakyvyydet.get(avain);if(m)return m;const este=E1.e;
  let lx=Math.max(0,Math.min(GW-1,Math.floor(x/SOLU))),lz=Math.max(0,Math.min(GH-1,Math.floor(z/SOLU)));
  if(este[lz*GW+lx]){let pd=1e9,p=null;for(let a=-8;a<=8;a++)for(let b=-8;b<=8;b++){const X=lx+a,Z=lz+b,d=a*a+b*b;if(X>=0&&Z>=0&&X<GW&&Z<GH&&!este[Z*GW+X]&&d<pd){pd=d;p=[X,Z];}}if(p)[lx,lz]=p;}
  m=new Float32Array(GW*GH);const R=sade/SOLU,oma=v?v.hid[lz*GW+lx]:0;
@@ -6843,7 +6853,7 @@ function paivitaKerros(i){
  if(!v.m){v.m={};const s=staattiset(o,i);for(const k in s)v.m[k]=puskuri(s[k]);}
  const kalut=st.nayta.kalusteet?st.kal.filter(k=>k.krs===i):[],tvt=st.nayta.tv?st.devs.filter(d=>d.krs===i&&d.tyyppi==='tv'):[],devs=st.devs.filter(d=>d.krs===i&&koti.naytetaan(d)),taysi=st.taydet&&!st.talo;
  const pa=devs.filter(d=>d.tyyppi==='valo'&&koti.paalla(d)).map(d=>[d.id,d.x,d.y,d.tyyppi,...koti.valo(d),laiteY1(d,o.kork)]);
- const avain=JSON.stringify([kalut,tvt.map(d=>[d.id,d.x,d.y,d.nimi,koti.paalla(d),koti.toistaa(d)]),devs.map(d=>[d.x,d.y,d.nimi,koti.paalla(d)&&koti.valo(d)[1]]),st.nayta.kalusteet,taysi,st.talo,kalut.map(k=>naytto(k)&&koneella(k,i)?1:0).join(''),kalut.some(k=>laji(k)==='kello')?Math.floor(Date.now()/300000):0]);
+ const avain=JSON.stringify([kalut,tvt.map(d=>[d.id,d.x,d.y,d.nimi,koti.paalla(d),koti.toistaa(d)]),devs.map(d=>[d.x,d.y,d.nimi,koti.paalla(d)&&koti.valo(d)[1]]),st.nayta.kalusteet,taysi,st.talo,kalut.map(k=>naytto(k)&&koneella(k,i)?1:0).join(''),kalut.some(k=>laji(k)==='kello')?Math.floor(Date.now()/300000):0,Object.keys(st.tilat||{}).filter(a=>st.tilat[a]).sort()]);
  if(avain!==v.kalAvain){v.kalAvain=avain;
   const tvPa=new Map(),omat=[];v.telkkarit=[];
   const liita=(d,k)=>{if(!koti.paalla(d))return;const t={x:d.x,y:laiteY1(d,o.kork),z:d.y,nx:0,nz:0,toistaa:koti.toistaa(d)};
@@ -6856,7 +6866,16 @@ function paivitaKerros(i){
   for(const k of kalut)if(naytto(k)&&koneella(k,i))tvPa.set(k.id,2);
   const kaikki=kalut.filter(k=>taysi||!seinalla(k)).concat(omat),valot=devs.filter(d=>d.tyyppi==='valo'&&koti.paalla(d)),seinilla=x=>kalusteet(o,kaikki,valot,tvPa,taysi,kaikki.filter(k=>(taysi?ulkoseina(k):'')===x)),{r,paikat:pk}=seinilla('');
   v.seinilla=v.seinilla||{};for(const x of'NSWE')v.seinilla[x]=puskuri(taysi?seinilla(x).r.d:[],v.seinilla[x]);/* seinälle kiinnitetyt näkyvät vain korkeiden seinien kanssa */void(0);
-  if(st.nayta.kalusteet)for(const w of o.verhot){const y=taysi?o.kork-(i===0?4:15):MATALA,c=hex(i===0?'#8a867f':'#c98a72');for(let a=w.a0;a<w.a1-1;a+=8){const e=(Math.round((a-w.a0)/8)%2)*3-1.5,b=Math.min(w.a1,a+8);if(w.h)r.laatikko(a,2,w.b+e-1.5,b,y,w.b+e+1.5,c,kerroin(c,1.1));else r.laatikko(w.b+e-1.5,2,a,w.b+e+1.5,y,b,c,kerroin(c,1.1));}}
+  /* ovet ja verhot: napautus vaihtaa tilan. kohteet = napautettavat laatikot kerroksen omassa koordinaatistossa */
+  v.kohteet=[];const oviY=Math.min(taysi?200:MATALA,o.kork-4),OV=i===2?hex('#9a6238'):i===0?hex('#b5895a'):OVI0;
+  o.ovet.forEach((d,n)=>{let[x0,z0,x1,z1]=d.h?[d.a0,d.b,d.a1,d.b]:[d.b,d.a0,d.b,d.a1];const kiinni=d.kx!==undefined&&vipu('o:'+i+':'+n);if(kiinni){x0=Math.min(d.sx,d.kx);x1=Math.max(d.sx,d.kx);z0=Math.min(d.sz,d.kz);z1=Math.max(d.sz,d.kz);}
+   const vaaka=x1-x0>z1-z0,B=vaaka?[x0,z0-2,x1,z1+2]:[x0-2,z0,x1+2,z1];r.laatikko(B[0],1,B[1],B[2],oviY,B[3],OV,kerroin(OV,1.25));
+   /* kahva saranasta kauempana */const px=kiinni?d.kx:vaaka?(Math.abs(d.sx-x0)<1?x1:x0):x0,pz=kiinni?d.kz:vaaka?z0:(Math.abs(d.sz-z0)<1?z1:z0),hx=px+(d.sx-px)*.1,hz=pz+(d.sz-pz)*.1;if(d.kx!==undefined)r.laatikko(hx-(vaaka?4:4),96,hz-4,hx+4,98,hz+4,hex('#b9bcc0'));
+   if(d.kx!==undefined)v.kohteet.push({avain:'o:'+i+':'+n,laji:'ovi',b:[B[0]-2,0,B[1]-2,B[2]+2,oviY,B[3]+2]});});
+  for(const k of kaikki)if(['verho','kaihdin'].includes(laji(k))){const u=ulottuma3(k),y0=lattiasta(k);v.kohteet.push({avain:'k:'+k.id,laji:laji(k),b:[u[0]-2,y0,u[1]-2,u[2]+2,y0+korkeus(k),u[3]+2]});}
+  if(st.nayta.kalusteet)for(const[nro,w0]of o.verhot.entries()){const y=taysi?o.kork-(i===0?4:15):MATALA,c=hex(i===0?'#8a867f':'#c98a72'),av='v:'+i+':'+nro,kasa=vipu(av),lahi=w0.a0<(w0.h?W:H)-w0.a1,pit=(w0.a1-w0.a0)*.2,w=kasa?Object.assign({},w0,lahi?{a1:w0.a0+pit}:{a0:w0.a1-pit}):w0,JA=kasa?3:8;
+   v.kohteet.push({avain:av,laji:'verho',b:w.h?[w.a0-2,0,w.b-6,w.a1+2,y,w.b+6]:[w.b-6,0,w.a0-2,w.b+6,y,w.a1+2]});
+   for(let a=w.a0;a<w.a1-1;a+=JA){const e=(Math.round((a-w.a0)/JA)%2)*(kasa?6:3)-(kasa?3:1.5),b=Math.min(w.a1,a+JA);if(w.h)r.laatikko(a,2,w.b+e-1.5,b,y,w.b+e+1.5,c,kerroin(c,1.1));else r.laatikko(w.b+e-1.5,2,a,w.b+e+1.5,y,b,c,kerroin(c,1.1));}}
   /* kattovalaisin: paneeli merkin yläpuolella */
   for(const d of devs)if(d.tyyppi==='valo'&&!st.talo&&/katto|katon/i.test(d.nimi)){const y=laiteY(d,o.kork)+12;r.laatikko(d.x-30,y,d.y-30,d.x+30,y+4,d.y+30,hex('#d5d7da'),null,0);r.laatikko(d.x-27,y-.5,d.y-27,d.x+27,y,d.y+27,koti.paalla(d)?kerroin(hex('#fff6dc'),.45+.55*koti.valo(d)[1]):hex('#8d9096'),null,koti.paalla(d)?2:0,true);}
   if(taysi){const t=tykki(i);if(t&&st.nayta.tv)r.laatikko(t.x-13,o.kork-40,t.y-16,t.x+13,o.kork-29,t.y+16,hex('#d6d7d9'),hex('#e6e7e8'),0,true).laatikko(t.x-13.6,o.kork-38,t.y-13,t.x-13,o.kork-31,t.y-3,TUMMA).laatikko(t.x-1.5,o.kork-29,t.y-1.5,t.x+1.5,o.kork,t.y+1.5,TUMMA);}
@@ -6979,8 +6998,15 @@ juuri.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set
  if(!ele||ele.id!==e.pointerId)return;if(!ele.liikkui){if(Math.abs(e.clientX-ele.sx)+Math.abs(e.clientY-ele.sy)<=8)return;ele.liikkui=true;clearTimeout(ele.t);}
  const dx=e.clientX-ele.x,dy=e.clientY-ele.y;ele.x=e.clientX;ele.y=e.clientY;
  if(ele.siirto)siirra(dx,dy);else{kam.yaw-=dx*.008;kam.pitch=rajaa(kam.pitch+dy*.006,.2,1.55);}pyydaPiirto();});
+/* napautuksen säde kerrosten ovi- ja verholaatikoihin: lähin osuma */
+function osuma(cx,cy){
+ const R=cv.getBoundingClientRect(),nx=(cx-R.left)/R.width*2-1,ny=1-(cy-R.top)/R.height*2,t1=Math.tan(FOV/2),a=R.width/R.height,sy=Math.sin(kam.yaw),cw=Math.cos(kam.yaw),sp=Math.sin(kam.pitch),cp=Math.cos(kam.pitch),D=etaisyys();
+ const b=[sy*cp,sp,cw*cp],u=[-sy*sp,cp,-cw*sp],r=[cw,0,-sy],e=[kam.x+b[0]*D,kam.y+b[1]*D,kam.z+b[2]*D],d=[0,1,2].map(j=>-b[j]+r[j]*nx*t1*a+u[j]*ny*t1);let paras=null,pt=1e9;
+ for(const i of kerrokset()){const v=verkot[i],s=siirto(i);if(!v||!v.kohteet)continue;for(const k of v.kohteet){let t0=0,T=1e9;for(let j=0;j<3;j++){const lo=k.b[j]+s[j],hi=k.b[j+3]+s[j];if(Math.abs(d[j])<1e-9){if(e[j]<lo||e[j]>hi){T=-1;break;}continue;}const p=(lo-e[j])/d[j],q1=(hi-e[j])/d[j];t0=Math.max(t0,Math.min(p,q1));T=Math.min(T,Math.max(p,q1));}if(T>=t0&&t0<pt){pt=t0;paras=k;}}}
+ return paras;
+}
 const loppu=e=>{if(!ptr.delete(e.pointerId))return;if(kaksi){if(ptr.size<2)kaksi=null;ohi();return;}const g=ele;ohi();
- if(!g||g.id!==e.pointerId||g.liikkui||e.type==='pointercancel'||!g.kohde)return;const d=st.devs.find(x=>x.id===g.kohde.dataset.dev);if(d){if(g.oikea)koti.saada(d);else koti.napauta(d);}};
+ if(!g||g.id!==e.pointerId||g.liikkui||e.type==='pointercancel')return;if(!g.kohde){if(!g.oikea){const k=osuma(e.clientX,e.clientY);if(k)koti.vaihda(k.avain,k.laji);}return;}const d=st.devs.find(x=>x.id===g.kohde.dataset.dev);if(d){if(g.oikea)koti.saada(d);else koti.napauta(d);}};
 juuri.addEventListener('pointerup',loppu);juuri.addEventListener('pointercancel',loppu);
 juuri.addEventListener('contextmenu',e=>e.preventDefault());
 juuri.addEventListener('wheel',e=>{e.preventDefault();zoomaa(Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0015)));},{passive:false});
@@ -7023,7 +7049,7 @@ const q=id=>document.getElementById(id);
 const sec=q('koti');if(!sec)return;
 const st={krs:1,nayta:{valot:true,pistorasiat:true,tv:true,kalusteet:true,mitat:false,nimet:false},muokkaa:false,tyokalu:'kaluste',
  nimi:'Huonekalu',muoto:'suora',lev:80,syv:50,halk:80,kulma:0,valittu:null,valittuD:null,dnimi:'',raahattava:null,
- kal:[],devs:[],seq:1,note:'',valikko:false,lomake:false,tasotAuki:false,varit:false,hiekka:false,kolmi:false,talo:false,taydet:false,porras:1,vali:0};
+ kal:[],devs:[],seq:1,note:'',valikko:false,lomake:false,tasotAuki:false,varit:false,hiekka:false,kolmi:false,talo:false,taydet:false,porras:1,vali:0,tilat:{}};
 try{for(const k of['porras','vali']){const v=localStorage.getItem('pulu-koti-3d-'+k);if(v!==null&&v>=0&&v<=100)st[k]=v/100;}}catch(_){}/* laitekohtainen */
 let z=1,tx=0,ty=0,base=1,piirretty='';
 const view=q('koti-view'),stage=q('koti-stage'),plan=q('koti-plan'),kalEl=q('koti-kal'),devEl=q('koti-devs');
@@ -7045,20 +7071,20 @@ function lueDok(d){
  const yht=yhteinen(d),o=paik&&yht?((Number(yht.t)||0)>=(Number(paik.t)||0)?yht:paik):(yht||paik);
  if(!o)return false;
  if(o===yht&&o!==paik&&(!paik||JSON.stringify(paik)!==JSON.stringify(yht)))try{PuluStore.setItem(d.key,JSON.stringify(yht));}catch(_){}/* paikallinen kopio = näkyvä */
- d.t=Number(o.t)||0;d.data={kal:o.kal,devs:o.devs,seq:seqOf(o)};
+ d.t=Number(o.t)||0;d.data={kal:o.kal,devs:o.devs,seq:seqOf(o),tilat:o.tilat&&typeof o.tilat==='object'&&!Array.isArray(o.tilat)?o.tilat:{}};
  if(o===paik&&(!yht||(Number(yht.t)||0)<d.t))ajastaLahetys(d);/* tämän laitteen tieto on uudempi: yhteiseen */
  return true;
 }
 /* Näytettävä sijoittelu tilaan st. */
-function naytaDok(){const d=nyk(),o=d.data||{kal:[],devs:[],seq:1};st.kal=o.kal;st.devs=o.devs;st.seq=o.seq;}
+function naytaDok(){const d=nyk(),o=d.data||{kal:[],devs:[],seq:1};st.kal=o.kal;st.devs=o.devs;st.seq=o.seq;st.tilat=o.tilat||{};/* 3D:n suljetut ovet ja kasaan vedetyt verhot */}
 function lue(){lueDok(DOK.oikea);lueDok(DOK.hiekka);naytaDok();return!!nyk().data;}
 function tallennaDok(d,o){
  d.t=Math.max(Date.now(),d.t+1);/* aina uudempi kuin versio, jonka päälle muutos tehtiin (myös jos toisen laitteen kello edellä) */
- d.data={kal:o.kal,devs:o.devs,seq:o.seq};
- try{PuluStore.setItem(d.key,JSON.stringify({t:d.t,seq:o.seq,kal:o.kal,devs:o.devs}));}catch(_){}
+ d.data={kal:o.kal,devs:o.devs,seq:o.seq,tilat:o.tilat||{}};
+ try{PuluStore.setItem(d.key,JSON.stringify({t:d.t,seq:o.seq,kal:o.kal,devs:o.devs,tilat:d.data.tilat}));}catch(_){}
  ajastaLahetys(d);
 }
-function tallenna(){tallennaDok(nyk(),{kal:st.kal,devs:st.devs,seq:st.seq});}
+function tallenna(){tallennaDok(nyk(),{kal:st.kal,devs:st.devs,seq:st.seq,tilat:st.tilat});}
 function ajastaLahetys(d,viive){clearTimeout(d.ajastin);d.ajastin=setTimeout(()=>laheta(d),viive||700);}
 function laheta(d){
  if(d.estetty||typeof serverCall!=='function'||typeof PULU_SHARED==='undefined'||!d.data)return;
@@ -7066,7 +7092,7 @@ function laheta(d){
  if(st.raahattava){ajastaLahetys(d);return;}
  const yht=yhteinen(d);
  if(yht&&(Number(yht.t)||0)>d.t){if(window.puluKotiRemote)window.puluKotiRemote();return;}
- const doc={t:d.t,seq:d.data.seq,kal:d.data.kal,devs:d.data.devs},teksti=JSON.stringify(doc);
+ const doc={t:d.t,seq:d.data.seq,kal:d.data.kal,devs:d.data.devs,tilat:d.data.tilat||{}},teksti=JSON.stringify(doc);
  if(yht&&JSON.stringify(yht)===teksti)return;
  serverCall('saveShared',{[d.tied]:doc}).then(stamp=>{PULU_SHARED.stamp=stamp;PULU_SHARED.files[d.tied]=JSON.parse(teksti);})
   .catch(e=>{const v=String(e&&e.message||e);
@@ -7090,12 +7116,12 @@ function hiekkaAlusta(){
 }
 function hiekkaKayttoon(){
  if(!confirm('Otetaanko hiekkalaatikon sijoittelu käyttöön? Oikea sijoittelu korvataan kaikilta käyttäjiltä.'))return;
- const o=kopio(DOK.hiekka.data||{kal:st.kal,devs:st.devs,seq:st.seq});o.seq=Math.max(o.seq,(DOK.oikea.data&&DOK.oikea.data.seq)||1);
+ const o=kopio(DOK.hiekka.data||{kal:st.kal,devs:st.devs,seq:st.seq,tilat:st.tilat});o.seq=Math.max(o.seq,(DOK.oikea.data&&DOK.oikea.data.seq)||1);
  tallennaDok(DOK.oikea,o);st.hiekka=false;naytaDok();
  set({valittu:null,valittuD:null,valikko:false,lomake:false,muokkaa:false,note:'Hiekkalaatikon sijoittelu on nyt käytössä.'});
 }
 function set(p){
- const muutos=!!(p.kal||p.devs);
+ const muutos=!!(p.kal||p.devs||p.tilat);
  Object.assign(st,p);if(p.muokkaa)st.kolmi=false;/* muokkaus tehdään aina 2D:ssä */
  if(muutos&&!st.raahattava)tallenna();
  render();
@@ -7649,16 +7675,17 @@ function render(){
 }
 /* --- 3D (koti3d.js) --- */
 function saatimet3(){for(const k of['porras','vali']){const v=String(Math.round(st[k]*100)),e=q('koti-3d-'+k);if(e.value!==v)e.value=v;q('koti-3d-'+k+'-arvo').textContent=v+' %';}}
-const K3=window.puluKoti3D({P,st,koti:{naytetaan:d=>st.nayta[tyyppiTaso(d.tyyppi)],paalla:onPaalla,teho:d=>{const l=liitetty(d)?live(d):null;return l&&l.teho!=null?l.teho:null;},toistaa:d=>{const l=liitetty(d)?live(d):null;return!l||l.tila!=='tauko';},merkit:laiteMerkit,napauta:napautaLaite,saada:avaaKirkkaus,
+const K3=window.puluKoti3D({P,st,koti:{vaihda:(avain,laji)=>{const t=Object.assign({},st.tilat),on=!t[avain];if(on)t[avain]=1;else delete t[avain];
+ set({tilat:t,note:laji==='ovi'?(on?'Ovi suljettu.':'Ovi avattu.'):laji==='kaihdin'?(on?'Kaihdin nostettu.':'Kaihdin laskettu.'):on?'Verho koottu reunaan.':'Verho vedetty eteen.'});},naytetaan:d=>st.nayta[tyyppiTaso(d.tyyppi)],paalla:onPaalla,teho:d=>{const l=liitetty(d)?live(d):null;return l&&l.teho!=null?l.teho:null;},toistaa:d=>{const l=liitetty(d)?live(d):null;return!l||l.tila!=='tauko';},merkit:laiteMerkit,napauta:napautaLaite,saada:avaaKirkkaus,
  valo:d=>{if(onMedia(d))return[[120,165,255],.6];const l=liitetty(d)?live(d):null,k=l&&l.kirkkaus;return[valonVari(l),k==null?1:Math.max(.05,Math.min(1,k/100))];}}});
-const OHJE3='Vedä kääntääksesi. Kahdella sormella siirrät ja zoomaat.';
+const OHJE3='Vedä kääntääksesi, kahdella sormella siirrät ja zoomaat. Napauta ovea tai verhoa.';
 q('koti-3d-nappi').onclick=()=>{set(st.kolmi?{kolmi:false,note:''}:{kolmi:true,muokkaa:false,valittu:null,valittuD:null,dnimi:'',valikko:false,lomake:false,varit:false,note:OHJE3});if(st.kolmi)setTimeout(()=>{if(st.note===OHJE3)set({note:''});},6000);};
 for(const k of['porras','vali']){const e=q('koti-3d-'+k);e.oninput=()=>{st[k]=Number(e.value)/100;saatimet3();K3.porrasta();};
  e.onchange=()=>{try{localStorage.setItem('pulu-koti-3d-'+k,e.value);}catch(_){}};}
 q('koti-3d-talo').onclick=()=>set({talo:!st.talo});q('koti-3d-seinat').onclick=()=>set({taydet:!st.taydet});
 
 window.puluKotiOpen=()=>{requestAnimationFrame(()=>sovita(true));paivitaOikeat();};
-window.puluKotiRemote=()=>{if(st.raahattava)return false;DOK.oikea.estetty=DOK.hiekka.estetty=false;const ennen=JSON.stringify([st.kal,st.devs]);lue();const muuttui=ennen!==JSON.stringify([st.kal,st.devs]);if(muuttui){if(st.valittu&&!valittuK())st.valittu=null;if(st.valittuD&&!valittuD())st.valittuD=null;render();}return muuttui;};
+window.puluKotiRemote=()=>{if(st.raahattava)return false;DOK.oikea.estetty=DOK.hiekka.estetty=false;const ennen=JSON.stringify([st.kal,st.devs,st.tilat]);lue();const muuttui=ennen!==JSON.stringify([st.kal,st.devs,st.tilat]);if(muuttui){if(st.valittu&&!valittuK())st.valittu=null;if(st.valittuD&&!valittuD())st.valittuD=null;render();}return muuttui;};
 lue();render();
 if(!sec.hidden)sovita(false);
 }
