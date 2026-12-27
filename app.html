@@ -3431,9 +3431,9 @@ function puluLocalAiCfg(){try{const c=JSON.parse(PuluStore.getItem('pulu-local-a
 let puluLocalAiNote='';
 /* Kodin komennot: vain kodilta kuulostava viesti lähetetään tulkittavaksi. Laitteiden nimet ja säännöt ovat vain kotikoneella (puhe.py).
    Selvää käskyä ei päästetä pilveen, vaikka kotikone ei vastaisi: pilvi ei voi ohjata kotia. */
-const PULU_KOTI_RE=/valo|lamp|\bled|telkk|televis|teevee|\btv\b|tykki|tyki|projektor|ään(?:i|en|tä|et|envoimakkuus)(?![a-zåäö])|volyy|netflix|youtube|areena|prosent|%|himmen|kirkas|hiljem|hiljenn|kovem|lujem|tauko|tauol|mykis|kotona|^\W*(?:hei )?(?:pulu\W+)?(?:sammuta|sytytä|sulje)(?![a-zåäö])/i;
+const PULU_KOTI_RE=/valo|lamp|\bled|telkk|televis|teevee|\btv\b|tykki|tyki|projektor|ään(?:i|en|tä|et|envoimakkuus)(?![a-zåäö])|volyy|netflix|youtube|areena|prosent|%|himmen|kirkas|hiljem|hiljenn|kovem|lujem|tauko|tauol|mykis|kotona|^\W*(?:hei )?(?:pulu\W+)?(?:sammuta|sytytä|sulje)(?![a-zåäö])|(?:^|[^a-zåäö])(?:(?:tieto|peli|pöytä|työ)?kone(?:et|en|tta|ita|ella|illa|iden)?|vaio|pc)(?![a-zåäö])|läppäri/i;
 /* Selvä käsky: lyhyt, laite ja toimi mainittu (\b ei tunne ä-kirjainta, siksi (?![a-zåäö])). */
-const puluKotiKasky=t=>t.split(/\s+/).length<=10&&/valo|lamp|\bled|telkk|televis|\btv\b|tykki|tykin|ääni|ääntä/i.test(t)&&/(?:^|[^a-zåäö])(?:sammuta|sytytä|himmennä|kirkasta|sulje|pois|päälle|tauolle|hiljemmalle|kovemmalle|mykistä)(?![a-zåäö])|prosent|%/i.test(t);
+const puluKotiKasky=t=>t.split(/\s+/).length<=10&&(/^\W*(?:hei )?(?:pulu\W+)?(?:käynnistä|herätä|sammuta)(?![a-zåäö]).*(?:kone(?:et|en)?|läppäri|vaio|pc)(?![a-zåäö])/i.test(t)||/valo|lamp|\bled|telkk|televis|\btv\b|tykki|tykin|ääni|ääntä/i.test(t)&&/(?:^|[^a-zåäö])(?:sammuta|sytytä|himmennä|kirkasta|sulje|pois|päälle|tauolle|hiljemmalle|kovemmalle|mykistä)(?![a-zåäö])|prosent|%/i.test(t));
 let puluKotiKys=null;
 async function puluKoti(text,target){
  const edellinen=puluKotiKys&&puluKotiKys.slot===target?puluKotiKys.text:null;puluKotiKys=null;
