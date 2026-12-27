@@ -7133,6 +7133,8 @@ function kallista(){
 }
 let auki=false,tila='';
 return{
+ /* pohja vaihtui: kaikki siitä lasketut tiedot uusiksi */
+ uusiPohja(){pohjat.length=0;esteMuisti.length=0;nakyvyydet.clear();verkot=P.kerrokset.map(()=>null);if(!juuri.hidden)pyydaPiirto();},
  /* kutsutaan jokaisesta render():stä; palauttaa false, jos WebGL ei toimi */
  paivita(){
   if(!st.kolmi){if(auki){auki=false;anim=0;juuri.hidden=true;}return true;}
@@ -7165,7 +7167,7 @@ const view=q('koti-view'),stage=q('koti-stage'),plan=q('koti-plan'),kalEl=q('kot
 /* --- tallennus --- */
 /* Kaksi sijoittelua, molemmat yhteisiä kaikille käyttäjille (Driven data/yhteiset, saveShared):
    oikea = koti_sijoittelu.json, hiekkalaatikko = koti_hiekkalaatikko.json (kokeiluja varten, ei koske oikeaa).
-   PuluStoreen (käyttäjän oma tila) jää paikallinen kopio kummastakin. Uusin kokonaisuus voittaa (aikaleima t). */
+   PuluStoreen (käyttäjän oma tila) jää paikallinen kopio kummastakin. Muutokset yhdistetään, ks. yhdista(). */
 const DOK={
  oikea:{key:KEY,tied:'koti_sijoittelu.json',nimi:'Koti',t:0,ajastin:0,estetty:false,data:null},
  hiekka:{key:'pulu-koti-hiekka-v1',tied:'koti_hiekkalaatikko.json',nimi:'Hiekkalaatikko',t:0,ajastin:0,estetty:false,data:null}};
@@ -7173,14 +7175,44 @@ const nyk=()=>DOK[st.hiekka?'hiekka':'oikea'];
 const kelpo=o=>o&&typeof o==='object'&&Array.isArray(o.kal)&&Array.isArray(o.devs)?o:null;
 const yhteinen=d=>typeof PULU_SHARED!=='undefined'&&PULU_SHARED.files?kelpo(PULU_SHARED.files[d.tied]):null;
 const seqOf=o=>Math.max(Number(o.seq)||1,o.kal.concat(o.devs).reduce((m,x)=>Math.max(m,parseInt(String(x.id).slice(1),10)||0),0)+1);
-/* Lukee dokumentin d (paikallinen vs. yhteinen, uudempi voittaa) kohteeseen d.data. */
-function lueDok(d){
+/* Muutosten yhdistäminen: laite ei saa korvata toisen muutoksia vanhentuneella kokonaisuudella (27.12.2026 verhon napautus palautti vanhan
+   sijoittelun). perus = viimeisin muualta saatu tai lähetetty versio, oma = tällä laitteella tehdyt, vielä lähettämättömät muutokset sen päällä.
+   Molemmat vain tässä laitteessa (localStorage). */
+const luettu=(d,nimi)=>{if(d[nimi]===undefined){try{d[nimi]=kelpo(JSON.parse(localStorage.getItem(d.key+'-'+nimi)||'null'));}catch(_){d[nimi]=null;}}return d[nimi];};
+const merkitse=(d,nimi,o)=>{d[nimi]=o;try{if(o)localStorage.setItem(d.key+'-'+nimi,JSON.stringify(o));else localStorage.removeItem(d.key+'-'+nimi);}
+ catch(_){try{for(const n of['perus','oma'])localStorage.removeItem(d.key+'-'+n);}catch(_){}}};/* tila täynnä: pari pidetään vain muistissa, ei vanhentunutta vertailuversiota levyllä */
+const aika=o=>o&&Number(o.t)||0,tilatO=o=>o.tilat&&typeof o.tilat==='object'&&!Array.isArray(o.tilat)?o.tilat:{};
+const av=x=>x&&typeof x==='object'&&!Array.isArray(x)?JSON.stringify(Object.entries(x).sort((p,r)=>p[0]<r[0]?-1:1)):JSON.stringify(x);/* kenttien järjestys ei vaikuta */
+const samat=(p,r)=>av(tilatO(p))===av(tilatO(r))&&['kal','devs'].every(k=>p[k].length===r[k].length&&p[k].every((x,i)=>av(x)===av(r[k][i])));
+/* Kolmisuuntainen yhdistys kohde ja kenttä kerrallaan: omat muutokset (per → oma) muualta tulleen version päälle. */
+function yhdista(per,oma,yht){
+ let seq=Math.max(seqOf(per),seqOf(oma),seqOf(yht));
+ const lista=k=>{const P=new Map(per[k].map(x=>[x.id,x])),O=new Map(oma[k].map(x=>[x.id,x])),Y=new Set(yht[k].map(x=>x.id)),r=[],lisa=[];
+  for(const y of yht[k]){const p=P.get(y.id),o=O.get(y.id);
+   if(!o){if(!p||av(p)!==av(y))r.push(y);continue;}/* poistettu täällä: pois, ellei sitä muutettu muualla */
+   if(!p){r.push(y);if(av(o)!==av(y))lisa.push(Object.assign({},o,{id:k[0]+seq++}));continue;}/* sama uusi tunnus kahdella laitteella: molemmat jäävät */
+   const u=Object.assign({},y);for(const a of new Set(Object.keys(p).concat(Object.keys(o))))if(av(p[a])!==av(o[a])){if(o[a]===undefined)delete u[a];else u[a]=o[a];}
+   r.push(u);}
+  for(const o of oma[k])if(!Y.has(o.id)){const p=P.get(o.id);if(!p||av(p)!==av(o))r.push(o);}/* poistettu muualla: pois, ellei sitä muutettu täällä */
+  return r.concat(lisa);};
+ const kal=lista('kal'),devs=lista('devs'),tilat=Object.assign({},tilatO(yht)),pt=tilatO(per),ot=tilatO(oma);
+ for(const a of new Set(Object.keys(pt).concat(Object.keys(ot))))if(pt[a]!==ot[a]){if(ot[a]===undefined)delete tilat[a];else tilat[a]=ot[a];}
+ return{t:Math.max(Date.now(),aika(oma)+1,aika(yht)+1),seq,kal,devs,tilat};
+}
+/* Lukee dokumentin d kohteeseen d.data: uusin tunnettu versio ja sen päällä tämän laitteen lähettämättömät muutokset.
+   tuore = yhteinen haettiin juuri palvelimelta: se on pohja kellonajoista riippumatta. */
+function lueDok(d,tuore){
  let paik=null;try{paik=kelpo(JSON.parse(PuluStore.getItem(d.key)||'null'));}catch(_){}
- const yht=yhteinen(d),o=paik&&yht?((Number(yht.t)||0)>=(Number(paik.t)||0)?yht:paik):(yht||paik);
- if(!o)return false;
- if(o===yht&&o!==paik&&(!paik||JSON.stringify(paik)!==JSON.stringify(yht)))try{PuluStore.setItem(d.key,JSON.stringify(yht));}catch(_){}/* paikallinen kopio = näkyvä */
- d.t=Number(o.t)||0;d.data={kal:o.kal,devs:o.devs,seq:seqOf(o),tilat:o.tilat&&typeof o.tilat==='object'&&!Array.isArray(o.tilat)?o.tilat:{}};
- if(o===paik&&(!yht||(Number(yht.t)||0)<d.t))ajastaLahetys(d);/* tämän laitteen tieto on uudempi: yhteiseen */
+ const yht=yhteinen(d),oma=luettu(d,'oma');let per=luettu(d,'perus');
+ const uusin=tuore&&yht?yht:(oma?[per,yht]:[per,yht,paik]).reduce((p,r)=>r&&(!p||aika(r)>aika(p)||aika(r)===aika(p)&&r===yht)?r:p,null);
+ if(!uusin&&!oma)return false;
+ let o=uusin;
+ if(oma){per=per||{t:0,kal:[],devs:[],tilat:{}};o=oma;
+  if(uusin&&uusin!==per&&(tuore||aika(uusin)>aika(per))){if(!samat(uusin,per)){o=yhdista(per,oma,uusin);merkitse(d,'oma',o);}merkitse(d,'perus',uusin);}}
+ else if(uusin!==per)merkitse(d,'perus',uusin);
+ if(!paik||aika(paik)!==aika(o)||!samat(paik,o))try{PuluStore.setItem(d.key,JSON.stringify(o));}catch(_){}/* paikallinen kopio = näkyvä */
+ d.t=aika(o);d.data=kopio({kal:o.kal,devs:o.devs,seq:seqOf(o),tilat:tilatO(o)});/* kopio: näkymän muokkaus ei saa muuttaa vertailuversiota */
+ if(!tuore&&(oma||!yht))ajastaLahetys(d);
  return true;
 }
 /* Näytettävä sijoittelu tilaan st. */
@@ -7189,23 +7221,35 @@ function lue(){lueDok(DOK.oikea);lueDok(DOK.hiekka);naytaDok();return!!nyk().dat
 function tallennaDok(d,o){
  d.t=Math.max(Date.now(),d.t+1);/* aina uudempi kuin versio, jonka päälle muutos tehtiin (myös jos toisen laitteen kello edellä) */
  d.data={kal:o.kal,devs:o.devs,seq:o.seq,tilat:o.tilat||{}};
- try{PuluStore.setItem(d.key,JSON.stringify({t:d.t,seq:o.seq,kal:o.kal,devs:o.devs,tilat:d.data.tilat}));}catch(_){}
+ const doc=kopio({t:d.t,seq:o.seq,kal:o.kal,devs:o.devs,tilat:d.data.tilat});merkitse(d,'oma',doc);
+ try{PuluStore.setItem(d.key,JSON.stringify(doc));}catch(_){}
  ajastaLahetys(d);
 }
 function tallenna(){tallennaDok(nyk(),{kal:st.kal,devs:st.devs,seq:st.seq,tilat:st.tilat});}
 function ajastaLahetys(d,viive){clearTimeout(d.ajastin);d.ajastin=setTimeout(()=>laheta(d),viive||700);}
-function laheta(d){
+/* Lähetys: ensin tuore yhteinen versio, sitten omat muutokset sen päälle, lopuksi tallennus. */
+async function laheta(d){
  if(d.estetty||typeof serverCall!=='function'||typeof PULU_SHARED==='undefined'||!d.data)return;
  if(typeof puluHasServer!=='undefined'&&!puluHasServer)return;
- if(st.raahattava){ajastaLahetys(d);return;}
- const yht=yhteinen(d);
- if(yht&&(Number(yht.t)||0)>d.t){if(window.puluKotiRemote)window.puluKotiRemote();return;}
- const doc={t:d.t,seq:d.data.seq,kal:d.data.kal,devs:d.data.devs,tilat:d.data.tilat||{}},teksti=JSON.stringify(doc);
- if(yht&&JSON.stringify(yht)===teksti)return;
- serverCall('saveShared',{[d.tied]:doc}).then(stamp=>{PULU_SHARED.stamp=stamp;PULU_SHARED.files[d.tied]=JSON.parse(teksti);})
-  .catch(e=>{const v=String(e&&e.message||e);
-   if(/Tuntematon tiedosto/.test(v)){d.estetty=true;set({note:d.nimi+' tallentuu toistaiseksi vain sinulle: yhteinen tallennus vaatii Koodi.openai.gs-päivityksen.'});}
-   else ajastaLahetys(d,15000);});
+ if(st.raahattava||d.lahetys){ajastaLahetys(d);return;}
+ d.lahetys=true;
+ try{
+  const g=await serverCall('getShared');if(!g||!g.files)throw new Error('yhteisiä tietoja ei saatu');
+  if(st.raahattava){ajastaLahetys(d);return;}
+  const tuore=kelpo(g.files[d.tied]),ennen=JSON.stringify([d.data.kal,d.data.devs,d.data.tilat]);if(tuore)PULU_SHARED.files[d.tied]=tuore;
+  lueDok(d,true);
+  if(d===nyk()&&JSON.stringify([d.data.kal,d.data.devs,d.data.tilat])!==ennen){naytaDok();if(st.valittu&&!valittuK())st.valittu=null;if(st.valittuD&&!valittuD())st.valittuD=null;render();}
+  if(yhteinen(d)&&!luettu(d,'oma'))return;/* ei omia muutoksia */
+  const doc=kopio({t:d.t,seq:d.data.seq,kal:d.data.kal,devs:d.data.devs,tilat:d.data.tilat||{}});
+  if(!yhteinen(d)||!samat(doc,yhteinen(d))){
+   const leima=await serverCall('saveShared',{[d.tied]:doc});if(g.stamp===PULU_SHARED.stamp)PULU_SHARED.stamp=leima;/* muuten muiden tiedostojen muutokset haetaan tavallisessa tarkistuksessa */
+   PULU_SHARED.files[d.tied]=kopio(doc);}
+  merkitse(d,'perus',kopio(yhteinen(d)));
+  const oma=luettu(d,'oma');if(oma&&aika(oma)===doc.t)merkitse(d,'oma',null);else if(oma)ajastaLahetys(d);/* muokattu lähetyksen aikana */
+ }catch(e){const v=String(e&&e.message||e);
+  if(/Tuntematon tiedosto/.test(v)){d.estetty=true;set({note:d.nimi+' tallentuu toistaiseksi vain sinulle: yhteinen tallennus vaatii Koodi.openai.gs-päivityksen.'});}
+  else ajastaLahetys(d,15000);
+ }finally{d.lahetys=false;}
 }
 const kopio=o=>JSON.parse(JSON.stringify(o));
 /* Hiekkalaatikko: oma sijoittelu kokeiluihin. Ensimmäisellä kerralla (ja Aloita alusta) kopio oikeasta. */
@@ -7795,6 +7839,10 @@ for(const k of['porras','vali']){const e=q('koti-3d-'+k);e.oninput=()=>{st[k]=Nu
 q('koti-3d-talo').onclick=()=>set({talo:!st.talo});q('koti-3d-seinat').onclick=()=>set({taydet:!st.taydet});
 
 window.puluKotiOpen=()=>{requestAnimationFrame(()=>sovita(true));paivitaOikeat();};
+/* testejä varten: sama tallennus kuin käyttöliittymässä */
+window.__kotiTesti={tila:(avain,arvo)=>{const t=Object.assign({},st.tilat);if(arvo)t[avain]=arvo;else delete t[avain];set({tilat:t});},muuta:f=>{const o=kopio({kal:st.kal,devs:st.devs,seq:st.seq});f(o);set(o);}};
+/* Uusi pohjapiirros käyttöön ilman uudelleenkäynnistystä. */
+window.puluKotiPohja=p=>{if(p.W!==W||p.H!==H||p.kerrokset.length!==P.kerrokset.length)return false;P.kerrokset=p.kerrokset;piirretty='';K3.uusiPohja();render();return true;};
 window.puluKotiRemote=()=>{if(st.raahattava)return false;DOK.oikea.estetty=DOK.hiekka.estetty=false;const ennen=JSON.stringify([st.kal,st.devs,st.tilat]);lue();const muuttui=ennen!==JSON.stringify([st.kal,st.devs,st.tilat]);if(muuttui){if(st.valittu&&!valittuK())st.valittu=null;if(st.valittuD&&!valittuD())st.valittuD=null;render();}return muuttui;};
 lue();render();
 if(!sec.hidden)sovita(false);
@@ -7813,8 +7861,10 @@ if(kelpaa(window.PULU_KOTI_POHJA)){kaynnista(window.PULU_KOTI_POHJA);return;}
 let P=null;try{P=JSON.parse(localStorage.getItem(VALIMUISTI)||'null');}catch(_){}
 if(kelpaa(P)){
  kaynnista(P);
- const avaa=window.puluKotiOpen;let haettu=false;
- window.puluKotiOpen=()=>{avaa();if(!haettu){haettu=true;hae().catch(()=>{});}};/* päivitetty pohja seuraavalla käynnistyksellä */
+ /* Muuttunut pohja vaihtuu heti. Haetaan Kotia avattaessa (enintään 10 min välein) ja myös silloin, kun Pulu aukeaa suoraan Kotiin. */
+ const avaa=window.puluKotiOpen;let haettu=0,nyky=JSON.stringify(P);
+ const tuore=()=>{if(haettu&&Date.now()-haettu<600000)return;haettu=Date.now();hae().then(p=>{const t=JSON.stringify(p);if(t!==nyky&&window.puluKotiPohja(p))nyky=t;}).catch(()=>{haettu=0;});};
+ window.puluKotiOpen=()=>{avaa();tuore();};if(!document.getElementById('koti').hidden)tuore();
  return;
 }
 const viesti=t=>{const n=document.getElementById('koti-note');if(n)n.textContent=t;};
