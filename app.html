@@ -6654,7 +6654,7 @@ function takaovi(r,d,kiinni,Y,LA){
  for(const[u0,y0,u1,y1]of[[7.8,91,L1-8.8,93.6],[7.8,193.4,L1-8.8,196],[7.8,93,10.2,194],[L1-11.2,93,L1-8.8,194]])O(u0,y0,u1,y1,4.4,5.4,VA);
  O(L1-6.5,103,L1-2,108,4.4,5.2,hex('#6f7377'));O(L1-6,95,L1-2.4,99,4.4,5.2,hex('#a9acb0'));O(L1-13.5,96.4,L1-3,98,7,8.4,hex('#b9bcc0'));O(L1-4.8,96.4,L1-3.4,98,5,8,hex('#b9bcc0'));
 }
-const omatIkkunat=(o,i)=>i!==1?[]:[['N',{korot:[73,206],jako:.715,venttiili:true}],['S',{korot:[68,203],jako:.5,alhaalla:true}]].flatMap(([s,t])=>{const w=o.seinat.find(w=>w.puoli===s),x=w&&w.aukot.find(x=>x.tyyppi==='ikkuna');return x?[Object.assign(x,t,{seina:s})]:[];});/* 1. kerros: olohuone ja keittiö */
+const omatIkkunat=(o,i)=>(i===1?[['N',{korot:[73,206],jako:.715,venttiili:true}],['S',{korot:[68,203],jako:.5,alhaalla:true}]]:i===2?[['N',{korot:[70,194],jako:.715,venttiili:true}],['S',{korot:[70,194],jako:.5}]]:[]).flatMap(([s,t])=>{const w=o.seinat.find(w=>w.puoli===s),x=w&&w.aukot.find(x=>x.tyyppi==='ikkuna');return x?[Object.assign(x,t,{seina:s})]:[];});/* 1. kerros: olohuone ja keittiö; 2. kerros: samat tyypit, alareuna 70 (leikkauspiirustus) */
 function staattiset(o,i){
  const PUU=PUUT[i]||PUUT[0];o.seinat.forEach(w=>{w.vari=SEINAT[i]||SEINAT[0];w.ikkuna=i===0?[132,186]:null;});const OMAT=omatIkkunat(o,i);
  const m={},perus=Rakentaja(),reika=i>0?o.portaat.find(p=>!p.ylos):null,nousee=o.portaat.find(p=>p.ylos),kellarista=i===1&&nousee&&pohja(0).portaat.find(p=>p.ylos),kuilu=kellarista?{x0:nousee.x0+1,x1:kellarista.x1,z0:nousee.z0+3,z1:nousee.z1-1,n:kellarista.n}:null;
