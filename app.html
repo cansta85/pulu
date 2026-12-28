@@ -613,6 +613,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 <dialog id="koti-tilanne" class="koti-tilanne" aria-labelledby="koti-tilanne-ots"><div class="koti-tilanne-yla"><h2 id="koti-tilanne-ots">Tilanne</h2><button id="koti-tilanne-paivita" type="button">Päivitä</button><button id="koti-tilanne-sulje" type="button" aria-label="Sulje">✕</button></div>
 <div id="koti-tilanne-lasna"></div>
 <div id="koti-tilanne-valot"></div>
+<div id="koti-tilanne-valoloki"></div>
 <div id="koti-tilanne-media"></div>
 <div id="koti-tilanne-koneet"></div>
 <div id="koti-tilanne-kulutus"></div>
@@ -6408,6 +6409,12 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti-tilanne-valot dt{color:var(--text);overflow-wrap:anywhere}
 #koti-tilanne-valot dl{grid-template-columns:minmax(0,1fr) max-content}
 #koti-tilanne-valot .koti-tila{font-weight:500}
+#koti-tilanne .koti-valoloki{list-style:none;margin:8px 0 0;padding:0}
+#koti-tilanne .koti-valoloki li{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:0 12px;padding:4px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#koti-tilanne .koti-valoloki time,#koti-tilanne .koti-valoloki-kesto{color:var(--muted)}#koti-tilanne .koti-valoloki-kesto[data-palaa]{color:var(--text);font-weight:600}
+#koti-tilanne .koti-valoloki small{display:block;color:var(--muted);font-size:12px}
+#koti-tilanne .koti-valoloki .koti-valoloki-paiva{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-weight:600}
+#koti-tilanne-valoloki button{margin-top:10px;width:100%}#koti-tilanne-valoloki .koti-tilanne-viesti{margin-top:10px}
 /* mittaavan rasian teho merkin alla */
 #koti .koti-laite[data-teho]::after{content:attr(data-teho);position:absolute;top:100%;left:50%;transform:translate(-50%,2px);padding:1px 5px;border-radius:7px;background:rgba(20,21,23,.85);color:#fff;font-size:11px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none}
 /* valot kuin oikeat: päällä hehkuu ja valaisee ympäristönsä, pois on tumma; pistorasia ei hohda */
@@ -8587,6 +8594,22 @@ function valotOsio(v){
   k.append(dl);for(const x of v.virheet||[])k.append(el('p','⚠ '+x,'koti-tilanne-viesti'));}
  e.replaceChildren(el('h3','Valot ja pistorasiat'),k);
 }
+/* loki sytytetyistä valoista: tänään ensin, muut päivät napista. Vanha palvelu tai pois käytöstä oleva loki ei näy lainkaan. */
+let loki=null,lokiKaikki=false,lokiHaettu=0;const LAHTEET={pulu:'Pulusta',automaatio:'automaatio'};
+function lokiOsio(){
+ const e=q('koti-tilanne-valoloki');if(!loki||!loki.kaytossa){e.replaceChildren();return;}
+ const k=el('article',null,'koti-palvelin'),y=el('div',null,'koti-palvelin-yla'),pv=iso=>{const d=new Date(iso);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();},nyt=pv(Date.now()),r=(loki.rivit||[]).filter(x=>!isNaN(new Date(x.syttyi))),tanaan=r.filter(x=>pv(x.syttyi)===nyt);
+ y.append(el('h4',tanaan.length?'Tänään '+tanaan.length+(tanaan.length===1?' sytytys':' sytytystä'):'Tänään ei sytytyksiä'));k.append(y);
+ const nayta=lokiKaikki?r:tanaan.slice(0,6),ol=el('ol',null,'koti-valoloki');let edel=nyt;
+ for(const x of nayta){const p=pv(x.syttyi);if(p!==edel){edel=p;const d=new Date(p),ero=Math.round((nyt-p)/864e5);ol.append(el('li',ero===1?'Eilen':d.toLocaleDateString('fi-FI',{weekday:'short',day:'numeric',month:'numeric'}),'koti-valoloki-paiva'));}
+  const min=Math.round((new Date(x.sammui||Date.now())-new Date(x.syttyi))/6e4),kesti=min<1?'alle min':min<60?min+' min':Math.floor(min/60)+' h'+(min%60?' '+min%60+' min':''),li=el('li'),n=el('span',x.nimi),lahde=x.lahde==='automaatio'&&x.toimi?'automaatio: '+x.toimi:LAHTEET[x.lahde]||'';if(lahde)n.append(el('small',lahde));
+  const t=el('span',x.sammui?(x.arvio?'n. ':'')+kesti:'palaa · '+kesti,'koti-valoloki-kesto');if(!x.sammui)t.dataset.palaa='1';li.append(el('time',klo(new Date(x.syttyi))),n,t);ol.append(li);}
+ if(nayta.length)k.append(ol);
+ if(r.length>Math.min(6,tanaan.length)||lokiKaikki){const b=el('button',lokiKaikki?'Näytä vähemmän':'Näytä kaikki ('+r.length+')');b.type='button';b.onclick=()=>{lokiKaikki=!lokiKaikki;lokiOsio();const u=e.querySelector('button');if(u)u.focus();};k.append(b);}
+ k.append(el('p',(loki.alku?'Loki alkoi '+aika(loki.alku)+', s':'S')+'äilyy '+loki.paivat+' päivää.'+(loki.liikevalot?'':' Liikkeestä syttyvät valot eivät ole mukana.'),'koti-tilanne-viesti'));
+ e.replaceChildren(el('h3','Sytytetyt valot'),k);
+}
+async function haeLoki(){lokiHaettu=Date.now();try{const r=await puluLocalAiPost('/v1/valoloki',{},8000);loki=r&&Array.isArray(r.rivit)?r:null;}catch(e){if(/HTTP 404/.test(String(e&&e.message||e)))loki=null;}lokiOsio();}
 async function paivita(){
  if(kesken)return;kesken=true;if(!tieto)viesti.textContent='Haetaan tietoja kotikoneelta…';
  try{
@@ -8599,8 +8622,8 @@ async function paivita(){
   viesti.textContent=syy+(tieto?' Näkyvissä tiedot klo '+klo(new Date(tieto.paivitetty))+'.':'');dlg.classList.toggle('koti-vanha',!!tieto);
  }finally{kesken=false;}
 }
-nappi.onclick=()=>{if(dlg.open)return;dlg.showModal();paivita();clearInterval(ajastin);ajastin=setInterval(()=>{if(!document.hidden)paivita();},VALI);};
-q('koti-tilanne-paivita').onclick=paivita;
+nappi.onclick=()=>{if(dlg.open)return;lokiKaikki=false;dlg.showModal();haeLoki();paivita();clearInterval(ajastin);ajastin=setInterval(()=>{if(document.hidden)return;paivita();if(loki&&Date.now()-lokiHaettu>55000)haeLoki();},VALI);};
+q('koti-tilanne-paivita').onclick=()=>{haeLoki();paivita();};
 q('koti-tilanne-sulje').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();});/* napautus ikkunan ulkopuolelle */
 dlg.addEventListener('close',()=>{clearInterval(ajastin);ajastin=0;});
