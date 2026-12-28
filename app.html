@@ -6625,7 +6625,7 @@ function ikkuna3(r,x,katto,LA,etela){
   kehys=(u0,y0,u1,y1,t,z0,z1,c)=>{B(u0,y0,u1,y0+t,z0,z1,c);B(u0,y1-t,u1,y1,z0,z1,c);B(u0,y0+t,u0+t,y1-t,z0,z1,c);B(u1-t,y0+t,u1,y1-t,z0,z1,c);},[K0,K1]=x.korot;
  kehys(0,K0,P1,K1,7,12,22.4,VA);B(-1.5,K0-2,P1+1.5,K0+3,18,23.4,VA);B(J-3,K0+7,J+3,K1-7,12,20.5,VA);
  kehys(7,K0+7,J-3,K1-7,4.5,13,18.6,VB);kehys(J+3,K0+7,P1-7,K1-7,5,13,20.2,VB);
- for(const[u0,u1]of[[11.5,J-7.5],[J+8,P1-12]]){if(x.alhaalla){for(let y=K0+12;y<K1-13;y+=3.3)B(u0+.6,y,u1-.6,y+.45,11.6,14,hex('#dfe4e8'));for(const u of[u0+5,u1-6])B(u,K0+12,u+.4,K1-12,13.8,14.1,hex('#cfd4d8'));}else for(let i=0;i<4;i++)B(u0,K1-18+i*1.6,u1,K1-17+i*1.6,12.5,15.5,i%2?hex('#8d949b'):hex('#a7adb3'));}
+ for(const[u0,u1]of[[11.5,J-7.5],[J+8,P1-12]]){if(x.alhaalla||x.saleet){for(let y=K0+12;y<K1-13;y+=3.3)B(u0+.6,y,u1-.6,y+.45,11.6,14,hex('#dfe4e8'));for(const u of[u0+5,u1-6])B(u,K0+12,u+.4,K1-12,13.8,14.1,hex('#cfd4d8'));}else for(let i=0;i<4;i++)B(u0,K1-18+i*1.6,u1,K1-17+i*1.6,12.5,15.5,i%2?hex('#8d949b'):hex('#a7adb3'));}
  if(x.venttiili){B(P1*.4,K1-4.6,P1*.63,K1-2.4,22.4,23,VC);for(let i=0;i<11;i++)B(P1*.408+i*P1*.0203,K1-4.1,P1*.408+i*P1*.0203+1.7,K1-2.9,23,23.2,hex('#2b2d30'));}
  const yk=(K0+K1)/2+4,k0=x.alhaalla?J-4.8:J+4.2;B(k0,yk,k0+2,yk+4,20.2,21.4,hex('#cfd0ce'));B(k0+.4,yk+1.2,k0+(x.alhaalla?-8:8.8),yk+2.6,21.4,22.6,hex('#dadbd8'));if(x.alhaalla){B(k0-7.6,yk+1.2,k0+1.4,yk+2.6,21.4,22.6,hex('#dadbd8'));B(J+3.6,yk+18,J+5.4,yk+28,20.4,22,hex('#e6e6e2'));}
 }
@@ -6638,7 +6638,7 @@ function patteri3(r,o,p,katto){
  for(let i=0;i<n;i++){const u=-lev+i*o1;L(u+o1*.2,2.5,D-1.2,u+o1*.8,h-2.5,D-.2,V,kerroin(V,1.1));L(u+o1*.06,2.5,D-1.2,u+o1*.2,h-2.5,D-.75,kerroin(V,.9));}
  for(let i=0;i<Math.floor(lev/2);i++)L(-lev+1.5+i*4,h,2.6,-lev+4+i*4,h+.12,D-2.6,kerroin(V,.55));for(const u of[-lev,lev-.8])L(u,0,1.5,u+.8,h,D-1,kerroin(V,.98));
  /* samalla seinällä lähellä pään vieressä olevat putket: lähempi haara ylös, kauempi alas */
- const PU=hex('#e9e6dc'),omat=o.putket.map(q=>{const d=vaaka?q.x-cx:q.z-cz,u=s==='S'||s==='W'?-d:d,w=s==='N'?q.z-p.z0:s==='S'?p.z1-q.z:s==='W'?q.x-p.x0:p.x1-q.x;return{q,u,w,et:Math.abs(u)-lev};}).filter(a=>a.et>0&&a.et<70&&a.w>-6&&a.w<20).sort((a,b)=>a.et-b.et);
+ const PU=hex('#e9e6dc'),omat=o.putket.map(q=>{const d=vaaka?q.x-cx:q.z-cz,u=s==='S'||s==='W'?-d:d,w=s==='N'?q.z-p.z0:s==='S'?p.z1-q.z:s==='W'?q.x-p.x0:p.x1-q.x;return{q,u,w,et:Math.abs(u)-lev};}).filter(a=>a.et>0&&a.et<110&&a.w>-6&&a.w<20).sort((a,b)=>a.et-b.et);
  const O=omat.length&&omat[0].u<0?-1:1;L(Math.min(lev*O,(lev+7)*O),h-7,D*.35,Math.max(lev*O,(lev+7)*O),h-3.6,D*.35+3.4,hex('#c9c7bf'));L(Math.min((lev+3)*O,(lev+7)*O),h-8,D*.35-.8,Math.max((lev+3)*O,(lev+7)*O),h-2.6,D*.35+7,hex('#e9e8e4'));
  omat.forEach((a,i)=>{const y=i%2?5:h-5.3,R=1.35,ylin=a.q.ylos?o.kork:y0+y+R,Y=Math.min(ylin,katto);r.paikka(a.q.x,a.q.z,0,0);r.lierio(R,LA,R,Y,PU,kerroin(PU,1.1));r.lierio(R+1.6,LA,R+1.4,LA+.8,kerroin(PU,1.1));if(a.q.ylos)for(const f of[.36,.93])if(o.kork*f<katto)r.lierio(R+.5,o.kork*f,R+.5,o.kork*f+1.6,kerroin(PU,.8));r.nolla();
   L(Math.min(lev*O,a.u),y-1.15,a.w-1.15,Math.max(lev*O,a.u),y+1.15,a.w+1.15,PU);L(a.u-1.9,y-1.9,a.w-1.9,a.u+1.9,y+1.9,a.w+1.9,kerroin(PU,.85));});
@@ -6654,7 +6654,7 @@ function takaovi(r,d,kiinni,Y,LA){
  for(const[u0,y0,u1,y1]of[[7.8,91,L1-8.8,93.6],[7.8,193.4,L1-8.8,196],[7.8,93,10.2,194],[L1-11.2,93,L1-8.8,194]])O(u0,y0,u1,y1,4.4,5.4,VA);
  O(L1-6.5,103,L1-2,108,4.4,5.2,hex('#6f7377'));O(L1-6,95,L1-2.4,99,4.4,5.2,hex('#a9acb0'));O(L1-13.5,96.4,L1-3,98,7,8.4,hex('#b9bcc0'));O(L1-4.8,96.4,L1-3.4,98,5,8,hex('#b9bcc0'));
 }
-const omatIkkunat=(o,i)=>(i===1?[['N',{korot:[73,206],jako:.715,venttiili:true}],['S',{korot:[68,203],jako:.5,alhaalla:true}]]:i===2?[['N',{korot:[70,194],jako:.715,venttiili:true}],['S',{korot:[70,194],jako:.5}]]:[]).flatMap(([s,t])=>{const w=o.seinat.find(w=>w.puoli===s),x=w&&w.aukot.find(x=>x.tyyppi==='ikkuna');return x?[Object.assign(x,t,{seina:s})]:[];});/* 1. kerros: olohuone ja keittiö; 2. kerros: samat tyypit, alareuna 70 (leikkauspiirustus) */
+const omatIkkunat=(o,i)=>(i===1?[['N',{korot:[73,206],jako:.715,venttiili:true}],['S',{korot:[68,203],jako:.5,alhaalla:true}]]:i===2?[['N',{korot:[68,198],jako:.715,venttiili:true}],['S',{korot:[68,198],jako:.5,saleet:true,venttiili:true}]]:[]).flatMap(([s,t])=>{const w=o.seinat.find(w=>w.puoli===s),x=w&&w.aukot.find(x=>x.tyyppi==='ikkuna');return x?[Object.assign(x,t,{seina:s})]:[];});/* 1. kerros: olohuone ja keittiö; 2. kerros: samat tyypit (kuvat), aukon alareuna 70 leikkauspiirustuksessa */
 function staattiset(o,i){
  const PUU=PUUT[i]||PUUT[0];o.seinat.forEach(w=>{w.vari=SEINAT[i]||SEINAT[0];w.ikkuna=i===0?[132,186]:null;});const OMAT=omatIkkunat(o,i);
  const m={},perus=Rakentaja(),reika=i>0?o.portaat.find(p=>!p.ylos):null,nousee=o.portaat.find(p=>p.ylos),kellarista=i===1&&nousee&&pohja(0).portaat.find(p=>p.ylos),kuilu=kellarista?{x0:nousee.x0+1,x1:kellarista.x1,z0:nousee.z0+3,z1:nousee.z1-1,n:kellarista.n}:null;
@@ -6667,7 +6667,7 @@ function staattiset(o,i){
  const LP0=o.tasoero?-ALAS-3:-14,LP1=o.tasoero?-ALAS:-.1;perus.laatikko(0,LP0,H-.1,W,LP1,H,hex('#4a4d54'));perus.laatikko(0,LP0,0,W,LP1,.1,hex('#4a4d54'));perus.laatikko(0,LP0,0,.1,LP1,H,hex('#4a4d54'));perus.laatikko(W-.1,LP0,0,W,LP1,H,hex('#4a4d54'));
  /* seinä, jonka vieressä kellarin portaat nousevat: siitä alkaen kyljet jäävät seinän taakse */
  {const p=o.portaat[0],w=p&&o.seinat.find(w=>!w.h&&w.b0>p.x0+10&&w.b0<p.x1-30&&w.a0<=p.z1+2&&w.a1>p.z1);o.portaanSeina=w?w.b0:p?p.x0:0;}
- for(const p of o.portaat){const nousu=(p.ylos?o.kork+14:i===1?214:249)/p.n,l=(p.x1-p.x0)/p.n;
+ for(const p of o.portaat){const l=(p.x1-p.x0)/p.n,nousu=p.ylos?(o.kork+14)/p.n:i===1?214/p.n:249*l/234.5;
   for(let k=0;k<p.n;k++){const y=p.ylos?(k+1)*nousu:-(p.n-1-k)*nousu-1;if(!p.ylos&&y<-150)continue;
    const x0=p.x0+k*l;perus.laatikko(x0,p.ylos?Math.max(0,y-nousu-12):y-14,p.z0+3,x0+l,y,p.z1-3,p.ylos?VALKO:hex('#8a6f55'),p.ylos&&i===1?hex('#cfc8be'):p.ylos?hex('#c2a378'):hex('#b08d69'),0,true);
    if(p.ylos&&i===1)perus.laatikko(x0-.4,y-1.6,p.z0+3,x0+.6,y+.3,p.z1-3,hex('#3a3532'),null,0,true);
