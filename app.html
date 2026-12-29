@@ -6607,9 +6607,41 @@ function kuori(R){
 }
 /* --- maa --- */
 function maa(r){
- const PO=U.maa.pohja,ME=hex('#5b4636');for(const[a,b,y]of[[Z0,-4,TA],[H+4,Z1,ET]]){for(const[x,sx]of[[0,-1],[W,1]])r.nelio([x,PO,a],[x,PO,b],[x,y,b],[x,y,a],[sx,0,0],ME,15);for(const[z,sz]of[[a,-1],[b,1]])r.nelio([0,PO,z],[W,PO,z],[W,y,z],[0,y,z],[0,0,sz],ME,15);}
+ const PO=U.maa.pohja,ME=hex('#5b4636');for(const[z,sz,y]of[[-4,1,TA],[H+4,-1,ET]])r.nelio([0,PO,z],[W,PO,z],[W,y,z],[0,y,z],[0,0,sz],ME,15);
  for(const[x,sx]of[[0,-1],[W,1]])r.nelio([x,PO,-4],[x,PO,H+4],[x,Y[0]-14,H+4],[x,Y[0]-14,-4],[sx,0,0],hex('#8b867d'),15);
  for(const[m,c,x0,z0,x1,z1,y]of U.pinnat)r.nelio([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[0,1,0],hex(c),m);
+}
+/* --- leijuva saari: talon ja pihojen leikattu pala on irronnut maasta. Pihoja kiertää epätasainen ruohoreunus, talon kohdalla leikkaus jää paljaaksi,
+   ja alapuoli kapenee kallioksi. Kaikki lasketaan pohjan mitoista, satunnaisuus on aina sama. --- */
+const arpa=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+7.3)*43758.5453;return v-Math.floor(v);},aalto=(x,s)=>{const i=Math.floor(x),f=x-i,q=f*f*(3-2*f);return arpa(i,s)*(1-q)+arpa(i+1,s)*q;},pehmea=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+const RUOHO=hex('#5f7f43'),MULTA=hex('#6b4d37'),KALLIO=hex('#8f8577'),KALLIO2=hex('#625c5c');
+/* renkaat[i][j] = pisteen i korkeus j; vyo(i,j) = [väri, aine] */
+function vaippa(r,renkaat,vyo){
+ const N=renkaat.length;for(let i=0;i<N;i++){const A=renkaat[i],B=renkaat[(i+1)%N];for(let j=0;j<A.length-1;j++){const a=A[j],b=B[j],c=B[j+1],d=A[j+1],u=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],v=[d[0]-b[0],d[1]-b[1],d[2]-b[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],h=Math.hypot(...n);if(h<.5)continue;const[c1,m]=vyo(i,j);r.nelio(a,b,c,d,n.map(q=>-q/h),c1,m);}}
+}
+function saari(r){
+ const PO=U.maa.pohja,l=[],V=44,piste=(x,z,nx,nz,laji)=>l.push({x,z,nx,nz,laji}),jana=(a,b,f)=>{const n=Math.max(1,Math.round(Math.abs(b-a)/V));for(let i=0;i<=n;i++)f(a+(b-a)*i/n);};
+ const kulma=(x,z,a)=>{for(let i=1;i<4;i++){const q=a+i*Math.PI/8;piste(x,z,Math.cos(q),Math.sin(q),z<0?'t':'e');}};
+ jana(0,W,x=>piste(x,Z0,0,-1,'t'));kulma(W,Z0,-Math.PI/2);jana(Z0,-4,z=>piste(W,z,1,0,'t'));jana(-4,H+4,z=>piste(W,z,1,0,'k'));jana(H+4,Z1,z=>piste(W,z,1,0,'e'));kulma(W,Z1,0);
+ jana(W,0,x=>piste(x,Z1,0,1,'e'));kulma(0,Z1,Math.PI/2);jana(Z1,H+4,z=>piste(0,z,-1,0,'e'));jana(H+4,-4,z=>piste(0,z,-1,0,'k'));jana(-4,Z0,z=>piste(0,z,-1,0,'t'));kulma(0,Z0,Math.PI);
+ /* alapuolen syvyys pituussuunnassa: suurin huippu talon alla, pienemmät pihojen alla */
+ const zk=(Z0+Z1)/2,pit=Z1-Z0,huiput=[[.52,.16,430],[.2,.09,210],[.83,.07,190],[.36,.05,110]],syv=z=>{const f=(z-Z0)/pit;return 150+huiput.reduce((s,[c,w,h])=>s+h*Math.exp(-((f-c)/w)*((f-c)/w)),0)+95*(aalto(z/75,4)-.5);};
+ const K=8,renkaat=l.map((p,i)=>{
+  const talo=p.laji==='k',T=talo?PO+6:p.laji==='t'?TA:ET,e=talo?0:p.laji==='t'?-4-p.z:p.z-H-4,paaty=Math.abs(p.nz),n=aalto(i*.55,1),n2=arpa(i,2),n3=arpa(i,3),
+   R=talo?14+30*n+18*pehmea(0,160,Math.min(p.z+4,H+4-p.z)):2.5+(16+44*n+(38+34*n2)*paaty)*pehmea(0,150,e),P=(o,y)=>[p.x+p.nx*o,y,p.z+p.nz*o],
+   v=talo?[P(0,T),P(R*.5,T-1-3*n2),P(R,T-8-6*n3),P(R+3,T-22-10*n2),P(R*.94,T-46-14*n3),P(R*.9+6,T-80-20*n2)]
+    :[P(0,T),P(R*.55,T-1+3*n2),P(R,T-5-3*n3),P(R+2,T-17-16*n2),P(R*.9,T-52-22*n3),P(R*.96,(T+PO)/2-30+24*n3)];
+  const[x0,y0,z0]=v[5],a0=aalto(i*.8,5);
+  for(let k=1;k<=K;k++){const t=k/K,s=1-Math.pow(t,1.35)*.97,z=zk+(z0-zk)*(1-.34*Math.pow(t,1.5)),x=W/2+(x0-W/2)*s,D=y0-PO+syv(z),j=(1-t)*34;v.push([x+(arpa(i,20+k)-.5)*j,y0-D*Math.pow(t,.82+.3*(a0-.5))-(t<1?(arpa(i,40+k)-.5)*26:0),z+(arpa(i,60+k)-.5)*j]);}
+  return v;});
+ const sek3=(a,b,t)=>a.map((q,i)=>q+(b[i]-q)*Math.max(0,Math.min(1,t)));
+ vaippa(r,renkaat,(i,j)=>{const talo=l[i].laji==='k'||l[(i+1)%l.length].laji==='k';if(!talo&&j<3)return[RUOHO,7];if(!talo&&j<4)return[MULTA,22];if(!talo&&j<5)return[sek3(MULTA,KALLIO,.45),21];return[sek3(KALLIO,KALLIO2,(j-4)/9),21];});
+ /* juuria reunuksen alla */
+ const{palkki}=tyokalut(r);l.forEach((p,i)=>{if(p.laji==='k'||arpa(i,80)>.3)return;const a=renkaat[i][3],b=renkaat[i][4],h=26+44*arpa(i,81),k=[b[0]+p.nx*5,b[1]-h*.4,b[2]+p.nz*5];palkki([a[0]-p.nx*3,a[1],a[2]-p.nz*3],k,2.6,2.6,hex('#54402f'));palkki(k,[k[0]+p.nx*4+(arpa(i,82)-.5)*18,k[1]-h*.6,k[2]+p.nz*4+(arpa(i,83)-.5)*18],1.5,1.5,hex('#54402f'));});
+ /* irtolohkareet saaren ympärillä, aina palan alapuolella: eivät peitä huoneita */
+ for(const[x,y,z,R,h,s]of[[-250,PO-40,Z0+pit*.17,72,150,1],[-190,PO-250,Z0+pit*.62,46,95,2],[W+260,PO-90,Z0+pit*.3,58,120,3],[W+200,PO-30,Z0+pit*.86,66,135,4],[-230,PO-60,Z0+pit*.93,38,80,5]]){
+  const M=9,q=[];for(let i=0;i<M;i++){const a=i*2*Math.PI/M,f=R*(.78+.4*arpa(i,s*9)),P=(o,y1)=>[x+Math.cos(a)*o,y1,z+Math.sin(a)*o];q.push([[x,y+5,z],P(f*.8,y+2),P(f,y-4),P(f+1,y-14-8*arpa(i,s)),P(f*.82,y-h*.36),P(f*.42,y-h*(.62+.14*arpa(i,s+3))),[x+R*.08,y-h,z]]);}
+  vaippa(r,q,(i,j)=>j<3?[RUOHO,7]:j<4?[MULTA,22]:[sek3(KALLIO,KALLIO2,(j-3)/4),21]);}
 }
 /* --- mallit: o = {l, x, z, y, ...} pihan koordinaateissa --- */
 const MALLIT={
@@ -6735,7 +6767,7 @@ function kaluste(k,s,osat){
 }
 /* sivu: E/W-osat piilotetaan, kun katsotaan siltä puolelta (kuten sivuseinät) */
 function verkko(s){
- const osat={},KER=Y.map((_,i)=>'k'+i).concat('k'+(ylin+1));for(const n of['perus','E','W','N','Y',...KER])osat[n]=Rakentaja();kuori(KER.map(n=>osat[n]));maa(osat.perus);
+ const osat={},KER=Y.map((_,i)=>'k'+i).concat('k'+(ylin+1));for(const n of['perus','E','W','N','Y',...KER])osat[n]=Rakentaja();kuori(KER.map(n=>osat[n]));maa(osat.perus);saari(osat.perus);
  for(const o0 of U.osat){const o=Object.assign({},o0),r=osat[o.krs?'k'+o.krs:o.sivu||'perus'],f=MALLIT[o.l];if(!f)continue;const t=tyokalut(r);if(!OMA.has(o.l))r.paikka(o.x,o.z,o.kulma||0,o.y);f(r,o,t,s);r.nolla();}
  if(s.takaovi)MALLIT.takaovi(osat.k1,s.takaovi,tyokalut(osat.k1));
  const v={};for(const n in osat)v[n]=osat[n].d;return v;
@@ -6779,10 +6811,12 @@ const TARKKUUS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else
   +'else if(m==16.){c*=.62+.75*h1(floor((P.xz+P.y*vec2(.7,1.3))/5.5));}'
   +'else if(m==19.){float f=fract((abs(n.x)>.5?P.z:P.x)/8.);c*=1.-.36*smoothstep(.72,.8,f)*(1.-smoothstep(.93,1.,f))+.05*step(f,.7);}'
   +'else if(m==20.){c*=1.6;}'
+  +'else if(m==21.){vec2 k=vec2(P.x+P.z*.8,P.y);c*=.60+.40*ko(vec2(k.x/95.,k.y/12.+2.2*ko(k/64.)))+.30*ko(k/19.);}'
+  +'else if(m==22.){vec2 k=vec2(P.x+P.z*.9,P.y);c*=.68+.4*ko(k/8.)+.3*step(.88,h1(floor(k/5.)));}'
   +'else if(m==17.){float a=P.z+P.y*.6;c*=.86+.2*sin(a*.5)*sin(P.y*.9);}'
-  +'float s=suoja(P+vec3(0.,1.,0.));if(marka>0.&&s<.5&&m!=9.){c*=1.-.34*marka*(y?1.:.4);if(y)kiilto=max(kiilto,.28*marka);}'
-  +'if(lumi>0.&&s<.5&&m!=9.&&m!=15.&&m!=17.){float q=smoothstep(.5,.8,n.y+.25*(ko(P.xz/14.)-.5))*smoothstep(0.,.35,lumi+.6*(ko(P.xz/22.)-.5)*(1.-lumi));c=mix(c,vec3(.92,.95,.99)*(.94+.08*ko(P.xz/9.)),q);kiilto*=1.-q;}'
-  +'float sh=varjo(P+n*3.),nl=max(0.,dot(n,aurinko));vec3 L=taivasV*(.62+.38*n.y)+maaV*(.5-.5*n.y)+auringonV*nl*sh;if(s>.5&&m!=17.)L*=.72;for(int i=0;i<4;i++){vec3 ls=lamppu[i]-P;float ld=length(ls);L+=lamppuV[i]*(.12+.88*max(0.,dot(n,ls/ld)))/(1.+ld*ld/9000.);}vec3 o=c*L;'
+  +'bool irti=m>20.5||P.x<-90.||P.x>'+(W+90).toFixed(1)+';float s=irti?0.:suoja(P+vec3(0.,1.,0.));if(marka>0.&&s<.5&&m!=9.){c*=1.-.34*marka*(y?1.:.4);if(y)kiilto=max(kiilto,.28*marka);}'
+  +'if(lumi>0.&&s<.5&&m!=9.&&m!=15.&&m!=17.&&m!=22.){float q=smoothstep(.5,.8,n.y+.25*(ko(P.xz/14.)-.5))*smoothstep(0.,.35,lumi+.6*(ko(P.xz/22.)-.5)*(1.-lumi));c=mix(c,vec3(.92,.95,.99)*(.94+.08*ko(P.xz/9.)),q);kiilto*=1.-q;}'
+  +'float sh=irti?1.:varjo(P+n*3.),nl=max(0.,dot(n,aurinko));vec3 L=taivasV*(.62+.38*n.y)+maaV*(.5-.5*n.y)+auringonV*nl*sh;if(s>.5&&m!=17.)L*=.72;for(int i=0;i<4;i++){vec3 ls=lamppu[i]-P;float ld=length(ls);L+=lamppuV[i]*(.12+.88*max(0.,dot(n,ls/ld)))/(1.+ld*ld/9000.);}vec3 o=c*L;'
   +'if(kiilto>0.){vec3 r=reflect(normalize(P-silma),n);o+=kiilto*(taivasV*.5*max(0.,r.y)+auringonV*sh*pow(max(0.,dot(r,aurinko)),40.));}'
   +'o=1.-exp(-1.45*o);float d=length(P-silma);o=mix(o,sumuV,sumu*smoothstep(etais*.55,etais*1.7,d));gl_FragColor=vec4(o,1.);}',
  TVS='attribute vec3 p;varying vec2 q;void main(){q=p.xy*.5+.5;gl_Position=vec4(p.xy,.9999,1.);}',
@@ -6790,6 +6824,11 @@ const TARKKUUS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else
   +'float ko(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}'
   +'void main(){vec3 c=mix(ala,yla,smoothstep(.0,1.,q.y));vec2 p=vec2(q.x*suhde,q.y*1.9)*3.2+vec2(aika,0.);float f=.5*ko(p)+.25*ko(p*2.1)+.13*ko(p*4.3)+.07*ko(p*8.7);float k=smoothstep(.72-.62*pilvi,1.02-.62*pilvi,f+.12);'
   +'if(tahdet>0.){vec2 g=floor(q*vec2(suhde,1.)*430.);float s=step(.9988,h1(g));c+=s*tahdet*(1.-k)*(.35+.65*h1(g+3.))*vec3(.9,.95,1.);}c=mix(c,pilviV,k*min(1.,.35+pilvi));gl_FragColor=vec4(c,1.);}',
+ /* pilvet saaren alapuolella: kameraan kääntyvät pehmeät laikut */
+ PVS='attribute vec4 a;attribute vec3 b;uniform mat4 u;uniform vec3 oik,ylo,silma;uniform float aika;varying vec2 q;varying float S,A;void main(){vec3 p=a.xyz;p.x=mod(p.x+aika+3000.,6000.)-3000.;float d=length(p-silma);A=smoothstep(3000.,2300.,abs(p.x))*smoothstep(a.w*.9,a.w*2.4,d);q=b.xy;S=b.z;gl_Position=u*vec4(p+oik*b.x*a.w+ylo*b.y*a.w*.46,1.);}',
+ PFS=TARKKUUS+'varying vec2 q;varying float S,A;uniform vec3 vari,varjoV;uniform float peitto;float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}'
+  +'float ko(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}'
+  +'void main(){float d=length(q);if(d>1.)discard;vec2 p=q*vec2(2.2,1.3)+S*17.;float f=.6*ko(p)+.28*ko(p*2.3)+.12*ko(p*4.9),a=smoothstep(.98,.18,d+(f-.5)*.95);gl_FragColor=vec4(mix(varjoV,vari,smoothstep(-.7,.5,q.y+(f-.5)*1.1)),a*A*peitto);}',
  /* pisarat ja hiutaleet: paikka lasketaan ajasta, joten puskuria ei päivitetä */
  SVS='attribute vec4 a;attribute float k;uniform mat4 u;uniform float aika,korko,ala,koko,lumi;uniform vec3 vauhti;'+KATE+'void main(){float K=korko-ala,t=aika+a.z*37.;float y=korko-mod(a.z*K+t*vauhti.y*a.w,K);float e=(korko-y)/vauhti.y/a.w;vec3 p=vec3(a.x+vauhti.x*(e-1.2),y,a.y+vauhti.z*(e-1.2));'
   +'if(lumi>.5)p+=vec3(sin(t*1.3+a.z*50.)*9.,0.,cos(t*1.1+a.w*40.)*9.);vec4 q=u*vec4(p,1.);if(suoja(p)>.5)q=vec4(2.,2.,2.,1.);else if(lumi<.5&&k>.5)q=u*vec4(p-vauhti*vec3(-1.,1.,-1.)*.028,1.);gl_Position=q;gl_PointSize=clamp(koko/q.w*a.w,1.2,7.);}',
@@ -6834,9 +6873,10 @@ const kuvaus=s=>{if(!s.tunnettu)return'Säätietoja haetaan…';const l=[];if(Nu
 function luo(gl){
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error(gl.getShaderInfoLog(x));return x;},
  ohjelma=(v,f,at)=>{const o=gl.createProgram();gl.attachShader(o,sh(gl.VERTEX_SHADER,v));gl.attachShader(o,sh(gl.FRAGMENT_SHADER,f));at.forEach((k,i)=>gl.bindAttribLocation(o,i,k));gl.linkProgram(o);if(!gl.getProgramParameter(o,gl.LINK_STATUS)&&!gl.isContextLost())throw new Error(gl.getProgramInfoLog(o));const u={};return{o,u:n=>n in u?u[n]:u[n]=gl.getUniformLocation(o,n)};},
- A=ohjelma(VS,FS,['p','n','c','m']),T=ohjelma(TVS,TFS,['p']),S=ohjelma(SVS,SFS,['a','k']),kt=gl.createBuffer(),sb=gl.createBuffer(),NMAX=1500,EI=[0,0,0,0,-1e4];let KA=[EI,EI,EI,EI];
+ A=ohjelma(VS,FS,['p','n','c','m']),T=ohjelma(TVS,TFS,['p']),S=ohjelma(SVS,SFS,['a','k']),PI=ohjelma(PVS,PFS,['a','b']),pb=gl.createBuffer(),kt=gl.createBuffer(),sb=gl.createBuffer(),NMAX=1500,EI=[0,0,0,0,-1e4];let KA=[EI,EI,EI,EI];
  gl.bindBuffer(gl.ARRAY_BUFFER,kt);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),gl.STATIC_DRAW);
  {const d=new Float32Array(NMAX*10);for(let i=0;i<NMAX;i++){const q=[-70+Math.random()*(W+140),Z0-30+Math.random()*(Z1-Z0+60),Math.random(),.75+Math.random()*.5];for(const k of[0,1])d.set([...q,k],(i*2+k)*5);}gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);}
+ let PN=0;{const d=[],PO=U.maa.pohja;for(let i=0;i<19;i++){const x=-3000+6000*(i+arpa(i,90)*.8)/19,z=(Z0+Z1)/2+(arpa(i,91)-.5)*4200,y=PO-520-520*arpa(i,92),K1=190+190*arpa(i,93);for(let k=0;k<5;k++){const o=k-2,c=K1*(1.25-.26*Math.abs(o))*(.85+.3*arpa(i*5+k,94)),q=[x+o*K1*.95,y+c*.2,z+(arpa(i*5+k,95)-.5)*K1,c],e=arpa(i*5+k,96);for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])d.push(...q,a,b,e);}}gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);PN=d.length/7;}
  const suojat=(p,auki)=>{gl.uniform4fv(p.u('katos'),new Float32Array(KA.flatMap(k=>k.slice(0,4))));gl.uniform4f(p.u('katosY'),...KA.map(k=>k[4]));const a=auki?U.sokkeli:0;gl.uniform4f(p.u('talo'),0,H,a||huippu(0),a||huippu(H/2));};/* kun kerrokset on liu'utettu erilleen, talo ei varjosta pihaa */
  let avain='',v=null,kAvain='',kv3={},lv={};
  return{
@@ -6850,6 +6890,9 @@ function luo(gl){
    gl.useProgram(A.o);gl.uniformMatrix4fv(A.u('u'),false,mat);gl.uniform3f(A.u('silma'),...silma);for(const k of['aurinko','auringonV','taivasV','maaV'])gl.uniform3f(A.u(k),...L[k]);gl.uniform3f(A.u('sumuV'),...L.ala);for(const k of['lumi','marka','sumu'])gl.uniform1f(A.u(k),s[k]);gl.uniform1f(A.u('etais'),etais);const la=[...(kv&&s.kuisti?[{p:kv,v:[1.75,1.25,.72]}]:[]),...s.valot.filter(l=>l.on&&l!==oma).map(l=>({p:l.p,v:l.vari.map((c,i)=>c/255*[1.9,1.9,2.1][i]*l.voima)}))].slice(0,4);while(la.length<4)la.push({p:[0,-9e4,0],v:[0,0,0]});gl.uniform3fv(A.u('lamppu'),new Float32Array(la.flatMap(l=>l.p.slice(0,3))));gl.uniform3fv(A.u('lamppuV'),new Float32Array(la.flatMap(l=>l.v)));gl.uniform3f(A.u('aita'),TA+U.aitaH,U.aitaZ,0);const auki=siirrot.some(d=>d[0]||d[1]);suojat(A,auki);gl.uniform3f(A.u('siirto'),0,0,0);
    for(const q of lk?[v,kv3,lv]:[v,kv3]){piirra(q.perus);for(const x of['E','W','N','Y'])if(!piilo[x])piirra(q[x]);}
    if(auki)suojat(A);siirrot.forEach((d,i)=>{gl.uniform3f(A.u('siirto'),d[0],d[1],0);gl.uniform3f(A.u('silma'),silma[0]-d[0],silma[1]-d[1],silma[2]);piirra(v['k'+i]);});},
+  pilvet(s,L,mat,silma,yaw,pitch){const sp=Math.sin(pitch),cp=Math.cos(pitch),sy=Math.sin(yaw),cy=Math.cos(yaw);gl.useProgram(PI.o);gl.uniformMatrix4fv(PI.u('u'),false,mat);gl.uniform3f(PI.u('silma'),...silma);gl.uniform3f(PI.u('oik'),cy,0,-sy);gl.uniform3f(PI.u('ylo'),-sy*sp,cp,-cy*sp);
+   gl.uniform1f(PI.u('aika'),(s.ms/1e3%86400)*(1.2+s.tuuli*.5));const yo=k=>L.ala.map((v,i)=>v*k+[.012,.014,.02][i]);gl.uniform3f(PI.u('vari'),...sek(yo(1.9),L.pilviV.map((v,i)=>Math.min(1,v*(s.pilvi>.8?1.04:1.34)+.015*i)),L.paiva));gl.uniform3f(PI.u('varjoV'),...sek(yo(1.25),L.pilviV.map((v,i)=>v*.74+L.yla[i]*.26),L.paiva));gl.uniform1f(PI.u('peitto'),.62+.26*s.pilvi);
+   gl.enable(gl.BLEND);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.vertexAttribPointer(0,4,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,28,16);for(const i of[2,3])gl.disableVertexAttribArray(i);gl.drawArrays(gl.TRIANGLES,0,PN);for(const i of[2,3])gl.enableVertexAttribArray(i);gl.disable(gl.BLEND);gl.depthMask(true);},
   sade(s,L,mat,aika,h){if(!s.sade)return false;const lumi=s.olomuoto==='lumi',a=(s.suunta-U.suunta+180)*Math.PI/180,w=Math.min(14,s.tuuli)*(lumi?26:34),N=Math.round(NMAX*(lumi?.35+.65*s.sade:.25+.75*s.sade));gl.useProgram(S.o);gl.uniformMatrix4fv(S.u('u'),false,mat);suojat(S);
    gl.uniform1f(S.u('aika'),aika%3600);gl.uniform1f(S.u('korko'),huippu(H/2)+190);gl.uniform1f(S.u('ala'),TA);gl.uniform1f(S.u('lumi'),lumi?1:0);gl.uniform1f(S.u('koko'),h*7);gl.uniform3f(S.u('vauhti'),-Math.sin(a)*w*(lumi?1:.8),lumi?95:760,Math.cos(a)*w*(lumi?1:.8));const k=.30+.62*L.paiva;gl.uniform4f(S.u('vari'),k,k*1.02,k*1.06,lumi?.95:.42);
    gl.enable(gl.BLEND);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,sb);const osa=lumi?40:20;gl.vertexAttribPointer(0,4,gl.FLOAT,false,osa,0);gl.vertexAttribPointer(1,1,gl.FLOAT,false,osa,16);for(const i of[2,3])gl.disableVertexAttribArray(i);gl.drawArrays(lumi?gl.POINTS:gl.LINES,0,lumi?N:N*2);
@@ -7763,7 +7806,7 @@ const kerrokset=()=>st.talo||st.ulko||st.krs===PIHA()?SISALLA():[st.krs],askel=(
    väli (0–1) erottaa kerrokset toisistaan pysty- ja sivusuunnassa. Täysi porrastus (1) = talon leveys, jolloin pitkät seinät ovat vierekkäin ja kaikki kerrokset näkyvät kokonaan. */
 /* ulkona kerrokset ja katto (viimeinen) liukuvat samoilla säätimillä: kellari ja pihat pysyvät paikoillaan, ylemmät siirtyvät portaittain samaan suuntaan kuin koko talossa */
 const ulkoAuki=()=>!!(st.ulko&&(st.uporras||st.uvali)),liuku=i=>[i*(W+110*st.uvali)*st.uporras,i*290*st.uvali];
-const ulkoAsento=()=>{const pysty=cv.clientWidth<cv.clientHeight,p=st.uporras,v=st.uvali*(1-p),etu=st.ulkoPuoli==='etu';return{yaw:etu?(pysty?-.42-.75*p:-.55+.12*p):(pysty?-2.74+.8*p:-2.62+.2*p),pitch:(pysty?.55:.4)+.2*p+.12*v};};
+const ulkoAsento=()=>{const pysty=cv.clientWidth<cv.clientHeight,p=st.uporras,v=st.uvali*(1-p),etu=st.ulkoPuoli==='etu';return{yaw:etu?(pysty?-.42-.75*p:-.55+.12*p):(pysty?-2.74+.8*p:-2.62+.2*p),pitch:(pysty?.40+.15*Math.min(1,2*Math.max(p,v)):.27+.13*Math.min(1,2*Math.max(p,v)))+.2*p+.12*v};};/* matalalta: saaren alapuoli näkyy */
 const siirto=i=>st.ulko?[liuku(i)[0],ULK.Y[i]+liuku(i)[1],0]:st.talo?[(i-1)*(W+150*st.vali)*st.porras,nosto(i),0]:[0,0,0];
 function matriisi(yaw,pitch,D){
  const a=cv.clientWidth/Math.max(1,cv.clientHeight),sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
@@ -7789,9 +7832,10 @@ function unohdaKam(){clearTimeout(kamAjastin);kamAjastin=0;delete kamMuisti[naky
 function palauta(){keskita();const m=muistettu();if(!m)return;[kam.yaw,kam.pitch,kam.zoom]=m;if(kam.zoom!==1||Math.hypot(kam.x-m[3],kam.z-m[5])>1)[kam.x,kam.y,kam.z]=m.slice(3);}
 /* ulkoa: koko piha ja talo kuvaan valitulta puolelta */
 function sovitaUlko(){
- const etu=st.ulkoPuoli==='etu',f=Math.min(1,2*Math.max(st.uporras,st.uvali)),n=SISALLA().length,L=liuku(n),z0=etu?H*.1*(1-f):ULK.Z0*(1-f)-60*f,z1=etu?ULK.Z1*(1-f)+(H+60)*f:H*(.94+.06*f),o=oletus(),t=[kam.x,kam.y,kam.z],c=[W/2+L[0]/2,150+L[1]/2,(z0+z1)/2];[kam.x,kam.y,kam.z]=c;/* mitä enemmän kerrokset ovat erillään, sitä tarkemmin kuva rajataan taloon */
+ const etu=st.ulkoPuoli==='etu',f=Math.min(1,2*Math.max(st.uporras,st.uvali)),n=SISALLA().length,L=liuku(n),z0=etu?H*.1*(1-f):ULK.Z0*(1-f)-60*f,z1=etu?ULK.Z1*(1-f)+(H+60)*f:H*(.94+.06*f),o=oletus(),t=[kam.x,kam.y,kam.z],c=[W/2+L[0]/2,150-110*(1-f)+L[1]/2,(z0+z1)/2];[kam.x,kam.y,kam.z]=c;/* mitä enemmän kerrokset ovat erillään, sitä tarkemmin kuva rajataan taloon */
  const nosta=D=>c[1]+.12*f*D*Math.tan(FOV/2),/* erillään olevat kerrokset jäävät yläreunan tekstin ja nappien alapuolelle */
   mahtuu=D=>{kam.y=nosta(D);const m=matriisi(o.yaw,o.pitch,D),ok=(x,y,z)=>{const p=projisoi(m,x,y,z);return p[2]>0&&Math.abs(p[0])<=.96&&p[1]<=.93-.23*f&&p[1]>=-.93;};for(const x of[0,W])for(const z of[z0,z1]){for(const y of[z<0||z>H?-235:-140,z<0||z>H?60:ULK.huippu(z)])if(!ok(x,y,z))return false;
+  if(f<1){const PO=ULK.U.maa.pohja,k=1-f,z=etu?z1+80*k:z0-80*k;/* saaren reuna ja alapuoli mukaan kuvaan */if(!ok(-40*k,PO-60*k,z)||!ok(W+40*k,PO-60*k,z)||!ok(W/2,PO-330*k,H*.5))return false;}
   if(f)for(let i=1;i<=n;i++){const s=liuku(i);for(const y of i<n?[ULK.Y[i],ULK.Y[i]+230]:[ULK.huippu(0),ULK.huippu(H/2)])if(!ok(x+s[0],y+s[1],z<H/2?0:H))return false;}}return true;};
  let a=300,b=14000;for(let i=0;i<24;i++){const q1=(a+b)/2;if(mahtuu(q1))b=q1;else a=q1;}kam.sovitus=b;kam.y=nosta(b);if(kam.zoom!==1)[kam.x,kam.y,kam.z]=t;
 }
@@ -7804,6 +7848,8 @@ function laskeSovitus(){
 const etaisyys=()=>kam.sovitus/kam.zoom;
 /* onko silmä kattoa alempana ja talon kohdalla tai aivan sen vieressä */
 const katseAlle=kork=>{const D=etaisyys(),cp=Math.cos(kam.pitch),x=kam.x+Math.sin(kam.yaw)*cp*D,z=kam.z+Math.cos(kam.yaw)*cp*D;return kam.y+Math.sin(kam.pitch)*D<kork-3&&x>-150&&x<W+150&&z>-150&&z<H+150;};
+/* ulkona voi katsoa myös saaren alta */
+const alinPitch=()=>st.ulko&&!muokataan()?-.5:.05;
 function pyydaPiirto(){dirty=true;if(!odottaa){odottaa=true;requestAnimationFrame(kuva);}}
 function kuva(){
  odottaa=false;if(!dirty||juuri.hidden||!gl||gl.isContextLost()||!cv.clientWidth)return;dirty=false;tvAika=performance.now()/1000;
@@ -7823,6 +7869,7 @@ function kuva(){
    gl.activeTexture(gl.TEXTURE0);
    if(!lasi){piirra(v.m.perus);piirra(st.talo||st.ulko?v.m.alasKansi:v.m.alas);if(taysi)piirra(v.m.katto);if(taysi&&v.m.aukosta&&!st.talo&&!st.ulko&&katseAlle(pohja(i).kork))piirra(v.m.aukosta);piirra(v.kal);for(const x of'NSWE')if(taysi&&!piilo[x]||tt&&kauko[x])piirra(v.seinilla[x]);if(muokataan())piirra(muokkain.liikkuva());}for(const k of osat)piirra(v.m[k+(lasi?'-lasi':'')]);}}
  gl.disable(gl.BLEND);gl.depthMask(true);
+ if(st.ulko){const D=etaisyys(),cp=Math.cos(kam.pitch);ulkoGl.pilvet(saaNyt,L,new Float32Array(mat),[kam.x+s*cp*D,kam.y+Math.sin(kam.pitch)*D,kam.z+c*cp*D],kam.yaw,kam.pitch);gl.useProgram(ohj);}/* ennen syvyyspuskurin tyhjennystä: pilvet jäävät talon taakse myös muokatessa */
  if(muokataan()){gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform3f(paikat.y,0,0,0);piirra(muokkain.apuviivat());}
  if(st.ulko){const sataa=ulkoGl.sade(saaNyt,L,new Float32Array(mat),tvAika,h);gl.useProgram(ohj);if(sataa&&!sadeAjastin&&!rauhallinen())sadeAjastin=setTimeout(()=>{sadeAjastin=0;if(st.ulko&&!juuri.hidden&&!document.hidden)pyydaPiirto();},42);ulkoElaa();}
  sijoitaMerkit();tvElaa();
@@ -7859,7 +7906,7 @@ function paivitaMerkit(){
 /* --- eleet: yksi sormi/hiiri kääntää, kaksi sormea zoomaa, siirtää ja kiertää; Shift tai oikea nappi siirtää --- */
 const rajaa=(v,a,b)=>Math.max(a,Math.min(b,v)),ptr=new Map();let ele=null,kaksi=null;
 function siirra(dx,dy){const s=2*etaisyys()*Math.tan(FOV/2)/cv.clientHeight,sy=Math.sin(kam.yaw),cy=Math.cos(kam.yaw),e=dy*s/Math.max(.45,Math.sin(kam.pitch));
- if(st.ulko){const P1=Math.max(0,Math.min(1,(.75-kam.pitch)/.35));const L=liuku(SISALLA().length);kam.x=rajaa(kam.x-cy*dx*s-sy*e*(1-P1),-60,W+60+L[0]);kam.z=rajaa(kam.z+sy*dx*s-cy*e*(1-P1),ULK.Z0,ULK.Z1);kam.y=rajaa(kam.y+dy*s*P1,-200,560+L[1]);return;}/* matalalta katsottaessa siirto on pystysuuntainen */
+ if(st.ulko){const P1=Math.max(0,Math.min(1,(.75-kam.pitch)/.35));const L=liuku(SISALLA().length);kam.x=rajaa(kam.x-cy*dx*s-sy*e*(1-P1),-60,W+60+L[0]);kam.z=rajaa(kam.z+sy*dx*s-cy*e*(1-P1),ULK.Z0,ULK.Z1);kam.y=rajaa(kam.y+dy*s*P1,-650,560+L[1]);return;}/* matalalta katsottaessa siirto on pystysuuntainen */
  const v=st.talo?50+st.porras*(W+150):50;kam.x=rajaa(kam.x-cy*dx*s-sy*e,-v,W+v);kam.z=rajaa(kam.z+sy*dx*s-cy*e,-v,H+v);}
 const zoomaa=f=>{kam.zoom=rajaa(kam.zoom*f,.6,12);pyydaPiirto();};
 const ohi=()=>{if(ele&&ele.t)clearTimeout(ele.t);ele=null;};
@@ -7874,7 +7921,7 @@ juuri.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)){if(muokataan(
   kam.zoom=rajaa(kam.zoom*n.d/kaksi.d,.6,12);kam.yaw+=dk;siirra(n.x-kaksi.x,n.y-kaksi.y);kaksi=n;pyydaPiirto();return;}
  if(!ele||ele.id!==e.pointerId)return;if(!ele.liikkui){if(Math.abs(e.clientX-ele.sx)+Math.abs(e.clientY-ele.sy)<=8)return;ele.liikkui=true;clearTimeout(ele.t);}
  const dx=e.clientX-ele.x,dy=e.clientY-ele.y;ele.x=e.clientX;ele.y=e.clientY;
- if(ele.siirto)siirra(dx,dy);else{kam.yaw-=dx*.008;kam.pitch=rajaa(kam.pitch+dy*.006,.05,1.55);}pyydaPiirto();});
+ if(ele.siirto)siirra(dx,dy);else{kam.yaw-=dx*.008;kam.pitch=rajaa(kam.pitch+dy*.006,alinPitch(),1.55);}pyydaPiirto();});
 /* silmästä ruudun kohtaan kulkeva säde: e = silmä, d = suunta (syvyys 1) */
 function sade(cx,cy){
  const R=cv.getBoundingClientRect(),nx=(cx-R.left)/R.width*2-1,ny=1-(cy-R.top)/R.height*2,t1=Math.tan(FOV/2),a=R.width/R.height,sy=Math.sin(kam.yaw),cw=Math.cos(kam.yaw),sp=Math.sin(kam.pitch),cp=Math.cos(kam.pitch),D=etaisyys(),b=[sy*cp,sp,cw*cp],u=[-sy*sp,cp,-cw*sp],r=[cw,0,-sy];
@@ -7894,7 +7941,7 @@ juuri.addEventListener('contextmenu',e=>e.preventDefault());
 juuri.addEventListener('wheel',e=>{e.preventDefault();zoomaa(Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0015)));muistaKam();},{passive:false});
 merkit.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('[data-dev]'),d=b&&st.devs.find(x=>x.id===b.dataset.dev);if(d&&!(muokataan()&&!muokkain.saaValita(d)))koti.napauta(d);});
 cv.addEventListener('keydown',e=>{if(muokataan()&&muokkain.nappain())return;const m={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];
- if(m){kam.yaw+=m[0];kam.pitch=rajaa(kam.pitch+m[1],.05,1.55);pyydaPiirto();}else if(e.key==='+')zoomaa(1.25);else if(e.key==='-')zoomaa(.8);else if(e.key==='0'){anim=0;unohdaKam();keskita();pyydaPiirto();e.preventDefault();return;}else return;muistaKam();e.preventDefault();});
+ if(m){kam.yaw+=m[0];kam.pitch=rajaa(kam.pitch+m[1],alinPitch(),1.55);pyydaPiirto();}else if(e.key==='+')zoomaa(1.25);else if(e.key==='-')zoomaa(.8);else if(e.key==='0'){anim=0;unohdaKam();keskita();pyydaPiirto();e.preventDefault();return;}else return;muistaKam();e.preventDefault();});
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{alusta();pyydaPiirto();});
 if(window.ResizeObserver)new ResizeObserver(()=>{if(!juuri.hidden&&cv.clientWidth){laskeSovitus();pyydaPiirto();}}).observe(juuri);
 
