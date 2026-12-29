@@ -7949,7 +7949,7 @@ if(window.ResizeObserver)new ResizeObserver(()=>{if(!juuri.hidden&&cv.clientWidt
 let anim=0;
 function kallista(){
  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){pyydaPiirto();return;}
- const ny=kam.yaw,np=kam.pitch,n=anim=performance.now(),askel=t=>{if(anim!==n)return;const f=rajaa((t-n)/650,0,1),e=1-Math.pow(1-f,3);kam.yaw=ny*e;kam.pitch=1.55+(np-1.55)*e;pyydaPiirto();if(f<1)requestAnimationFrame(askel);else anim=0;};
+ const ny=kam.yaw,np=kam.pitch,n=anim=performance.now(),askel=t=>{if(anim!==n)return;const f=rajaa((t-n)/650,0,1),e=1-Math.pow(1-f,3);kam.yaw=ny*e;kam.pitch=f<1?1.55+(np-1.55)*e:np;/* lopuksi tasan: pyöristysero näyttäisi itse käännetyltä kuvalta */pyydaPiirto();if(f<1)requestAnimationFrame(askel);else anim=0;};
  kam.yaw=0;kam.pitch=1.55;requestAnimationFrame(askel);
 }
 /* etupihalta takapihalle: kierretään talo lyhyesti */
@@ -7968,7 +7968,7 @@ return{
   juuri.hidden=false;if(st.ulko&&!ULK){st.ulko=false;st.krs=1;}const t=st.talo+'/'+st.ulko,pu=st.ulko?st.ulkoPuoli:'',kr=st.talo||st.ulko?-1:st.krs;if(kamAjastin&&(!auki||t!==tila||pu!==puoli||kr!==kerros))kirjoitaKam();
   if(!auki){auki=true;tila=t;puoli=pu;kerros=kr;palauta();if(st.ulko)haeSaa();kallista();}else if(t!==tila){tila=t;puoli=pu;kerros=kr;anim=0;palauta();if(st.ulko)haeSaa();}else if(pu!==puoli){puoli=pu;kaannaPuoli();}else if(kr!==kerros){kerros=kr;if(muistettu()){anim=0;palauta();}}
   paivitaMerkit();pyydaPiirto();return true;},
- porrasta(){if(!juuri.hidden&&(st.talo||st.ulko)){if(st.ulko)paivitaMerkit();anim=0;if(kam.yaw===asento.yaw&&kam.pitch===asento.pitch)Object.assign(kam,asento=oletus());laskeSovitus();pyydaPiirto();}},/* itse käännetty katselukulma säilyy */
+ porrasta(){if(!juuri.hidden&&(st.talo||st.ulko)){if(st.ulko)paivitaMerkit();anim=0;if(Math.abs(kam.yaw-asento.yaw)<1e-6&&Math.abs(kam.pitch-asento.pitch)<1e-6)Object.assign(kam,asento=oletus());laskeSovitus();pyydaPiirto();}},/* itse käännetty katselukulma säilyy */
  tila:()=>Object.assign({},kam),/* testejä varten */
  kohteet:()=>kerrokset().flatMap(i=>(verkot[i]&&verkot[i].kohteet||[]).map(k=>{const s=siirto(i),R=cv.getBoundingClientRect(),p=projisoi(mat,(k.b[0]+k.b[3])/2+s[0],(k.b[1]+k.b[4])/2+s[1],(k.b[2]+k.b[5])/2+s[2]),x=R.left+(p[0]+1)/2*R.width,y=R.top+(1-p[1])/2*R.height,o=osuma(x,y);return{avain:k.avain,laji:k.laji,x,y,osuu:!!o&&o.avain===k.avain};})),/* testejä varten: napautettavien kohteiden paikat ruudulla */
  /* kalusteen selän puoli (0–3 omassa asennossaan) niin kuin se nyt piirtyy; uusi = oletus uudelle: selkä ylös, etupuoli alas. null = ei etupuolta tai seinäkaluste */
