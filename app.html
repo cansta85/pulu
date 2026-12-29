@@ -6932,15 +6932,28 @@ function vinopala(R,x0,z0,x1,z1,y0,h,v,k){
   for(const[x,s]of[[x0,-1],[x1,1]])R.nelio([x,y0,a],[x,y0,b],[x,B,b],[x,A,a],[s,0,0],v,0);if(!i)R.nelio([x0,y0,a],[x1,y0,a],[x1,A,a],[x0,A,a],[0,0,-1],v,0);if(i===n.length-2)R.nelio([x0,y0,b],[x1,y0,b],[x1,B,b],[x0,B,b],[0,0,1],v,0);
   R.nelio([x0,A,a],[x1,A,a],[x1,B,b],[x0,B,b],[0,1,0],k||v,0);if(y0>0)R.nelio([x0,y0,a],[x1,y0,a],[x1,y0,b],[x0,y0,b],[0,-1,0],v,0);}
 }
-function seinanOsa(r,lasi,w,katto,lattiaY,ala0,h){
- const pala=(R,a0,a1,y0,y1,v,k,sisenna)=>{if(h&&y1>=katto-.01){if(!w.h){if(a1-a0>=.5)vinopala(R,w.b0,a0,w.b1,a1,y0,h,v,k);return;}y1=Math.max(h(w.b0),h(w.b1));}if(a1-a0<.5||y1-y0<.5)return;const e=sisenna||0;
-  if(w.h)R.laatikko(a0,y0,w.b0+e,a1,y1,w.b1-e,v,k,0,y0>0);else R.laatikko(w.b0+e,y0,a0,w.b1-e,y1,a1,v,k,0,y0>0);};
- const v=w.tumma?TUMMA:w.vari,k=w.tumma?TUMMA:LEIKKAUS;let a=w.a0;
- for(const x of[...w.aukot].sort((m,n)=>m.a0-n.a0)){pala(r,a,x.a0,ala0,katto,v,k);const am=(x.a0+x.a1)/2,bm=(w.b0+w.b1)/2,LA=w.h?lattiaY(am,bm):lattiaY(bm,am);
-  if(x.tyyppi==='ovi')pala(r,x.a0,x.a1,205+LA,katto,v,k);
-  else{const[ala,yla]=x.korot?x.korot.map(y=>y+LA):w.ikkuna||[80+LA,210+LA];pala(r,x.a0,x.a1,ala0,Math.min(ala,katto),v,k);pala(r,x.a0,x.a1,yla,katto,v,k);if(katto>ala)pala(lasi,x.a0,x.a1,ala,Math.min(yla,katto),hex('#9fd0f5'),hex('#d3ebff'),(w.b1-w.b0)*.35);}
-  a=Math.max(a,x.a1);}
- pala(r,a,w.a1,ala0,katto,v,k);
+/* Seinä paloina aukkojen välissä. Toisen seinän tai viereisen palan sisään jääviä pintoja ei piirretä: niiden reuna
+   osuu tasan näkyvään pintaan ja pilkahti lähikuvassa valoviivana. Palat menevät aukkojen reunoilla .06 cm limittäin. muut = samalla kertaa piirrettävät seinät */
+function seinanOsa(r,lasi,w,katto,lattiaY,ala0,h,muut){
+ const E=.06,sisalla=(a,b)=>(muut||[]).some(q=>{if(q===w)return false;const s=q.h===w.h?a:b,t=q.h===w.h?b:a;return s>q.a0+.01&&s<q.a1-.01&&t>q.b0+.01&&t<q.b1-.01&&!q.aukot.some(x=>s>x.a0-.01&&s<x.a1+.01);});
+ const P=(a,b,y)=>w.h?[a,y,b]:[b,y,a],N=(a,b)=>w.h?[a,0,b]:[b,0,a],jaa=(p,q,l)=>[p,...l.filter(x=>x>p+.01&&x<q-.01).sort((m,n)=>m-n),q],valit=l=>l.slice(1).map((x,n)=>[l[n],x]);
+ /* p0, p1: pään näkyvä korkeusväli [alku, loppu]; null = koko pää, paitsi jos se on toisen seinän sisällä */
+ const pala=(a0,a1,y0,y1,v,k,p0,p1)=>{if(a1-a0<.5)return;const vino=h&&y1>=katto-.01,tasan=vino&&w.h&&w.puoli?Math.max(h(w.b0),h(w.b1)):y1;if(!vino&&y1-y0<.5)return;
+  const Y=(a,b)=>Math.max(y0,vino&&!(w.h&&w.puoli)?h(w.h?b:a):tasan),u0=a0>w.a0?a0-E:a0,u1=a1<w.a1?a1+E:a1,harja=vino?[H/2]:[],B=valit(jaa(w.b0,w.b1,w.h?harja:[])),
+   A=valit(jaa(u0,u1,(w.h?[]:harja).concat(...(muut||[]).filter(q=>q!==w).map(q=>q.h===w.h?[q.a0,q.a1]:[q.b0,q.b1]))));
+  /* kansi ensin: samalla reunalla ensin piirretty jää näkyviin */
+  for(const[p,q]of A)for(const[b,c]of B){r.nelio(P(p,b,Y(p,b)),P(q,b,Y(q,b)),P(q,c,Y(q,c)),P(p,c,Y(p,c)),[0,1,0],k,0);if(y0>0)r.nelio(P(p,b,y0),P(q,b,y0),P(q,c,y0),P(p,c,y0),[0,-1,0],v,0);}
+  for(const[b,s]of[[w.b0,-1],[w.b1,1]]){const piilo=A.map(([p,q])=>sisalla((p+q)/2,b+s*.05));A.forEach(([p,q],n)=>{if(piilo[n])return;if(piilo[n-1])p=Math.max(p-2,A[n-1][0]);if(piilo[n+1])q=Math.min(q+2,A[n+1][1]);/* 2 cm toisen seinän sisään: nurkka on tiivis */r.nelio(P(p,b,y0),P(q,b,y0),P(q,b,Y(q,b)),P(p,b,Y(p,b)),N(0,s),v,0);});}
+  for(const[a,s,vali]of[[u0,-1,p0],[u1,1,p1]]){if(!vali&&[.05,.5,.95].every(f=>sisalla(a+s*.05,w.b0+(w.b1-w.b0)*f)))continue;const l=vali?Math.max(y0,vali[0]):y0,m=vali?vali[1]:1e9;
+   for(const[b,c]of B)if(Math.min(m,Math.max(Y(a,b),Y(a,c)))-l>.01)r.nelio(P(a,b,l),P(a,c,l),P(a,c,Math.max(l,Math.min(m,Y(a,c)))),P(a,b,Math.max(l,Math.min(m,Y(a,b)))),N(s,0),v,0);}};
+ const v=w.tumma?TUMMA:w.vari,k=w.tumma?TUMMA:LEIKKAUS,EI=[0,0];let a=w.a0,edel=null;/* edel: edellisen aukon korkeusväli */
+ for(const x of[...w.aukot].sort((m,n)=>m.a0-n.a0)){const am=(x.a0+x.a1)/2,bm=(w.b0+w.b1)/2,LA=w.h?lattiaY(am,bm):lattiaY(bm,am),
+   [ala,yla]=x.tyyppi==='ovi'?[ala0,205+LA]:x.korot?x.korot.map(y=>y+LA):w.ikkuna||[80+LA,210+LA],vas=x.a0-a>=.5?EI:null,oik=w.a1-x.a1>=.5?EI:null;
+  pala(a,x.a0,ala0,katto,v,k,edel,[ala,yla]);pala(x.a0,x.a1,yla,katto,v,k,vas,oik);
+  if(x.tyyppi!=='ovi'){pala(x.a0,x.a1,ala0,Math.min(ala,katto),v,k,vas,oik);const e=(w.b1-w.b0)*.35,y=Math.min(yla,katto);
+   if(y-ala>=.5&&x.a1-x.a0>=.5){if(w.h)lasi.laatikko(x.a0,ala,w.b0+e,x.a1,y,w.b1-e,hex('#9fd0f5'),hex('#d3ebff'),0,ala>0);else lasi.laatikko(w.b0+e,ala,x.a0,w.b1-e,y,x.a1,hex('#9fd0f5'),hex('#d3ebff'),0,ala>0);}}
+  a=Math.max(a,x.a1);edel=[ala,yla];}
+ pala(a,w.a1,ala0,katto,v,k,edel,null);
 }
 /* työtaso: tumma kansi, vaaleat kaapinovet vetimineen; lieden kohdalla uuni. Ovet sille pitkälle sivulle, joka on huoneeseen päin. */
 function keittiotaso(r,t,kaikki){
@@ -7059,9 +7072,9 @@ function staattiset(o,i){
  const laatat=(r,puoli)=>{for(const t of o.tasot)if(t.keittio&&t.x0>W/2&&puoli==='E')for(let z=t.z0,n=0;z<t.z1-1;z+=15,n++)for(let y=90,j=0;y<150;y+=15,j++)r.laatikko(t.x1-1,y+.4,z+.4,t.x1,y+14.6,Math.min(t.z1,z+14.6),kerroin(hex('#77716e'),.88+.24*(((n*7+j*5)%9)/9)));};
  const ovet=(r,katto)=>{const OVI=i===2?hex('#9a6238'):i===0?hex('#b5895a'):OVI0;for(const v of o.ovet){const y=Math.min(204.6,katto);if(v.h)r.laatikko(v.a0,1,v.b-2,v.a1,y,v.b+2,OVI,kerroin(OVI,1.25));else r.laatikko(v.b-2,1,v.a0,v.b+2,y,v.a1,OVI,kerroin(OVI,1.25));}};
  /* vaatehuoneen jatke portaiden yllä: vino pohja lattiasta ylöspäin ja etuseinä katosta alas */
- const komero=(r,katto)=>{const q=o.komero;if(!q)return;const kul=q.y1/(q.x1-q.x0),xe=Math.min(q.x1,q.x0+katto/kul),ye=(xe-q.x0)*kul,PO=hex('#cfc8bc'),n=[-.8,.6,0];r.nelio([q.x0,0,q.z0],[xe,ye,q.z0],[xe,ye,q.z1],[q.x0,0,q.z1],n,PO,0);r.nelio([q.x0,-6,q.z0],[xe,ye-6,q.z0],[xe,ye-6,q.z1],[q.x0,-6,q.z1],n.map(v=>-v),kerroin(PO,1.05),0);
-  if(xe<q.x1)r.laatikko(xe-.5,ye-6,q.z0,xe,ye,q.z1,LEIKKAUS);else vinopala(r,q.x1-(q.seina||4),q.z0,q.x1,q.z1,q.y1-6,o.huippu,SEINAT[i],LEIKKAUS);};
- const osa=(nimi,lista,katto,puoli)=>{const r=Rakentaja(),l=Rakentaja();lista.forEach(w=>seinanOsa(r,l,w,katto,o.lattiaY,o.tasoero?-ALAS:0,o.vino&&katto===o.kork?o.huippu:null));if(nimi==='sisa')korkeat(r);if(['sisa','sisam','matala'].includes(nimi))komero(r,nimi==='sisa'?999:MATALA);for(const x of OMAT)if((puoli||nimi)===x.seina||nimi==='matala')ikkuna3(r,x,katto,o.lattiaY((x.a0+x.a1)/2,x.seina==='N'?40:H-40),x.seina==='S');for(const p of o.patterit)if((puoli||nimi)===patterinSeina(p)||nimi==='matala')patteri3(r,o,p,katto);laatat(r,nimi);m[nimi]=r.d;m[nimi+'-lasi']=l.d;};
+ const komero=(r,katto)=>{const q=o.komero;if(!q)return;const z0=q.z0-3,z1=q.z1+3,/* reunat jäävät seinien sisään */kul=q.y1/(q.x1-q.x0),xe=Math.min(q.x1,q.x0+katto/kul),ye=(xe-q.x0)*kul,PO=hex('#cfc8bc'),n=[-.8,.6,0];r.nelio([q.x0,0,z0],[xe,ye,z0],[xe,ye,z1],[q.x0,0,z1],n,PO,0);r.nelio([q.x0,-6,z0],[xe,ye-6,z0],[xe,ye-6,z1],[q.x0,-6,z1],n.map(v=>-v),kerroin(PO,1.05),0);
+  if(xe<q.x1)r.laatikko(xe-.5,ye-6,z0,xe,ye,z1,LEIKKAUS);else vinopala(r,q.x1-(q.seina||4),z0,q.x1,z1,q.y1-6,o.huippu,SEINAT[i],LEIKKAUS);};
+ const osa=(nimi,lista,katto,puoli)=>{const r=Rakentaja(),l=Rakentaja();lista.forEach(w=>seinanOsa(r,l,w,katto,o.lattiaY,o.tasoero?-ALAS:0,o.vino&&katto===o.kork?o.huippu:null,lista));if(nimi==='sisa')korkeat(r);if(['sisa','sisam','matala'].includes(nimi))komero(r,nimi==='sisa'?999:MATALA);for(const x of OMAT)if((puoli||nimi)===x.seina||nimi==='matala')ikkuna3(r,x,katto,o.lattiaY((x.a0+x.a1)/2,x.seina==='N'?40:H-40),x.seina==='S');for(const p of o.patterit)if((puoli||nimi)===patterinSeina(p)||nimi==='matala')patteri3(r,o,p,katto);laatat(r,nimi);m[nimi]=r.d;m[nimi+'-lasi']=l.d;};
  const kt=Rakentaja(),aukko=o.portaat.find(p=>p.ylos),Y=o.kork-.3,LB=i===0?10:60,LP=i===0?H:120,KV=i===0?hex('#a9743f'):hex('#dcd9d2'),RV=i===0?hex('#5d3c20'):hex('#8f8c86'),rako=i===0?.8:1.4;
  for(let x=0,n=0;x<W;x+=LB,n++)for(let z=0,j=0;z<H;z=o.vino&&z<H/2&&z+LP>H/2?H/2:z+LP,j++){const x1=Math.min(W,x+LB),v1=kerroin(KV,.93+.14*(((n*7+j*5)%11)/11));for(const[a,b]of aukko&&x1>aukko.x0&&x<aukko.x1?[[z,Math.min(z+LP,aukko.z0,H)],[Math.max(z,aukko.z1),Math.min(z+LP,H)]]:[[z,o.vino?Math.min(z+LP,z<H/2?H/2:H):Math.min(z+LP,H)]])if(b>a+.5&&o.vino){/* levyt lappeen suuntaan */const s=z<H/2?.21:-.21,Q=(u0,u1,c,d,e,V)=>kt.nelio([u0,o.huippu(c)-.3+e,c],[u1,o.huippu(c)-.3+e,c],[u1,o.huippu(d)-.3+e,d],[u0,o.huippu(d)-.3+e,d],[0,-1,s],V,3);Q(x,x1,a,b,.2,RV);Q(x+rako/2,x1-rako/2,a+rako/2,b-rako/2,0,v1);}else if(b>a+.5){kt.nelio([x,Y+.2,a],[x1,Y+.2,a],[x1,Y+.2,b],[x,Y+.2,b],[0,-1,0],RV,3);kt.nelio([x+rako/2,Y,a+(i?rako/2:0)],[x1-rako/2,Y,a+(i?rako/2:0)],[x1-rako/2,Y,b-(i?rako/2:0)],[x+rako/2,Y,b-(i?rako/2:0)],[0,-1,0],v1,3);}}
  m.katto=kt.d;
