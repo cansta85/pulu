@@ -6884,6 +6884,8 @@ function luePohja(f,i){
  for(const w of o.seinat){const i0=Math.floor(w.a0/SOLU),i1=Math.ceil(w.a1/SOLU),j0=Math.floor(w.b0/SOLU+.25),j1=Math.max(j0+1,Math.ceil(w.b1/SOLU-.25));
   for(let a=i0;a<i1;a++){const c=(a+.5)*SOLU,auki=w.aukot.some(x=>x.tyyppi==='ovi'&&c>=x.a0&&c<=x.a1);
    for(let b=j0;b<j1;b++){const x=w.h?a:b,z=w.h?b:a;if(x<0||z<0||x>=GW||z>=GH)continue;umpi[z*GW+x]=1;if(!auki)o.este[z*GW+x]=1;}}}
+ /* portaiden yllä jatkuva komero: valon este on sen etureunassa */
+ o.komero=f.komero||null;if(o.komero){const x=Math.floor(o.komero.x1/SOLU);for(let z=Math.floor(o.komero.z0/SOLU);z<=o.komero.z1/SOLU;z++)umpi[z*GW+x]=o.este[z*GW+x]=1;}
  /* laattalattia märkätiloihin: täyttö huoneen nimen kohdalta */
  o.laatta=new Uint8Array(GW*GH);
  for(const n of o.nimet.filter(n=>/^(wc|suihku|sauna|kylpyhuone)/i.test(n.t))){
@@ -7052,14 +7054,20 @@ function staattiset(o,i){
   if(i===0)for(const p of o.portaat)if(p.ylos){const nousu=(o.kork+14)/p.n,kul=nousu/((p.x1-p.x0)/p.n),a=Math.max(p.x0,o.portaanSeina-4),y=x=>nousu*1.45+(x-p.x0)*kul,b=Math.min(p.x1,p.x0+(o.kork-nousu*1.45)/kul);r.vino(a,y(a),b,y(b),7,p.z0+3.4,p.z0+4.6,hex('#2b2624'));}
   /* pyöreät pystytolpat reunalaudasta kattopalkkiin, tolppa yläpäässä ja käsijohde takaseinällä; olohuoneen puolella ei ole kaidetta */
   for(const p of o.portaat)if(p.ylos&&i===1){const nousu=(o.kork+14)/p.n,kul=nousu/((p.x1-p.x0)/p.n),X=y=>Math.min(p.x1,p.x0+(y-nousu)/kul),Y1=portaanReuna(o,p),KE=hex('#e4dccb');for(let d=28;d<160;d+=21)r.paikka(p.x1-d,p.z0-3.2,0,0).lierio(2.3,Math.min(Y1(p.x1-d)-17,o.kork-14),2.3,o.kork-9,KE);r.nolla();
-   r.laatikko(p.x0-30,o.kork-10,p.z0-6,p.x1+22,o.kork-.4,p.z0+2,VALKO,null,0,true);r.laatikko(p.x1-1,o.tasoero?-ALAS:0,p.z0-2,p.x1+7,o.kork-.4,p.z0+5,VALKO);r.vino(p.x0-14,nousu+88-14*kul,X(o.kork-88),o.kork,5,p.z1-7,p.z1-2.5,KE);}
+   r.laatikko(p.x0-14,o.kork-11,p.z0-6,p.x1+22,o.kork-.4,p.z0+2,VALKO,null,0,true);r.laatikko(p.x0-14,o.kork-11,p.z0+2,p.x0-6,o.kork-.4,p.z1,VALKO,null,0,true);/* kulmasta 90 astetta takaseinään (kuva) */r.laatikko(p.x1-1,o.tasoero?-ALAS:0,p.z0-2,p.x1+7,o.kork-.4,p.z0+5,VALKO);r.vino(p.x0-14,nousu+88-14*kul,X(o.kork-88),o.kork,5,p.z1-7,p.z1-2.5,KE);}
   for(const k of o.kaaret){const N=40,R=(k.x1-k.x0)/2,cx=(k.x0+k.x1)/2,y0=212-R;for(let n=0;n<N;n++){const a=k.x0+n*2*R/N,b=a+2*R/N,d=Math.min(Math.abs(a-cx),Math.abs(b-cx)),y=y0+Math.sqrt(Math.max(0,R*R-d*d))*.98;r.laatikko(a,y,k.z0,b+.3,o.kork,k.z1,SEINAT[i],LEIKKAUS,0,true);}}};
  const laatat=(r,puoli)=>{for(const t of o.tasot)if(t.keittio&&t.x0>W/2&&puoli==='E')for(let z=t.z0,n=0;z<t.z1-1;z+=15,n++)for(let y=90,j=0;y<150;y+=15,j++)r.laatikko(t.x1-1,y+.4,z+.4,t.x1,y+14.6,Math.min(t.z1,z+14.6),kerroin(hex('#77716e'),.88+.24*(((n*7+j*5)%9)/9)));};
  const ovet=(r,katto)=>{const OVI=i===2?hex('#9a6238'):i===0?hex('#b5895a'):OVI0;for(const v of o.ovet){const y=Math.min(204.6,katto);if(v.h)r.laatikko(v.a0,1,v.b-2,v.a1,y,v.b+2,OVI,kerroin(OVI,1.25));else r.laatikko(v.b-2,1,v.a0,v.b+2,y,v.a1,OVI,kerroin(OVI,1.25));}};
- const osa=(nimi,lista,katto,puoli)=>{const r=Rakentaja(),l=Rakentaja();lista.forEach(w=>seinanOsa(r,l,w,katto,o.lattiaY,o.tasoero?-ALAS:0,o.vino&&katto===o.kork?o.huippu:null));if(nimi==='sisa')korkeat(r);for(const x of OMAT)if((puoli||nimi)===x.seina||nimi==='matala')ikkuna3(r,x,katto,o.lattiaY((x.a0+x.a1)/2,x.seina==='N'?40:H-40),x.seina==='S');for(const p of o.patterit)if((puoli||nimi)===patterinSeina(p)||nimi==='matala')patteri3(r,o,p,katto);laatat(r,nimi);m[nimi]=r.d;m[nimi+'-lasi']=l.d;};
+ /* vaatehuoneen jatke portaiden yllä: vino pohja lattiasta ylöspäin ja etuseinä katosta alas */
+ const komero=(r,katto)=>{const q=o.komero;if(!q)return;const kul=q.y1/(q.x1-q.x0),xe=Math.min(q.x1,q.x0+katto/kul),ye=(xe-q.x0)*kul,PO=hex('#cfc8bc'),n=[-.8,.6,0];r.nelio([q.x0,0,q.z0],[xe,ye,q.z0],[xe,ye,q.z1],[q.x0,0,q.z1],n,PO,0);r.nelio([q.x0,-6,q.z0],[xe,ye-6,q.z0],[xe,ye-6,q.z1],[q.x0,-6,q.z1],n.map(v=>-v),kerroin(PO,1.05),0);
+  if(xe<q.x1)r.laatikko(xe-.5,ye-6,q.z0,xe,ye,q.z1,LEIKKAUS);else vinopala(r,q.x1-(q.seina||4),q.z0,q.x1,q.z1,q.y1-6,o.huippu,SEINAT[i],LEIKKAUS);};
+ const osa=(nimi,lista,katto,puoli)=>{const r=Rakentaja(),l=Rakentaja();lista.forEach(w=>seinanOsa(r,l,w,katto,o.lattiaY,o.tasoero?-ALAS:0,o.vino&&katto===o.kork?o.huippu:null));if(nimi==='sisa')korkeat(r);if(['sisa','sisam','matala'].includes(nimi))komero(r,nimi==='sisa'?999:MATALA);for(const x of OMAT)if((puoli||nimi)===x.seina||nimi==='matala')ikkuna3(r,x,katto,o.lattiaY((x.a0+x.a1)/2,x.seina==='N'?40:H-40),x.seina==='S');for(const p of o.patterit)if((puoli||nimi)===patterinSeina(p)||nimi==='matala')patteri3(r,o,p,katto);laatat(r,nimi);m[nimi]=r.d;m[nimi+'-lasi']=l.d;};
  const kt=Rakentaja(),aukko=o.portaat.find(p=>p.ylos),Y=o.kork-.3,LB=i===0?10:60,LP=i===0?H:120,KV=i===0?hex('#a9743f'):hex('#dcd9d2'),RV=i===0?hex('#5d3c20'):hex('#8f8c86'),rako=i===0?.8:1.4;
  for(let x=0,n=0;x<W;x+=LB,n++)for(let z=0,j=0;z<H;z=o.vino&&z<H/2&&z+LP>H/2?H/2:z+LP,j++){const x1=Math.min(W,x+LB),v1=kerroin(KV,.93+.14*(((n*7+j*5)%11)/11));for(const[a,b]of aukko&&x1>aukko.x0&&x<aukko.x1?[[z,Math.min(z+LP,aukko.z0,H)],[Math.max(z,aukko.z1),Math.min(z+LP,H)]]:[[z,o.vino?Math.min(z+LP,z<H/2?H/2:H):Math.min(z+LP,H)]])if(b>a+.5&&o.vino){/* levyt lappeen suuntaan */const s=z<H/2?.21:-.21,Q=(u0,u1,c,d,e,V)=>kt.nelio([u0,o.huippu(c)-.3+e,c],[u1,o.huippu(c)-.3+e,c],[u1,o.huippu(d)-.3+e,d],[u0,o.huippu(d)-.3+e,d],[0,-1,s],V,3);Q(x,x1,a,b,.2,RV);Q(x+rako/2,x1-rako/2,a+rako/2,b-rako/2,0,v1);}else if(b>a+.5){kt.nelio([x,Y+.2,a],[x1,Y+.2,a],[x1,Y+.2,b],[x,Y+.2,b],[0,-1,0],RV,3);kt.nelio([x+rako/2,Y,a+(i?rako/2:0)],[x1-rako/2,Y,a+(i?rako/2:0)],[x1-rako/2,Y,b-(i?rako/2:0)],[x+rako/2,Y,b-(i?rako/2:0)],[0,-1,0],v1,3);}}
  m.katto=kt.d;
+ /* alhaalta katsottaessa aukosta näkyy vaatehuoneen vino pohja ja yläkerran seinä; piirretään vain, kun katse on kattoa alempana */
+ if(i===1&&nousee){const p=nousee,kq=P.kerrokset[2]&&P.kerrokset[2].komero,Y2=o.kork+25,A=Rakentaja(),VS=hex('#cfccc6'),xa=p.x0-6,z0=p.z0+2,z1=p.z1,yl=Y2+285;if(kq){const kul=kq.y1/(kq.x1-kq.x0),ya=o.kork-6,ye=Y2+kq.y1-6;A.nelio([xa,ya,z0],[kq.x1,ye,z0],[kq.x1,ye,z1],[xa,ya,z1],[.8,-.6,0],VS,3);A.nelio([kq.x1,ye,z0],[kq.x1,ye,z1],[kq.x1,yl,z1],[kq.x1,yl,z0],[1,0,0],VS,3);}
+  A.nelio([xa,o.kork,z1],[W-14,o.kork,z1],[W-14,yl,z1],[xa,yl,z1],[0,0,-1],VS,3);A.nelio([xa,o.kork,z0],[W-14,o.kork,z0],[W-14,yl,z0],[xa,yl,z0],[0,0,1],VS,3);A.nelio([W-14,o.kork,z0],[W-14,o.kork,z1],[W-14,yl,z1],[W-14,yl,z0],[-1,0,0],VS,3);A.nelio([xa,yl,z0],[W-14,yl,z0],[W-14,yl,z1],[xa,yl,z1],[0,-1,0],kerroin(VS,.95),3);m.aukosta=A.d;}
  osa('matala',o.seinat,MATALA);osa('sisa',o.seinat.filter(w=>!w.puoli),o.kork);osa('sisam',o.seinat.filter(w=>!w.puoli),MATALA,'sisa');
  for(const s of'NSWE'){const l=o.seinat.filter(w=>w.puoli===s);osa(s,l,o.kork);osa(s+'-',l,12);osa(s+'m',l,MATALA,s);}
  return m;
@@ -7089,7 +7097,7 @@ function selka(o,k,vain){
 }
 /* ulkoseinä, jolla kaluste on kiinni: piilotetaan seinän mukana, ettei se jää ilmaan */
 const maalinSeina=k=>{const[cx,cz]=keski(k);return k.w>=k.h?(cz<34?'N':cz>H-34?'S':''):cx<26?'W':cx>W-26?'E':'';};
-function ulkoseina(k){const l=laji(k);if(l==='riippu'||l==='pallo'||l==='kangas'||!(seinalla(k)||['peili','taulu','kahvila','takit','oksanaulakko','lasiteline','kuvakehys','havu'].includes(l)||(l==='tv'&&lattiasta(k)>50)))return'';
+function ulkoseina(k){const l=laji(k);if(l==='maali')return lattiasta(k)>=100?maalinSeina(k):'';/* väliseinän maalipinta ei piiloudu ulkoseinän mukana */if(l==='riippu'||l==='pallo'||l==='kangas'||!(seinalla(k)||['peili','taulu','kahvila','takit','oksanaulakko','lasiteline','kuvakehys','havu'].includes(l)||(l==='tv'&&lattiasta(k)>50)))return'';
  const[cx,cz]=keski(k),t=(k.kulma||0)*Math.PI/180,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t)),ex=(k.w*c+k.h*s)/2,ez=(k.w*s+k.h*c)/2;
  const R0=lattiasta(k)>=100?36:24,x=cx-ex<R0?'W':cx+ex>W-R0?'E':'',z=cz-ez<32?'N':cz+ez>H-32?'S':'';return ex>ez?z||x:x||z;/* nurkassa pitkä sivu ratkaisee */}
 /* kaareva pinta: f(u,v) → [x,y,z], ruutu kerrallaan oman normaalinsa mukaan. suunta 1/-1 = kummalle puolelle normaali osoittaa */
@@ -7137,7 +7145,7 @@ function kalusteet(o,lista,palaa,tvPaalla,taysi,vain){
   else if(l==='kuusi'){const R=Math.min(a,b);r.lierio(6,0,6,22,hex('#5d4330'));const T=9,sade=yy=>R*(1-.93*(yy-20)/(h-20));for(let i=0;i<T;i++){const y0=20+i*(h-24)/T,y1=Math.min(h,y0+(h-24)/T*1.7);r.lierio(sade(y0),y0,sade(y1)*.55,y1,kerroin(v,.78+.22*((i%2))));}
    const loistaa=palaa.some(d=>Math.hypot(d.x-cx,d.y-cz)<R+30);for(let i=0;i<64;i++){const f=(i+.5)/64,yy=26+(h-40)*f,t=i*2.39996,rr=sade(yy)*.97,pallo=i%3===0,q1=pallo?3:1.3;r.paikka(cx+Math.cos(t)*rr,cz+Math.sin(t)*rr,i*31,y+yy);r.laatikko(-q1,-q1,-q1,q1,q1,q1,pallo?hex(i%2?'#b3212c':'#c9a24a'):loistaa?hex('#ffe9a8'):hex('#a59c80'),null,pallo||!loistaa?0:2,true);}
    r.paikka(cx,cz,0,y+h).laatikko(-7,-2,-1.5,7,3,1.5,hex('#d8d3c4')).laatikko(-1.8,-6,-1.5,1.8,9,1.5,hex('#d8d3c4'));}
-  else if(l==='maali'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),sivu=o.vino&&s%2===1,ylos=o.vino&&lattiasta(k)+h>=245,yl=Math.min(ylos?400:h,taysi?(sivu?o.kork:KK)-(o.vino?lattiasta(k):0)-.3:(MATALA-LA)-.5),e=.6,
+  else if(l==='maali'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),sivu=o.vino&&s%2===1,ylos=o.vino&&lattiasta(k)+h>=245,yl=Math.min(ylos?400:h,taysi?(sivu?o.kork:KK)-lattiasta(k)-.3:(MATALA-LA)-.5),e=.6,
     /* vinon katon alla sivuseinän pinta leikataan kattoa myöten */levy=(x0,z0,x1,z1,y0,y1,A,c1)=>{if(!sivu||!taysi)return r.levy(x0,z0,x1,z1,y0,y1,A,c1);const Y=z=>Math.max(y0,Math.min(y1,o.huippu(cz+z)-lattiasta(k)-.3)),hz=H/2-cz,n=z0<hz&&z1>hz?[z0,hz,z1]:[z0,z1];for(let i=0;i<n.length-1;i++)if(Math.max(Y(n[i]),Y(n[i+1]))>y0+.2)r.nelio([x0,y0,n[i]],[x1,y0,n[i+1]],[x1,Y(n[i+1]),n[i+1]],[x0,Y(n[i]),n[i]],A,c1,3);},pinta=(u0,u1,y0,y1,c1,d)=>{if(y1>yl)y1=yl;if(y1-y0<.3)return;const q1=e+d,A=[[0,0,1],[-1,0,0],[0,0,-1],[1,0,0]][s];if(s===0)levy(u0,-b+q1,u1,-b+q1,y0,y1,A,c1);else if(s===2)levy(u0,b-q1,u1,b-q1,y0,y1,A,c1);else if(s===3)levy(-a+q1,u0,-a+q1,u1,y0,y1,A,c1);else levy(a-q1,u0,a-q1,u1,y0,y1,A,c1);},pit0=s%2?b:a;
    if(/paneeli/i.test(k.nimi)){pinta(-pit0,pit0,0,yl,v,0);for(let u=-pit0+3,i=0;u<pit0-1;u+=[4,9,4,16][i%4],i++)pinta(u,Math.min(pit0,u+1.3),0,yl,tumma,.2);}
    else if(/hirsi/i.test(k.nimi)){for(let y=0,i=0;y<yl;y+=12,i++){pinta(-pit0,pit0,y,y+11,kerroin(v,.92+.16*((i*5%7)/6)),0);pinta(-pit0,pit0,y+11,y+12,jalka,0);}}
@@ -7657,6 +7665,8 @@ function laskeSovitus(){
  if(kam.zoom!==1){kam.x=t[0];kam.z=t[2];}
 }
 const etaisyys=()=>kam.sovitus/kam.zoom;
+/* onko silmä kattoa alempana ja talon kohdalla tai aivan sen vieressä */
+const katseAlle=kork=>{const D=etaisyys(),cp=Math.cos(kam.pitch),x=kam.x+Math.sin(kam.yaw)*cp*D,z=kam.z+Math.cos(kam.yaw)*cp*D;return kam.y+Math.sin(kam.pitch)*D<kork-3&&x>-150&&x<W+150&&z>-150&&z<H+150;};
 function pyydaPiirto(){dirty=true;if(!odottaa){odottaa=true;requestAnimationFrame(kuva);}}
 function kuva(){
  odottaa=false;if(!dirty||juuri.hidden||!gl||gl.isContextLost()||!cv.clientWidth)return;dirty=false;tvAika=performance.now()/1000;
@@ -7674,7 +7684,7 @@ function kuva(){
    for(const j of[0,1,2,3]){const k=v.kanavat[j],t=k||{x:0,y:0,z:0},c1=k?tvVari(i*4+j,t.toistaa):[0,0,0];gl.uniform3f(paikat['tvp'+(j+1)],t.x,t.y,t.z);gl.uniform3f(paikat['tv'+(j+1)],...c1);}
    gl.uniform1f(paikat.aika,tvAika%1000);gl.uniform3f(paikat.laatta,...(i===2?[.38,.43,.53]:i===0?[.64,.53,.46]:[.60,.64,.67]));gl.uniform1f(paikat.tiili,i===0?1:0);gl.uniform1f(paikat.tausta,L?.13+.27*L.paiva:.33);/* vakio: lampun sytyttäminen ei saa himmentää muita huoneita */
    gl.activeTexture(gl.TEXTURE0);
-   if(!lasi){piirra(v.m.perus);piirra(st.talo||st.ulko?v.m.alasKansi:v.m.alas);if(taysi)piirra(v.m.katto);piirra(v.kal);for(const x of'NSWE')if(taysi&&!piilo[x]||tt&&kauko[x])piirra(v.seinilla[x]);}for(const k of osat)piirra(v.m[k+(lasi?'-lasi':'')]);}}
+   if(!lasi){piirra(v.m.perus);piirra(st.talo||st.ulko?v.m.alasKansi:v.m.alas);if(taysi)piirra(v.m.katto);if(taysi&&v.m.aukosta&&!st.talo&&!st.ulko&&katseAlle(pohja(i).kork))piirra(v.m.aukosta);piirra(v.kal);for(const x of'NSWE')if(taysi&&!piilo[x]||tt&&kauko[x])piirra(v.seinilla[x]);}for(const k of osat)piirra(v.m[k+(lasi?'-lasi':'')]);}}
  gl.disable(gl.BLEND);gl.depthMask(true);
  if(st.ulko){const sataa=ulkoGl.sade(saaNyt,L,new Float32Array(mat),tvAika,h);gl.useProgram(ohj);if(sataa&&!sadeAjastin&&!rauhallinen())sadeAjastin=setTimeout(()=>{sadeAjastin=0;if(st.ulko&&!juuri.hidden&&!document.hidden)pyydaPiirto();},42);ulkoElaa();}
  sijoitaMerkit();tvElaa();
