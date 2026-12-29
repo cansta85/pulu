@@ -6538,6 +6538,9 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 /* muutettu seinä pohjassa */
 #koti .koti-kalu.koti-seina{border:0;border-radius:0;background:#c9ccd1;overflow:visible;pointer-events:none}#koti .koti-kalu.koti-seina svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 @media(max-width:480px){#koti .koti-luku{padding:0 3px 0 7px;font-size:12px}#koti .koti-luku input{width:46px;font-size:14px}#koti .koti-luvut{flex:1 0 100%}}
+/* viimeisimmät omat sävyt */
+#koti .koti-savyt{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:inherit}#koti .koti-savyt[hidden]{display:none}#koti #koti-varit-lomake .koti-varit-ots{text-align:left}
+@media(max-width:480px){#koti .koti-savyt{gap:5px}#koti .koti-savyt button.koti-vari{width:30px;height:30px}#koti #koti-seinavarit button.koti-vari,#koti #koti-seinavarit .koti-vari-oma{width:30px;height:30px}#koti #koti-seinavarit{gap:5px}}
 </style>
 <script>
 /* Koti ulkoa: julkisivut, vesikatto, pihat ja elävä sää. Mitat ja osien paikat tulevat pohjan mukana (P.ulko, yksityinen);
@@ -8502,21 +8505,25 @@ const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return'rgba('+(n>>16)+','
 const variNimi=v=>{const x=VARIT.find(x=>x[0]===(v||''));return x?x[1]:'Oma väri '+v;};
 function asetaVari(v){const k=valittuK();if(!k)return;
  set({kal:st.kal.map(x=>x.id===k.id?Object.assign({},x,{vari:v||undefined}):x),note:k.nimi+': '+variNimi(v).toLowerCase()+'.'});}
+/* Kymmenen viimeisintä itse sekoitettua sävyä: käyttäjän omassa tilassa, joten samat näkyvät kaikilla laitteilla. Uusin ensin. */
+const SAVYT='pulu-koti-savyt-v1',savyt=()=>{try{const l=JSON.parse(PuluStore.getItem(SAVYT)||'[]');return Array.isArray(l)?l.filter(v=>/^#[0-9a-f]{6}$/.test(v)).slice(0,10):[];}catch(_){return[];}};
+function muistaSavy(v){v=String(v).toLowerCase();if(!/^#[0-9a-f]{6}$/.test(v)||VARIT.some(x=>x[0]===v))return;const l=savyt();if(l[0]!==v)PuluStore.setItem(SAVYT,JSON.stringify([v,...l.filter(x=>x!==v)].slice(0,10)));}
+const varinappi=(v,n)=>'<button type="button" class="koti-vari" data-vari="'+v+'" aria-label="'+n+'" title="'+n+'" style="--vari:'+v+'"></button>',savynapit=l=>l.length?'<span class="koti-varit-ots">Viimeisimmät omat sävyt</span>'+l.map(v=>varinappi(v,'Oma sävy '+v)).join(''):'';
 /* Väripaletti + oma väri (selaimen värinvalitsin). Rakennetaan kerran ja päivitetään paikallaan, jotta
    avoin värinvalitsin ei katoa kesken valinnan. */
 function variNapit(el,nyk){
  nyk=nyk||'';
  if(!el.childElementCount){
   el.innerHTML=VARIT.map(([v,n])=>'<button type="button" class="koti-vari" data-vari="'+v+'" aria-label="'+n+'" title="'+n+'" style="--vari:'+(v||VARI_OLETUS)+'"></button>').join('')
-   +'<label class="koti-vari koti-vari-oma" title="Oma väri"><input type="color" aria-label="Oma väri" value="#4a90e2"></label>';
+   +'<label class="koti-vari koti-vari-oma" title="Oma väri"><input type="color" aria-label="Oma väri" value="#4a90e2"></label><div class="koti-savyt" hidden></div>';
   const inp=el.querySelector('input');
-  inp.addEventListener('input',()=>{const k=valittuK();if(!k)return;el.lastElementChild.style.setProperty('--vari',inp.value);
+  inp.addEventListener('input',()=>{const k=valittuK();if(!k)return;inp.parentElement.style.setProperty('--vari',inp.value);
    const b=kalEl.querySelector('[data-kal="'+k.id+'"]');if(b){b.style.setProperty('--kv',rgba(inp.value,.6));b.style.setProperty('--kr',inp.value);}});
-  inp.addEventListener('change',()=>asetaVari(inp.value.toLowerCase()));
+  inp.addEventListener('change',()=>{muistaSavy(inp.value);asetaVari(inp.value.toLowerCase());});
  }
- const oma=!!nyk&&!VARIT.some(x=>x[0]===nyk);
+ const oma=!!nyk&&!VARIT.some(x=>x[0]===nyk),sl=savyt(),se=el.querySelector('.koti-savyt');if(se.dataset.avain!==sl.join()){se.dataset.avain=sl.join();se.innerHTML=savynapit(sl);se.hidden=!sl.length;}
  el.querySelectorAll('button[data-vari]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vari===nyk)));
- const lab=el.lastElementChild,inp=lab.firstChild;lab.classList.toggle('valittu',oma);
+ const lab=el.querySelector('.koti-vari-oma'),inp=lab.firstChild;lab.classList.toggle('valittu',oma);
  if(oma){lab.style.setProperty('--vari',nyk);if(document.activeElement!==inp)inp.value=nyk;}else lab.style.removeProperty('--vari');
 }
 const isKal=()=>st.tyokalu==='kaluste';
@@ -9081,12 +9088,12 @@ const M3=window.puluKotiMuokkaus({st,K:K3.sisus,koti:{valitse:k=>valitse(k),tyhj
  sijainti:k=>k.nimi+': '+sijainti(k)+(k.lattiasta>0?', korkeudella '+Math.round(k.lattiasta)+' cm':''),vihje:t=>{const e=q('koti-vihje');e.textContent=t;e.hidden=false;clearTimeout(vihjeAjastin);vihjeAjastin=setTimeout(()=>{e.hidden=true;},2600);},variNimi,oikea:()=>(DOK.oikea.data||{kal:[]}).kal,oikeatTilat:()=>(DOK.oikea.data||{}).tilat||{}}});
 /* seinän värit: talossa jo käytetyt, valmis paletti ja oma väri */
 function seinaVarit(){
- const el=q('koti-seinavarit'),{nyt,koti}=M3.varit(),avain=koti.join(),nappi=(v,n)=>'<button type="button" class="koti-vari" data-vari="'+v+'" aria-label="'+n+'" title="'+n+'" style="--vari:'+v+'"></button>';
- if(el.dataset.avain!==avain){el.dataset.avain=avain;const syotto=el.querySelector('input');if(!syotto||document.activeElement!==syotto)
-  el.innerHTML=(koti.length?'<span class="koti-varit-ots">Kodin värit</span>'+koti.map((v,i)=>nappi(v,'Kodin väri '+(i+1)+' '+v)).join('')+'<span class="koti-varit-ots">Muut</span>':'')+VARIT.filter(x=>x[0]&&!koti.includes(x[0])).map(([v,n])=>nappi(v,n)).join('')+'<label class="koti-vari koti-vari-oma" title="Oma väri"><input type="color" aria-label="Oma väri" value="#c8b8a8"></label><button type="button" class="koti-ilman" data-vari="">Ilman maalia</button>';}
+ const el=q('koti-seinavarit'),{nyt,koti:kaikki}=M3.varit(),sl=savyt(),koti=kaikki.filter(v=>!sl.includes(v)),avain=sl.join()+'|'+koti.join(),nappi=varinappi,syotto=el.querySelector('input');
+ if(el.dataset.avain!==avain&&(!syotto||document.activeElement!==syotto)){el.dataset.avain=avain;
+  el.innerHTML=savynapit(sl)+(koti.length?'<span class="koti-varit-ots">Kodin värit</span>'+koti.map((v,i)=>nappi(v,'Kodin väri '+(i+1)+' '+v)).join('')+'<span class="koti-varit-ots">Muut</span>':sl.length?'<span class="koti-varit-ots">Muut</span>':'')+VARIT.filter(x=>x[0]&&!koti.includes(x[0])).map(([v,n])=>nappi(v,n)).join('')+'<label class="koti-vari koti-vari-oma" title="Oma väri"><input type="color" aria-label="Oma väri" value="#c8b8a8"></label><button type="button" class="koti-ilman" data-vari="">Ilman maalia</button>';}
  el.querySelectorAll('button[data-vari]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vari===nyt)));const inp=el.querySelector('input');if(inp&&/^#[0-9a-f]{6}$/.test(nyt)&&document.activeElement!==inp)inp.value=nyt;
 }
-q('koti-seinavarit').addEventListener('click',e=>{const b=e.target.closest('button[data-vari]');if(b)M3.varita(b.dataset.vari);});q('koti-seinavarit').addEventListener('change',e=>{if(e.target.type==='color')M3.varita(e.target.value.toLowerCase());});
+q('koti-seinavarit').addEventListener('click',e=>{const b=e.target.closest('button[data-vari]');if(b)M3.varita(b.dataset.vari);});q('koti-seinavarit').addEventListener('change',e=>{if(e.target.type!=='color')return;const v=e.target.value.toLowerCase();muistaSavy(v);e.target.blur();/* lista päivittyy, kun kenttä ei ole enää käytössä */M3.varita(v);});
 q('koti-3d-muokkaa').onclick=()=>set(st.muokkaa?{muokkaa:false,valittu:null,valittuD:null,dnimi:'',valikko:false,lomake:false,varit:false,note:'Muokkaus valmis.'}:{muokkaa:true,kolmi:true,valittu:null,valittuD:null,dnimi:'',valikko:false,lomake:false,varit:false,note:'3D-muokkaus: napauta tavaraa tai seinää. Tyhjästä kohdasta vetämällä käännät kuvaa.'});
 const OHJE3='Vedä kääntääksesi, kahdella sormella siirrät ja zoomaat. Napauta ovea tai verhoa. Kaksoisnapautus tyhjään kohtaan palauttaa näkymän.';
 q('koti-3d-nappi').onclick=()=>{pyysi3=true;set(st.kolmi?{kolmi:false,varit:false,note:''}:{kolmi:true,muokkaa:false,valittu:null,valittuD:null,dnimi:'',valikko:false,lomake:false,varit:false,note:OHJE3});if(st.kolmi)setTimeout(()=>{if(st.note===OHJE3)set({note:''});},9000);};
