@@ -6802,7 +6802,7 @@ function maa(r){
  for(const[m,c,x0,z0,x1,z1,y]of U.pinnat)r.nelio([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[0,1,0],hex(c),m);
 }
 /* irtolohkareet [x,y,z,säde,korkeus,siemen]; pesat = Pulun lohkareet: taka-länsi, etu-länsi, etu-itä, taka-itä */
-const LOHKAREET=(()=>{const PO=U.maa.pohja,q=f=>Z0+(Z1-Z0)*f;return[[-250,PO-40,q(.17),72,150,1],[-190,PO-250,q(.62),46,95,2],[W+260,PO-60,q(.3),62,125,3],[W+200,PO-30,q(.86),66,135,4],[-240,PO-30,q(.93),60,120,5]];})(),pesat=[0,4,3,2].map(i=>LOHKAREET[i].slice(0,3));
+const LOHKAREET=(()=>{const PO=U.maa.pohja,q=f=>Z0+(Z1-Z0)*f;return[[-250,PO-40,q(.17),72,150,1],[-190,PO-250,q(.62),46,95,2],[W+260,PO-60,q(.3),62,125,3],[W+250,PO-30,q(.86),66,135,4],[-270,PO-30,q(.93),60,120,5]];})(),pesat=[0,4,3,2].map(i=>LOHKAREET[i].slice(0,3));
 /* --- leijuva saari: talon ja pihojen leikattu pala on irronnut maasta. Pihoja kiertää epätasainen ruohoreunus, talon kohdalla leikkaus jää paljaaksi,
    ja alapuoli kapenee kallioksi. Kaikki lasketaan pohjan mitoista, satunnaisuus on aina sama. --- */
 const arpa=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+7.3)*43758.5453;return v-Math.floor(v);},aalto=(x,s)=>{const i=Math.floor(x),f=x-i,q=f*f*(3-2*f);return arpa(i,s)*(1-q)+arpa(i+1,s)*q;},pehmea=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -8039,6 +8039,17 @@ function asetaTyyli(){
 }
 /* laite ei jaksa tai tue tyyliä: palataan nykyiseen */
 function tyyliPois(e){if(gl.isContextLost())return;console.warn('Kodin tyyli:',e&&e.message);try{if(TY)TY.tuhoa();}catch(_){}TY=null;tyyliTuki=false;tyyliVika=true;ulkoGl=null;[ohj,paikat]=ohjelmat[0];gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);gl.activeTexture(gl.TEXTURE0);gl.useProgram(ohj);setTimeout(()=>koti.tyyliEiKay&&koti.tyyliEiKay(),0);}
+/* Pulun vapaa reitti pesästä p pesään q: ulos saaren viereen, ympäri ja takaisin. m = {x0, x1, z0, z1}: talon (kerrokset liu'utettuina) ja saaren ulkoreunat.
+   Kulmat pyöristetään; palauttaa {pituus, kohta(0–1) → [paikka, suunta]}. Kulkee aina 2. kerroksen alapuolella tai kaiken ulkopuolella */
+function pulunReitti(E,p,q,m){
+ const V=190,XL=Math.min(m.x0-V,-290),XI=Math.max(m.x1+V,E[2][0]+40,E[3][0]+40),ita=i=>i>1,etu=i=>i===1||i===2,X=i=>ita(i)?XI:XL,Z=etu(p)?m.z1+V:m.z0-V,ulos=i=>E[i][2]+(i===1?55:0),A=E[p],B=E[q],oma=i=>E[i][0]+(ita(i)?40:-40);
+ const w=[[A[0],A[2]]];if(ita(p)===ita(q))w.push([X(p),ulos(p)],[X(p),ulos(q)]);else if(etu(p)===etu(q))w.push([oma(p),Z],[oma(q),Z]);else w.push([oma(p),Z],[X(q),Z],[X(q),ulos(q)]);w.push([B[0],B[2]]);
+ /* pyöristys: kulman molemmin puolin enintään 150 cm, kaaren sijaan tiheä murtoviiva */
+ const r=[w[0]];for(let i=1;i<w.length-1;i++){const[a,b,c]=[w[i-1],w[i],w[i+1]],l1=Math.hypot(b[0]-a[0],b[1]-a[1])||1,l2=Math.hypot(c[0]-b[0],c[1]-b[1])||1,k1=Math.min(150,l1*.48)/l1,k2=Math.min(150,l2*.48)/l2,s=[0,1].map(j=>b[j]+(a[j]-b[j])*k1),e=[0,1].map(j=>b[j]+(c[j]-b[j])*k2);for(let n=0;n<=10;n++){const t=n/10;r.push([0,1].map(j=>(1-t)*(1-t)*s[j]+2*t*(1-t)*b[j]+t*t*e[j]));}}r.push(w[w.length-1]);
+ const L=[0];for(let i=1;i<r.length;i++)L.push(L[i-1]+Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]));const pituus=L[L.length-1];
+ const xz=u=>{const d=rajaa(u,0,1)*pituus;let i=1;while(i<L.length-1&&L[i]<d)i++;const f=(d-L[i-1])/(L[i]-L[i-1]||1);return[0,1].map(j=>r[i-1][j]+(r[i][j]-r[i-1][j])*f);};
+ return{pituus,kohta:u=>{const c=xz(u),a=xz(u-.02),b=xz(u+.02);return[[c[0],A[1]+(B[1]-A[1])*u+160*Math.pow(Math.sin(Math.PI*u),2),c[1]],Math.atan2(b[0]-a[0],b[1]-a[1])];}};
+}
 /* Pulu istuu sen puolen lohkareella, josta katsotaan, ja lentää toiselle, kun kamera kiertää talon. Pesät kiertävät saaren: 0 taka-länsi, 1 etu-länsi, 2 etu-itä, 3 taka-itä */
 let pesa=-1,lento=null;
 function puluNyt(){
@@ -8046,10 +8057,9 @@ function puluNyt(){
  /* puoli vaihtuu vasta selvästi keskikohdan ohi, ettei Pulu lennä edestakaisin */
  let ita=pesa>1,etu=pesa===1||pesa===2;if(pesa<0||Math.abs(s)>.2)ita=s>0;if(pesa<0||Math.abs(c)>.2)etu=c>0;const uusi=ita?(etu?2:3):etu?1:0;
  if(pesa<0||rauhallinen()){pesa=uusi;lento=null;}
- if(!lento&&uusi!==pesa){const a=paikka(pesa),b=paikka(uusi),v=(pesa-uusi+4)%4===2,u=250+650*st.uporras,k=a.map((x,j)=>(x+b[j])/2);
-  if(v)k[1]=2300;else{k[1]+=420;if(pesa<2&&uusi<2)k[0]=-u;else if(pesa>1&&uusi>1)k[0]=W+u;else k[2]=pesa===1||pesa===2?ULK.Z1+700:ULK.Z0-700;}/* talon ympäri, vastakkaiseen kulmaan sen yli */
-  lento={a,b,k,alku:nyt,kesto:v?3600:2600,mista:pesa,minne:uusi};pesa=uusi;}
- if(lento){const t=(nyt-lento.alku)/lento.kesto;if(t>=1)lento=null;else{pyydaPiirto();const{a,b,k}=lento,e=t*t*(3-2*t),p=a.map((x,j)=>(1-e)*(1-e)*x+2*e*(1-e)*k[j]+e*e*b[j]),d=a.map((x,j)=>(1-e)*(k[j]-x)+e*(b[j]-k[j])),kulma=Math.atan2(d[0],d[2]),kohti=(x,y,f)=>{const q=Math.atan2(Math.sin(y-x),Math.cos(y-x));return x+q*rajaa(f,0,1);},alkuun=kohti(suunta(lento.mista),kulma,t/.15),liuku1=t>.12&&t<.85?.55+.45*Math.sin(t*9):1;
+ if(!lento&&uusi!==pesa){lento={alku:nyt,mista:pesa,minne:uusi};pesa=uusi;}
+ /* reitti lasketaan joka kuvaan kerrosten nykyisistä paikoista: säätimen liikutus kesken lennon ei aiheuta törmäystä */
+ if(lento){const x=SISALLA().map(i=>liuku(i)[0]),reitti=pulunReitti([0,1,2,3].map(paikka),lento.mista,lento.minne,{x0:Math.min(0,...x),x1:W+Math.max(0,...x),z0:ULK.Z0-135,z1:ULK.Z1+135}),t=(nyt-lento.alku)/(700+reitti.pituus*1.05);if(t>=1)lento=null;else{pyydaPiirto();const e=t*t*(3-2*t),[p,kulma]=reitti.kohta(e),kohti=(x,y,f)=>{const q=Math.atan2(Math.sin(y-x),Math.cos(y-x));return x+q*rajaa(f,0,1);},alkuun=kohti(suunta(lento.mista),kulma,t/.15),liuku1=t>.12&&t<.85?.55+.45*Math.sin(t*9):1;
   return{p,a:kohti(alkuun,suunta(lento.minne),(t-.82)/.18),lento:true,siipi:.12+.75*liuku1*Math.sin((nyt-lento.alku)/1000*2*Math.PI*3.2),malli:TYYLIT.puluMalli};}}
  return{p:paikka(pesa),a:suunta(pesa),malli:TYYLIT.puluMalli};
 }
