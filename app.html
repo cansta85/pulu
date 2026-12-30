@@ -6484,8 +6484,13 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti-tilanne .koti-kulutus .koti-arvio>*{border-top:1px solid var(--line);padding-top:6px;font-weight:600;color:var(--text)}
 #koti-tilanne-kulutus .koti-kulutus td:last-child{white-space:normal}
 #koti-tilanne-kulutus .koti-palvelin .koti-tilanne-viesti{margin-top:8px}
-#koti-tilanne .koti-harja-alueet tr:first-child th:not(:first-child){text-align:right;font-size:12px}
-#koti-tilanne .koti-harja-vajaa{color:var(--text);font-weight:600}
+#koti-tilanne .koti-hampaisto{margin:14px 0 0}
+#koti-tilanne .koti-hampaisto svg{display:block;width:100%;max-width:360px;margin:0 auto}
+#koti-tilanne .koti-hampaisto path[data-s]{stroke:#4a1a24;stroke-width:.9}#koti-tilanne .koti-hampaisto .ien{fill:none;stroke:#8a3d4c;stroke-width:42;stroke-linecap:round}
+#koti-tilanne .koti-hampaisto text{text-anchor:middle;fill:var(--text);font-size:14px;font-variant-numeric:tabular-nums}#koti-tilanne .koti-hampaisto .vajaa{font-weight:700}#koti-tilanne .koti-hampaisto .n{fill:var(--muted);font-size:12px}
+#koti-tilanne .koti-hampaisto figcaption{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;font-size:13px}
+#koti-tilanne .koti-hampaisto i{width:110px;height:11px;border-radius:6px;border:1px solid #8a3d4c;background:linear-gradient(90deg,rgb(214,32,40),#fff)}
+#koti-tilanne .koti-hampaisto p{text-align:center}
 #koti-tilanne .koti-harja-viikko{width:100%;margin-top:10px;border-collapse:separate;border-spacing:2px;table-layout:fixed;text-align:center;font-size:13px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #koti-tilanne .koti-harja-viikko th{font-weight:400;font-size:12px;color:var(--muted)}#koti-tilanne .koti-harja-viikko tr>:first-child{text-align:left;width:40px}
 #koti-tilanne .koti-harja-viikko td{padding:5px 0;border-radius:7px;color:var(--muted)}#koti-tilanne .koti-harja-viikko .koti-harja-tehty{background:rgba(79,191,103,.22);color:var(--text);font-weight:600}
@@ -9644,6 +9649,22 @@ function koneetOsio(v){
 }
 /* hammasharjat: viimeisin harjaus, alueet ja viikko. Alue on vajaa alle 5 sekunnissa (harjan oma raja). */
 const minS=s=>s<60?s+' s':Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':'');
+/* Hampaisto kuin peilistä katsottuna: ylä- ja alakaari, 7 hammasta puolella; hampaan ulko- ja sisäpuoli värjätään alueensa sekuntien mukaan.
+   al = [ylä vasen ulko, sisä, ala vasen u, s, ylä oikea u, s, ala oikea u, s]; tavoite noin 15 s alueelle (2 min / 8). */
+const HAMMAS=[[16,23],[13,23],[15,26],[17,30],[18,32],[23,36],[21,34]];
+function hampaisto(al){
+ const NS='http://www.w3.org/2000/svg',e=(n,o,t)=>{const x=document.createElementNS(NS,n);for(const k in o)x.setAttribute(k,o[k]);if(t!=null)x.textContent=t;return x;},/* 0 s punainen → 15 s valkoinen, liukuen */vari=s=>{const t=Math.max(0,Math.min(1,s/15));return'rgb('+[214,32,40].map(v=>Math.round(v+(255-v)*t)).join()+')';},f=v=>v.toFixed(1);
+ const fig=el('figure',null,'koti-hampaisto'),svg=e('svg',{viewBox:'0 0 320 312',role:'img','aria-label':'Harjatut alueet: '+['ylhäällä vasen','alhaalla vasen','ylhäällä oikea','alhaalla oikea'].map((n,i)=>n+' ulkopinta '+al[i*2]+' s, sisäpinta '+al[i*2+1]+' s').join('; ')});
+ [[1,128,0],[-1,184,2]].forEach(([yla,cy,i0])=>{svg.append(e('path',{class:'ien',d:`M73 ${cy-yla*15}A88 104 0 0 ${yla>0?1:0} 247 ${cy-yla*15}`}));for(const p of[-1,1]){const i=i0+(p>0?4:0),kohta=t=>[160+p*88*Math.sin(t),cy-yla*104*Math.cos(t)];let t=0,matka=0;
+   const siirry=m=>{while(matka<m){const q=kohta(t);t+=.004;const r=kohta(t);matka+=Math.hypot(r[0]-q[0],r[1]-q[1]);}};let alku=1;
+   for(const[w,d]of HAMMAS){siirry(alku+w/2);alku+=w+2.6;const[x,y]=kohta(t),nx=Math.sin(t)/88*p,ny=-yla*Math.cos(t)/104,h=Math.hypot(nx,ny),g=e('g',{transform:'translate('+f(x)+' '+f(y)+') rotate('+f(Math.atan2(nx/h,-ny/h)*180/Math.PI)+')'}),W=w/2,D=d/2,r=Math.min(6,W*.7);
+    g.append(e('path',{d:`M${-W} -.7V${-D+r}Q${-W} ${-D} ${-W+r} ${-D}H${W-r}Q${W} ${-D} ${W} ${-D+r}V-.7Z`,'data-s':al[i],fill:vari(al[i])}),e('path',{d:`M${-W} .7V${D-r}Q${-W} ${D} ${-W+r} ${D}H${W-r}Q${W} ${D} ${W} ${D-r}V.7Z`,'data-s':al[i+1],fill:vari(al[i+1])}));svg.append(g);}
+   const teksti=(s,x,y)=>svg.append(e('text',{x,y,class:'s'+(s<5?' vajaa':'')},(s<5?'⚠ ':'')+s+' s'));teksti(al[i],160+p*128,cy-yla*80+5);teksti(al[i+1],160+p*38,cy-yla*34+5);}
+  svg.append(e('text',{x:160,y:cy-yla*68+4,class:'n'},yla>0?'Ylhäällä':'Alhaalla'));});
+ svg.append(e('text',{x:72,y:160,class:'n'},'Vasen'),e('text',{x:248,y:160,class:'n'},'Oikea'));
+ const sel=el('figcaption');sel.append(el('span','0 s'),el('i'),el('span','15 s tai yli'));
+ fig.append(svg,sel,el('p','Kuin peilistä: ulkopinnan ajat kaaren ulkopuolella, sisäpinnan sisäpuolella.','koti-tilanne-viesti'));return fig;
+}
 function harjatOsio(v){
  const e=q('koti-tilanne-harjat');if(!Array.isArray(v)||!v.length){e.replaceChildren();return;}
  const osat=[el('h3','Hammasharjat')];
@@ -9653,8 +9674,7 @@ function harjatOsio(v){
   const dl=el('dl'),rivi=(k,s,huomio)=>dl.append(el('dt',k),el('dd',s,huomio?'koti-huomio':''));
   if(x){rivi('Viimeksi',aika(x.aika));rivi('Kesto',minS(x.harjattu_s)+(x.ohjelman_s>x.harjattu_s?' (ohjelma '+minS(x.ohjelman_s).replace(/ /g,'\u00a0')+')':''));if(x.pisteet!=null)rivi('Pisteet',x.pisteet+' / 100');if(x.liikaa_s)rivi('Painoit liikaa',minS(x.liikaa_s),x.liikaa_s>=10);}
   if(h.akku!=null)rivi('Akku',h.akku+' %',h.akku<=20);if(dl.children.length)a.append(dl);
-  if(x&&x.alueet_s.length>=8&&x.alueet_s.slice(0,8).every(s=>s!=null)){const ta=el('table',null,'koti-kulutus koti-harja-alueet'),o=el('tr');o.append(el('th','Alueet'),el('th','Ulkopinta'),el('th','Sisäpinta'));ta.append(o);
-   ['Ylhäällä vasen','Alhaalla vasen','Ylhäällä oikea','Alhaalla oikea'].forEach((nimi,i)=>{const r=el('tr');r.append(el('th',nimi));for(const s of x.alueet_s.slice(i*2,i*2+2)){const d=el('td',(s<5?'⚠ ':'')+s+' s');if(s<5)d.className='koti-harja-vajaa';r.append(d);}ta.append(r);});a.append(ta);}
+  if(x&&x.alueet_s.length>=8&&x.alueet_s.slice(0,8).every(s=>s!=null))a.append(hampaisto(x.alueet_s));
   if(x){const w=el('table',null,'koti-harja-viikko'),o=el('tr');o.append(el('th',''));h.viikko.forEach(d=>o.append(el('th',new Date(d.pv+'T12:00').toLocaleDateString('fi-FI',{weekday:'short'}))));w.append(o);
    for(const[k,nimi]of[['aamu','Aamu'],['ilta','Ilta']]){const r=el('tr');r.append(el('th',nimi));h.viikko.forEach(d=>{const s=d[k],c=el('td',s?(s.pisteet==null?'✓':String(s.pisteet)):'–');if(s)c.className='koti-harja-tehty';r.append(c);});w.append(r);}a.append(w,el('p','Luvut ovat harjan antamia pisteitä.','koti-tilanne-viesti'));}
   else a.append(el('p','Ei vielä harjauksia.','koti-tilanne-viesti'));
