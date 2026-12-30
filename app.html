@@ -6811,7 +6811,7 @@ function maa(r){
  for(const[m,c,x0,z0,x1,z1,y]of U.pinnat)r.nelio([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[0,1,0],hex(c),m);
 }
 /* irtolohkareet [x,y,z,säde,korkeus,siemen]; pesat = Pulun lohkareet: taka-länsi, etu-länsi, etu-itä, taka-itä */
-const LOHKAREET=(()=>{const PO=U.maa.pohja,q=f=>Z0+(Z1-Z0)*f;return[[-250,PO-40,q(.17),72,150,1],[-190,PO-250,q(.62),46,95,2],[W+260,PO-60,q(.3),62,125,3],[W+250,PO-30,q(.86),66,135,4],[-270,PO-30,q(.93),60,120,5]];})(),pesat=[0,4,3,2].map(i=>LOHKAREET[i].slice(0,3));
+const LOHKAREET=(()=>{const PO=U.maa.pohja,q=f=>Z0+(Z1-Z0)*f;return[[-250,PO+265,q(.32),66,140,1],[-190,PO-250,q(.62),46,95,2],[W+260,PO+90,q(.3),62,125,3],[W+250,PO+90,q(.86),66,135,4],[-270,PO+265,q(.93),60,120,5]];})(),pesat=[0,4,3,2].map(i=>LOHKAREET[i].slice(0,3));
 /* --- leijuva saari: talon ja pihojen leikattu pala on irronnut maasta. Pihoja kiertää epätasainen ruohoreunus, talon kohdalla leikkaus jää paljaaksi,
    ja alapuoli kapenee kallioksi. Kaikki lasketaan pohjan mitoista, satunnaisuus on aina sama. --- */
 const arpa=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+7.3)*43758.5453;return v-Math.floor(v);},aalto=(x,s)=>{const i=Math.floor(x),f=x-i,q=f*f*(3-2*f);return arpa(i,s)*(1-q)+arpa(i+1,s)*q;},pehmea=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -8229,7 +8229,8 @@ function sijoitaMerkit(){
  const w=cv.clientWidth,h=cv.clientHeight,aseta=(e,x,y,z)=>{const p=projisoi(mat,x,y,z),ulkona=p[2]<=0||Math.abs(p[0])>1.05||Math.abs(p[1])>1.05;e.style.visibility=ulkona?'hidden':'';if(ulkona)return;
   e.style.left=((p[0]+1)/2*w).toFixed(1)+'px';e.style.top=((1-p[1])/2*h).toFixed(1)+'px';e.style.zIndex=String(Math.max(1,9000-Math.round(p[2])));};
  for(const e of merkit.children){const d=muokataan()&&muokkain.laite(e.dataset.dev)||st.devs.find(d=>d.id===e.dataset.dev);if(!d)continue;const s=siirto(d.krs),y=st.ulko&&d.krs===PIHA()?0:s[1]+laiteY(d,pohja(d.krs).huippu(d.y));if(st.ulko){const p=d.krs===PIHA()?pihaPaikka(d):[d.x+s[0],y,d.y];aseta(e,...p);if(ulkoPeitossa(p))e.style.visibility='hidden';continue;}aseta(e,d.x+s[0],y,d.y+s[2]);if(peitossa(d,d.x+s[0],y,d.y+s[2]))e.style.visibility='hidden';}
- for(const e of nimiEl.children){const[x,y,z,i]=e.dataset.p.split(',').map(Number),s=siirto(i);aseta(e,x+s[0],y+s[1],z+s[2]);if(e.className==='kerros'){const r=e.offsetWidth/2+6;e.style.left=Math.max(r,Math.min(w-r,parseFloat(e.style.left)||0))+'px';}}
+ /* pihalla kerroksen nimi on lattian reunassa kameran puolella: ei kuistin, laitteiden eikä nappien päällä */const ulkoX=Math.sin(kam.yaw)<0?-6:W+6,ulkoZ=i=>H*(Math.cos(kam.yaw)>0?.72:i===2?.28:.17);
+ for(const e of nimiEl.children){let[x,y,z,i]=e.dataset.p.split(',').map(Number);const s=siirto(i);if(st.ulko&&e.className==='kerros'){x=ulkoX;y=-16;z=ulkoZ(i);}aseta(e,x+s[0],y+s[1],z+s[2]);if(e.className==='kerros'){const r=e.offsetWidth/2+6;e.style.left=Math.max(r,Math.min(w-r-(st.ulko?54:0),parseFloat(e.style.left)||0))+'px';}}
 }
 function paivitaMerkit(){
  const ker=kerrokset();merkit.style.setProperty('--kz',st.talo||st.ulko?'1.5':'1.1');
