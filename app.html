@@ -7899,7 +7899,7 @@ function laiteY2(d,kork){
  if(d.tyyppi==='lampo')return d.kork;
  if(d.tyyppi==='pistorasia')return/kaappi|pakastin|pala/.test(n)?100:35;
  if(/katto|katon/.test(n))return kork-30;
- if(/kuusi/.test(n))return 120;if(/pöytä|pöydän/.test(n))return 112;if(/taso/.test(n))return 135;if(/lattia|jalka/.test(n))return 140;
+ if(/kuusi/.test(n))return 120;if(/peili/.test(n))return 155;if(/pöytä|pöydän/.test(n))return 112;if(/taso/.test(n))return 135;if(/lattia|jalka/.test(n))return 140;
  return kork-30;
 }
 
@@ -9107,6 +9107,7 @@ async function haeKoneet(){
  finally{koneHaku=false;}
  render();
 }
+const mittarit={};
 /* 404 = palvelu ei tunne lämmitystä: merkkiä ei näytetä */
 let lampoHaku=false;
 function lampoTieto(l){oikeat.lampo=l;oikeat.lampoVirhe='';if(l.length)lampoLaite={laite:l[0].id,nimi:l[0].nimi};else lampoLaite=null;}
@@ -9119,7 +9120,7 @@ async function haeLampo(){
 }
 window.puluKotiLampoMuuttui=l=>{lampoTieto(l);render();};
 const HAKU={lista:haeOikeat,media:haeMedia,koneet:haeKoneet,lampo:haeLampo};
-const tarvitaan=l=>!sec.hidden&&!document.hidden&&(l==='lampo'?!!P.lampo&&!st.hiekka&&!st.muokkaa:(lomakeLaite()&&lahde(valittuD())===l)||(!st.hiekka&&st.devs.some(d=>d.laite!=null&&lahde(d)===l)));
+const tarvitaan=l=>!sec.hidden&&!document.hidden&&(l==='lampo'?!!P.lampo&&!st.hiekka&&!st.muokkaa:l==='lista'&&!st.hiekka&&st.devs.some(d=>onKone(d)&&mittarit[d.laite])||(lomakeLaite()&&lahde(valittuD())===l)||(!st.hiekka&&st.devs.some(d=>d.laite!=null&&lahde(d)===l)));
 const paivitaOikeat=()=>{for(const l in HAKU)if(tarvitaan(l))HAKU[l]();};
 setInterval(paivitaOikeat,10000);document.addEventListener('visibilitychange',paivitaOikeat);
 /* --- TV-ohjain: napautus liitettyyn TV-merkkiin --- */
@@ -9188,7 +9189,7 @@ async function ohjaa(d){
  let teksti;
  try{
   if(!live(d)){await haeOikeat();if(!oikeat.lista)throw new Error(oikeat.virhe||'Laitteiden tilaa ei saatu.');if(!live(d))throw new Error('laitteeseen ei saada yhteyttä.');}
-  if(live(d).lukittu)throw new Error('lukittu, ei voi ohjata Pulusta.'+(live(d).teho==null?'':' Teho nyt '+wattia(live(d))+'.'));
+  if(live(d).lukittu&&(live(d).paalla||!live(d).tavoitettavissa))throw new Error('lukittu päälle, ei voi sammuttaa Pulusta.'+(live(d).teho==null?'':' Teho nyt '+wattia(live(d))+'.'));
   const paalle=!live(d).paalla||!live(d).tavoitettavissa;oikeat.versio++;
   const l=(await puluLocalAiPost('/v1/valo',{id:d.laite,paalla:paalle},12000)).laite;oikeat.versio++;
   if(oikeat.lista)oikeat.lista=oikeat.lista.map(x=>x.id===l.id?l:x);
@@ -9503,6 +9504,8 @@ function pikapalkki(){
   +'<button type="button" data-i="-1">Oma…<small>nimeä itse</small></button>';}
 }
 /* Laitemerkit: samat 2D:ssä ja 3D:ssä (3D asettaa paikan itse). */
+/* koneen mittaavan pistorasian teho merkin alle (mittarit: kone → rasia); ilman tuoretta lukemaa viiva, ei vanhaa arvoa eikä nollaa */
+function koneMittari(d,lv){if(lv){if(lv.mittari)mittarit[d.laite]=lv.mittari;else delete mittarit[d.laite];}const id=mittarit[d.laite];if(!id)return'';const m=(oikeat.lista||[]).find(x=>x.id===id);return m&&m.tavoitettavissa&&m.teho!=null?wattia(m):'– W';}
 function laiteMerkit(sailio,laitteet){
  avainpaivitys(sailio,laitteet,'dev',d=>{const b=document.createElement('button');b.type='button';b.className='koti-laite';return b;},(b,d)=>{
   if(sailio===devEl){b.style.left=pct(d.x,W);b.style.top=pct(d.y,H);}
@@ -9510,7 +9513,7 @@ function laiteMerkit(sailio,laitteet){
   const lm=onLampo(d),lv=liitetty(d)?live(d):null,pa=lm?!!(lv&&lv.tavoitettavissa&&lv.lammittaa):onPaalla(d),ei=liitetty(d)&&!(lv&&lv.tavoitettavissa);
   b.setAttribute('aria-pressed',String(pa));b.classList.toggle('koti-lamppu',d.tyyppi==='valo');b.classList.toggle('koti-lampomerkki',lm);b.classList.toggle('lammittaa',lm&&pa);b.classList.toggle('koti-tv',onMedia(d)||onKone(d));b.classList.toggle('ei-yhteytta',ei);b.classList.toggle('kesken',liitetty(d)&&(oikeat.kesken.has(d.laite)||!!lv&&lv.tila==='herataan'));b.classList.toggle('valittu',st.muokkaa&&d.id===st.valittuD);b.classList.toggle('veto',d.id===st.raahattava);
   if(d.tyyppi==='valo')b.style.setProperty('--voima',pa&&lv&&lv.kirkkaus!=null?String(Math.max(.05,Math.min(1,lv.kirkkaus/100))):'1');
-  const as=x=>x==null?'–':String(x.toFixed(1)).replace('.',','),w=lm?lv&&!ei?as(lv.lampo)+'°':'':lv&&!ei&&lv.teho!=null?wattia(lv):'';if((b.dataset.teho||'')!==w){if(w)b.dataset.teho=w;else delete b.dataset.teho;}
+  const as=x=>x==null?'–':String(x.toFixed(1)).replace('.',','),mt=onKone(d)&&liitetty(d)&&koneMittari(d,lv),w=mt?mt:lm?lv&&!ei?as(lv.lampo)+'°':'':lv&&!ei&&lv.teho!=null?wattia(lv):'';if((b.dataset.teho||'')!==w){if(w)b.dataset.teho=w;else delete b.dataset.teho;}
   b.title=d.nimi+(w?' '+w:'');b.setAttribute('aria-label',d.nimi+(w?', '+w:'')+', '+(ei?'ei yhteyttä':lm?(!lv.paalla?'pois':(pa?'lämmittää':'ei lämmitä nyt')+', tavoite '+as(lv.tavoite)+'°')+', avaa säätö':pa?'päällä':'pois')+(st.muokkaa?', napauta valitaksesi':''));
  });
 }
