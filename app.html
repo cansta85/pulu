@@ -631,7 +631,13 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 <div id="koti-savy-osa"><p class="koti-saato-ots">Sävy</p>
 <div class="koti-media-rivi"><input id="koti-savy-saadin" type="range" min="0" max="100" step="1" aria-label="Valon sävy lämpimästä kylmään"></div>
 <div class="koti-media-rivi" role="group" aria-label="Sävyn pikavalinnat"><button type="button" data-savy="0">Lämmin</button><button type="button" data-savy="50">Neutraali</button><button type="button" data-savy="100">Kylmä</button></div></div>
-<div id="koti-vari-osa"><p class="koti-saato-ots">Väri</p><div id="koti-valovarit" class="koti-valovarit" role="group" aria-label="Valon väri"></div></div>
+<div id="koti-vari-osa"><p class="koti-saato-ots">Väri</p><div id="koti-valovarit" class="koti-valovarit" role="group" aria-label="Valon väri"></div>
+<div class="koti-media-rivi"><input id="koti-varisaadin" type="range" min="0" max="359" step="1" aria-label="Oma väri"></div>
+<p class="koti-saato-ots">Värin voimakkuus</p>
+<div class="koti-media-rivi"><input id="koti-varivoima" type="range" min="0" max="100" step="1" aria-label="Värin voimakkuus, vaaleasta täyteen"></div></div>
+<div id="koti-toiminto-osa"><p class="koti-saato-ots">Toiminto</p>
+<div class="koti-media-rivi" role="group" aria-label="Nauhan toiminto"><button type="button" data-toiminto="vari">Väri</button><button type="button" data-toiminto="tehoste">Tehoste</button><button type="button" data-toiminto="musiikki">Musiikki</button></div>
+<p class="koti-tilanne-viesti">Tehoste ja musiikki käyttävät viimeksi Tuya-sovelluksessa valittua tehostetta.</p></div>
 <p id="koti-kirkkaus-viesti" class="koti-tilanne-viesti" role="status"></p></dialog>
 <dialog id="koti-media" class="koti-media" aria-labelledby="koti-media-nimi"><div class="koti-tilanne-yla"><h2 id="koti-media-nimi">TV</h2><button id="koti-media-virta" type="button" aria-pressed="false">Virta</button><button id="koti-media-sulje" type="button" aria-label="Sulje">✕</button></div>
 <p id="koti-media-tila" class="koti-media-tila"></p><p id="koti-media-otsikko" class="koti-media-otsikko"></p>
@@ -6524,6 +6530,11 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti-savy-saadin{appearance:none;-webkit-appearance:none;height:14px;min-height:14px!important;margin:15px 0;border-radius:7px;border:1px solid var(--line);background:linear-gradient(90deg,#ffb45a,#fff1dc 55%,#cfe3ff)}
 #koti-savy-saadin::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #5f6c38;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 #koti-savy-saadin::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #5f6c38}
+#koti-varisaadin,#koti-varivoima{appearance:none;-webkit-appearance:none;height:14px;min-height:14px!important;margin:15px 0;border-radius:7px;border:1px solid var(--line);background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+#koti-varivoima{background:linear-gradient(90deg,#fff,var(--vv,#f0f))}
+#koti-varisaadin::-webkit-slider-thumb,#koti-varivoima::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #5f6c38;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#koti-varisaadin::-moz-range-thumb,#koti-varivoima::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #5f6c38}
+#koti-tilanne-valot .koti-ledit dl{grid-template-columns:minmax(0,1fr) max-content max-content;align-items:center}
 #koti-kirkkaus .koti-valovarit{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:8px}
 #koti-kirkkaus .koti-valovarit button{min-height:0;aspect-ratio:1;padding:0;border-radius:50%;border:2px solid var(--line)}
 #koti-kirkkaus .koti-valovarit button[aria-pressed=true]{border:3px solid #fff;box-shadow:0 0 0 2px #8fb0e8}
@@ -7729,7 +7740,9 @@ function kalusteet(o,lista,palaa,tvPaalla,taysi,vain){
   else if(l==='meikkipoyta'){const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,syv,L}=suunnattu(s),e=2*syv,V=hex('#3f2519'),V2=hex('#55331f'),N=hex('#a98d62');L(-lev,h-2.5,0,lev,h,e,V2,kerroin(V2,1.15));for(const[u0,u1]of[[-lev+1,-lev*.36],[lev*.36,lev-1]]){L(u0,h-34,1,u1,h-2.5,e-1,V);for(const y1 of[h-33,h-17.5]){L(u0+1,y1,e-1,u1-1,y1+14,e-.3,V2);L((u0+u1)/2-5,y1+6.5,e-.3,(u0+u1)/2+5,y1+7.7,e+1,N);}for(const u of[u0+1,u1-3])for(const w of[2,e-4])L(u,0,w,u+2,h-34,w+2,hex('#1f1a18'));}
    L(-lev*.36,h-12,1,lev*.36,h-2.5,e-2,V);L(-lev*.33,h-11,e-2,lev*.33,h-3.5,e-1.4,V2);L(-3,h-7.8,e-1.4,3,h-6.6,e-.4,N);}
   else if(l==='ledseina'){/* nauha nousee nurkasta, kulkee katon rajassa ja laskeutuu toisesta reunasta; k.vari = nauhan väri */
-   const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,L}=suunnattu(s),pa=palaa.find(d=>ledNauha(d)===k),[c0,f]=pa?koti.valo(pa):[null,0],c1=pa?c0.map(x=>x/255*(.55+.45*f)):hex('#8b8890'),c2=pa?c1.map(x=>x+(1-x)*.55):hex('#a9a7ad'),m1=pa?2:0,n=Math.round(h/5),nn=Math.round(2*lev/5);
+   const s=selka(o,k,k.w>=k.h?[0,2]:[1,3]),{lev,L}=suunnattu(s),pa=palaa.find(d=>ledNauhat(d).includes(k)),[c0,f]=pa?koti.valo(pa):[null,0],c1=pa?c0.map(x=>x/255*(.55+.45*f)):hex('#8b8890'),c2=pa?c1.map(x=>x+(1-x)*.55):hex('#a9a7ad'),m1=pa?2:0,n=Math.round(h/5),nn=Math.round(2*lev/5);
+   if(h<10){/* pelkkä vaakanauha: kulkee vinon katon reunaa pitkin */const{T}=suunnattu(s),Y=u=>Math.min(lattiasta(k),o.huippu(cz+T(u,0)[1])-LA-8)-lattiasta(k),e=T(0,1),z=T(0,0),N1=[e[0]-z[0],0,e[1]-z[1]],P1=(u,w,y1)=>{const p=T(u,w);return[p[0],Y(u)+y1,p[1]];},m=Math.max(1,Math.round(lev/8));
+    for(let i=0;i<m;i++){const u0=-lev+i*2*lev/m,u1=u0+2*lev/m;r.nelio(P1(u0,1.2,0),P1(u1,1.2,0),P1(u1,1.2,h),P1(u0,1.2,h),N1,c1,m1);r.nelio(P1(u0,0,h),P1(u1,0,h),P1(u1,1.2,h),P1(u0,1.2,h),[0,1,0],c1,m1);r.nelio(P1(u0,0,0),P1(u1,0,0),P1(u1,1.2,0),P1(u0,1.2,0),[0,-1,0],c1,m1);for(const f of[.2,.7]){const u=u0+f*(u1-u0);r.nelio(P1(u,1.5,h*.25),P1(u+1.6,1.5,h*.25),P1(u+1.6,1.5,h*.75),P1(u,1.5,h*.75),N1,c2,m1);}}continue;}
    L(-lev,0,0,-lev+2.2,h,1.2,c1,null,m1);L(lev-2.2,0,0,lev,h,1.2,c1,null,m1);L(-lev,h-2.2,0,lev,h,1.2,c1,null,m1);
    for(let i=0;i<n;i++)for(const u of[-lev,lev-2.2])L(u+.5,(i+.4)*h/n,1.2,u+1.7,(i+.4)*h/n+1.5,1.6,c2,null,m1);for(let i=0;i<nn;i++)L(-lev+(i+.4)*2*lev/nn,h-1.7,1.2,-lev+(i+.4)*2*lev/nn+1.5,h-.5,1.6,c2,null,m1);}
   else if(l==='lattiatuuletin'){const R=Math.min(a,b),ME=hex('#a9a8a4'),ME2=hex('#d2d0cb'),s=selka(o,k,[1,3]),K1=h-R;r.lierio(R*.8,0,R*.72,2.4,ME,ME2);r.lierio(1.7,2.4,1.7,K1-R*.2,ME2);const{T}=suunnattu(s),P1=(t,q1,w)=>{const p=T(Math.cos(t)*q1,b+w);return[p[0],K1+Math.sin(t)*q1,p[1]];},v0=(t0,q0,w0,t1,q1,w1,lv,c1)=>{const A=P1(t0,q0,w0),B=P1(t1,q1,w1),d=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],D=Math.hypot(...d)||1,e=T(0,1),z=T(0,0),n1=[e[0]-z[0],0,e[1]-z[1]],p=[(d[1]*n1[2]-d[2]*n1[1])/D*lv,(d[2]*n1[0]-d[0]*n1[2])/D*lv,(d[0]*n1[1]-d[1]*n1[0])/D*lv];for(const g of[1,-1])r.nelio(A.map((x,i)=>x-p[i]),B.map((x,i)=>x-p[i]),B.map((x,i)=>x+p[i]),A.map((x,i)=>x+p[i]),n1.map(x=>x*g),c1,0);};
@@ -7884,7 +7897,7 @@ function kalusteet(o,lista,palaa,tvPaalla,taysi,vain){
 
 /* --- laitteiden korkeus: kattovalo, ellei nimi tai alla oleva pöytä kerro muuta --- */
 /* seinää kiertävä led-nauha, johon valo kuuluu: nauhan väri näkyy, kun lamppu ei kerro omaansa */
-const ledNauha=d=>/led/i.test(d.nimi)&&st.kal.find(k=>k.krs===d.krs&&laji(k)==='ledseina'&&Math.hypot(keski(k)[0]-d.x,keski(k)[1]-d.y)<140)||null;
+const ledNauhat=d=>/led/i.test(d.nimi)?st.kal.filter(k=>k.krs===d.krs&&laji(k)==='ledseina'&&Math.hypot(keski(k)[0]-d.x,keski(k)[1]-d.y)<140):[],ledNauha=d=>ledNauhat(d)[0]||null;/* nurkan yli jatkuva nauha on kaksi kalustetta */
 function laiteY(d,kork){
  if(st.talo)return Math.min(95,laiteY1(d,kork));return laiteY1(d,kork);/* koko talossa merkit pysyvät oman kerroksensa sisällä */
 }
@@ -8010,7 +8023,7 @@ function paivitaKerros(i){
  const o=pohja(i),v=verkot[i]||(verkot[i]={m:null,kal:null,kalAvain:'',valoAvain:null,valo:null,aine:null});
  if(!v.m||v.versio!==o.versio){v.versio=o.versio;v.m=v.m||{};const s=staattiset(o,i);for(const k in s)v.m[k]=puskuri(s[k],v.m[k]);}
  const kalut=st.nayta.kalusteet?kalNyt().filter(k=>k.krs===i&&laji(k)!=='seina'):[],tvt=st.nayta.tv?st.devs.filter(d=>d.krs===i&&d.tyyppi==='tv'):[],devs=st.devs.filter(d=>d.krs===i&&koti.naytetaan(d)),taysi=TAYSI(),tt=takaseinat();
- const pa=devs.filter(d=>d.tyyppi==='valo'&&koti.paalla(d)).flatMap(d=>{const n=ledNauha(d),[c,voima]=koti.valo(d),y=laiteY1(d,o.huippu(d.y));if(!n)return[[d.id,d.x,d.y,d.tyyppi,c,voima,y]];/* nauha valaisee koko pituudeltaan */const u=ulottuma3(n),P=u[2]-u[0]>u[3]-u[1],[X,Z]=keski(n),e=Z<H/2?1:-1,g=X<W/2?1:-1;return[.08,.5,.92].map((f,j)=>[d.id+'/'+j,P?u[0]+f*(u[2]-u[0]):X+g*14,P?Z+e*14:u[1]+f*(u[3]-u[1]),d.tyyppi,c,voima*.42,y]);});
+ const pa=devs.filter(d=>d.tyyppi==='valo'&&koti.paalla(d)).flatMap(d=>{const nn=ledNauhat(d),[c,voima]=koti.valo(d),y=laiteY1(d,o.huippu(d.y));if(!nn.length)return[[d.id,d.x,d.y,d.tyyppi,c,voima,y]];/* nauha valaisee koko pituudeltaan */return nn.flatMap((n,m)=>{const u=ulottuma3(n),P=u[2]-u[0]>u[3]-u[1],[X,Z]=keski(n),e=Z<H/2?1:-1,g=X<W/2?1:-1;return(nn.length>1?[.2,.8]:[.08,.5,.92]).map((f,j)=>[d.id+'/'+(m*3+j),P?u[0]+f*(u[2]-u[0]):X+g*14,P?Z+e*14:u[1]+f*(u[3]-u[1]),d.tyyppi,c,voima*(nn.length>1?.32:.42),y]);});});
  const ruudut=new Map(kalut.filter(koneLaite).map(k=>[k.id,koneella(k,i)]));for(const k of kalut)if(ruudut.get(k.id)&&laji(k)==='kannettava'&&!elava(k))pa.push(ruudunValo(o,k));
  const avain=JSON.stringify([o.versio,kalut,tvt.map(d=>[d.id,d.x,d.y,d.nimi,koti.paalla(d),koti.toistaa(d)]),devs.map(d=>[d.x,d.y,d.nimi,koti.paalla(d)&&koti.valo(d)]),st.nayta.kalusteet,taysi,tt,st.talo,[...ruudut],kalut.some(k=>laji(k)==='kello')?Math.floor(Date.now()/300000):0,Object.entries(st.tilat||{}).filter(a=>a[1]).sort()]);
  if(avain!==v.kalAvain){v.kalAvain=avain;
@@ -9199,10 +9212,11 @@ async function ohjaa(d){
  oikeat.kesken.delete(d.laite);set({note:teksti});
 }
 /* --- kirkkaus: pitkä painallus (tai hiiren oikea nappi) liitetystä valosta --- */
-const kdlg=q('koti-kirkkaus');let kId=null,kVeto=false,kVihje=false,sVeto=false;
+const kdlg=q('koti-kirkkaus');let kId=null,kVeto=false,kVihje=false,sVeto=false,vVeto=false;
 const VALOVARIT=[[0,'Punainen'],[25,'Oranssi'],[52,'Keltainen'],[120,'Vihreä'],[175,'Turkoosi'],[225,'Sininen'],[275,'Violetti'],[325,'Pinkki']];
 /* valon väri ruudulla: lämmin valkoinen – kylmä valkoinen, tai lampun oma väri */
 const valonVari=l=>{if(l&&l.vari&&l.vari.s>5){const h=l.vari.h/60,s=l.vari.s/100,f=n=>{const k=(n+h)%6;return Math.round(255*(1-s*Math.max(0,Math.min(k,4-k,1))));};return[f(5),f(3),f(1)];}
+ if(l&&l.vari&&l.savy==null)return[238,240,255];/* väritön led on valkoinen */
  const a=l&&l.savy!=null?l.savy/100:.15;return[Math.round(255-45*a),Math.round(196+30*a),Math.round(96+159*a)];};
 /* lamppu, joka ei kerro väriään: seinällä kulkevan led-nauhan väri huonekalusta */
 const valonSavy=d=>{const l=liitetty(d)?live(d):null,n=(!l||!l.vari)&&K3.ledNauha(d);return n&&n.vari?[1,3,5].map(i=>parseInt(n.vari.slice(i,i+2),16)):valonVari(l);};
@@ -9212,12 +9226,14 @@ function piirraKirkkaus(){
  if(!kdlg.open)return;const l=kValo(),ok=!!(l&&l.tavoitettavissa),pa=ok&&l.paalla,v=q('koti-kirkkaus-virta');
  v.textContent=pa?'Päällä':'Pois';v.setAttribute('aria-pressed',String(pa));v.disabled=!l;
  const s=q('koti-kirkkaus-saadin');s.disabled=!l;if(l&&!kVeto){s.value=String(l.kirkkaus||1);q('koti-kirkkaus-arvo').textContent=(l.kirkkaus||0)+' %';}
- kdlg.querySelectorAll('[data-k],[data-savy],[data-h]').forEach(b=>{b.disabled=!l;});
- if(l){q('koti-kirkkaus-osa').hidden=!l.himmennys;q('koti-savy-osa').hidden=l.savy==null;q('koti-vari-osa').hidden=!l.varit;}
+ kdlg.querySelectorAll('[data-k],[data-savy],[data-h],[data-toiminto],#koti-varisaadin,#koti-varivoima').forEach(b=>{b.disabled=!l;});
+ if(l){q('koti-kirkkaus-osa').hidden=!l.himmennys;q('koti-savy-osa').hidden=l.savy==null;q('koti-vari-osa').hidden=!l.varit;const tn=l.toiminnot||[];q('koti-toiminto-osa').hidden=!tn.length;kdlg.querySelectorAll('[data-toiminto]').forEach(b=>{b.hidden=!tn.includes(b.dataset.toiminto);chip(b,l.toiminto===b.dataset.toiminto);});
+  if(l.vari&&!vVeto){q('koti-varisaadin').value=String(l.vari.h);q('koti-varivoima').value=String(l.vari.s);}varinVoima();}
  const sv=q('koti-savy-saadin');sv.disabled=!l;if(l&&l.savy!=null&&!sVeto)sv.value=String(l.savy);
  const vv=q('koti-valovarit');if(!vv.childElementCount)vv.append(...VALOVARIT.map(([h,n])=>{const b=document.createElement('button');b.type='button';b.dataset.h=h;b.title=n;b.setAttribute('aria-label',n);b.style.background='hsl('+h+' 95% 55%)';return b;}));
  vv.querySelectorAll('[data-h]').forEach(b=>chip(b,!!(l&&l.vari&&l.vari.s>5&&Math.abs(l.vari.h-Number(b.dataset.h))<8)));
 }
+const varinVoima=()=>q('koti-varivoima').style.setProperty('--vv','hsl('+q('koti-varisaadin').value+' 100% 50%)');
 async function asetaValo(muutos){
  const id=kId,m=q('koti-kirkkaus-viesti');m.textContent='…';oikeat.versio++;
  try{const l=(await puluLocalAiPost('/v1/valo',Object.assign({id},muutos),12000)).laite;oikeat.versio++;if(oikeat.lista)oikeat.lista=oikeat.lista.map(x=>x.id===l.id?l:x);
@@ -9225,10 +9241,13 @@ async function asetaValo(muutos){
  catch(e){oikeat.versio++;m.textContent=yhteysVirhe(e);}
  render();piirraKirkkaus();
 }
+const avaaSaadot=(id,nimi)=>{kId=id;kVeto=sVeto=vVeto=false;q('koti-kirkkaus-nimi').textContent=nimi;q('koti-kirkkaus-viesti').textContent='';kdlg.showModal();piirraKirkkaus();};
+/* Tilanne-ikkunan led-rivit: nimi pohjan merkistä, säädöt samaan ikkunaan kuin pitkällä painalluksella */
+window.puluKotiValo={nimi:l=>(st.devs.find(d=>d.laite===l.id)||l).nimi,avaa(l){if(kdlg.open)return;const v=oikeat.lista||[];if(!v.some(x=>x.id===l.id))oikeat.lista=[...v,l];avaaSaadot(l.id,this.nimi(l));}};
 /* true = pitkä painallus käsiteltiin */
 function avaaKirkkaus(d){
  if(st.muokkaa||!liitetty(d)||lahde(d)!=='lista'||kdlg.open)return false;const l=live(d);if(!saadettava(l))return false;
- ptrs.clear();nip=null;g=null;kId=d.laite;kVeto=sVeto=false;q('koti-kirkkaus-nimi').textContent=d.nimi;q('koti-kirkkaus-viesti').textContent='';kdlg.showModal();piirraKirkkaus();return true;
+ ptrs.clear();nip=null;g=null;avaaSaadot(d.laite,d.nimi);return true;
 }
 q('koti-kirkkaus-sulje').onclick=()=>kdlg.close();
 q('koti-kirkkaus-virta').onclick=()=>{const l=kValo();if(l)asetaValo({paalla:!(l.paalla&&l.tavoitettavissa)});};
@@ -9236,7 +9255,8 @@ q('koti-kirkkaus-saadin').oninput=e=>{kVeto=true;q('koti-kirkkaus-arvo').textCon
 q('koti-kirkkaus-saadin').onchange=e=>asetaValo({kirkkaus:Number(e.target.value)}).finally(()=>{kVeto=false;piirraKirkkaus();});
 q('koti-savy-saadin').oninput=()=>{sVeto=true;};
 q('koti-savy-saadin').onchange=e=>asetaValo({savy:Number(e.target.value)}).finally(()=>{sVeto=false;piirraKirkkaus();});
-kdlg.addEventListener('click',e=>{const sb=e.target.closest('[data-savy]'),hb=e.target.closest('[data-h]');if(sb){asetaValo({savy:Number(sb.dataset.savy)});return;}if(hb){asetaValo({vari:{h:Number(hb.dataset.h),s:100}});return;}
+{const oma=()=>asetaValo({vari:{h:Number(q('koti-varisaadin').value),s:Number(q('koti-varivoima').value)}}).finally(()=>{vVeto=false;piirraKirkkaus();});for(const n of['koti-varisaadin','koti-varivoima']){q(n).oninput=()=>{vVeto=true;varinVoima();};q(n).onchange=oma;}}
+kdlg.addEventListener('click',e=>{const tb=e.target.closest('[data-toiminto]');if(tb){asetaValo({toiminto:tb.dataset.toiminto});return;}const sb=e.target.closest('[data-savy]'),hb=e.target.closest('[data-h]');if(sb){asetaValo({savy:Number(sb.dataset.savy)});return;}if(hb){asetaValo({vari:{h:Number(hb.dataset.h),s:100}});return;}
  const b=e.target.closest('[data-k]');if(b){asetaValo({kirkkaus:Number(b.dataset.k)});return;}
  if(e.target===kdlg){const r=kdlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)kdlg.close();}});
 view.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-dev]'),d=b&&st.devs.find(x=>x.id===b.dataset.dev);if(d&&d.laite!=null){e.preventDefault();avaaKirkkaus(d);}});
@@ -9767,7 +9787,10 @@ function valotOsio(v){
   for(const x of on){const t=el('span','Päällä'+(x.teho!=null?' '+Math.round(x.teho)+' W':x.kirkkaus==null||x.kirkkaus===100?'':' '+x.kirkkaus+' %'),'koti-tila');t.dataset.tila='paalla';
    const dd=el('dd');dd.append(t);dl.append(el('dt',x.nimi),dd);}
   if(on.length)k.append(dl);for(const x of v.virheet||[])k.append(el('p','⚠ '+x,'koti-tilanne-viesti'));}
- e.replaceChildren(el('h3','Valot ja pistorasiat'),k);
+ /* led-nauhat omana korttinaan: säädöt löytyvät myös sammutetulle */
+ const K=window.puluKotiValo,ledit=K?r.filter(x=>x.varit&&/led/i.test(x.nimi+' '+K.nimi(x))):[],lk=[];
+ if(ledit.length){const a=el('article',null,'koti-palvelin koti-ledit'),dl=el('dl');for(const x of ledit){const t=el('dd'),d2=el('dd'),b=el('button','Säädä'),ti=el('span',!x.tavoitettavissa?'Ei vastaa':x.paalla?'Päällä':'Pois','koti-tila');b.type='button';b.setAttribute('aria-label','Säädä: '+K.nimi(x));b.onclick=()=>K.avaa(x);if(x.tavoitettavissa&&x.paalla)ti.dataset.tila='paalla';t.append(ti);d2.append(b);dl.append(el('dt',K.nimi(x)),t,d2);}a.append(dl);lk.push(el('h3','Ledit'),a);}
+ e.replaceChildren(...lk,el('h3','Valot ja pistorasiat'),k);
 }
 /* kuka teki: Pulu = automaatio, käyttäjän nimi = ohjattu Pulusta, Käyttäjä = kytkin tai kaukosäädin */
 const kloPv=iso=>aika(iso).replace(/^tänään /,''),tekija=(lahde,toimi,teki)=>(lahde==='automaatio'?'Pulu':lahde==='ajastus'?toimi||'Ajastus':lahde==='kayttaja'&&toimi||'Käyttäjä')+' '+teki+(lahde==='automaatio'&&toimi?' ('+toimi+')':'');
