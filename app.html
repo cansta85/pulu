@@ -614,6 +614,7 @@ body>#pulu-topbar{grid-template-columns:minmax(0,1fr)!important}
 <dialog id="koti-tilanne" class="koti-tilanne" aria-labelledby="koti-tilanne-ots"><div class="koti-tilanne-yla"><h2 id="koti-tilanne-ots">Tilanne</h2><button id="koti-tilanne-paivita" type="button">Päivitä</button><button id="koti-tilanne-sulje" type="button" aria-label="Sulje">✕</button></div>
 <div id="koti-tilanne-lasna"></div>
 <div id="koti-tilanne-harjat"></div>
+<div id="koti-tilanne-paino"></div>
 <div id="koti-tilanne-valot"></div>
 <div id="koti-tilanne-valoloki"></div>
 <div id="koti-tilanne-media"></div>
@@ -6491,6 +6492,8 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #koti-tilanne .koti-hampaisto figcaption{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;font-size:13px}
 #koti-tilanne .koti-hampaisto i{width:110px;height:11px;border-radius:6px;border:1px solid #8a3d4c;background:linear-gradient(90deg,rgb(214,32,40),#fff)}
 #koti-tilanne .koti-hampaisto p{text-align:center}
+#koti-tilanne .koti-paino-luku{font-size:24px;font-variant-numeric:tabular-nums}#koti-tilanne .koti-paino-kayra{margin:12px 0 0}#koti-tilanne .koti-paino-kayra svg{display:block;width:100%;max-width:460px;margin:0 auto}
+#koti-tilanne .koti-paino-kayra line{stroke:var(--line);stroke-width:1}#koti-tilanne .koti-paino-kayra text{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}#koti-tilanne .koti-paino-kayra polyline{fill:none;stroke:#3f9fd0;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}#koti-tilanne .koti-paino-kayra circle{fill:#3f9fd0}
 #koti-tilanne .koti-harja-viikko{width:100%;margin-top:10px;border-collapse:separate;border-spacing:2px;table-layout:fixed;text-align:center;font-size:13px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #koti-tilanne .koti-harja-viikko th{font-weight:400;font-size:12px;color:var(--muted)}#koti-tilanne .koti-harja-viikko tr>:first-child{text-align:left;width:40px}
 #koti-tilanne .koti-harja-viikko td{padding:5px 0;border-radius:7px;color:var(--muted)}#koti-tilanne .koti-harja-viikko .koti-harja-tehty{background:rgba(79,191,103,.22);color:var(--text);font-weight:600}
@@ -9711,6 +9714,36 @@ function lokiOsio(){
  e.replaceChildren(el('h3','Valojen ja TV:n loki'),k);
 }
 async function haeLoki(){lokiHaettu=Date.now();try{const r=await puluLocalAiPost('/v1/valoloki',{},8000);loki=r&&Array.isArray(r.rivit)?r:null;}catch(e){if(/HTTP 404/.test(String(e&&e.message||e)))loki=null;}lokiOsio();}
+/* Oma paino (/v1/paino): palvelu antaa sen vain kansion omistajalle, muilla osio ei näy. Käyrä: päivän viimeinen mittaus. */
+const des=(v,n=1)=>v.toFixed(n).replace('.',','),ero=v=>(v>0?'+':v<0?'−':'±')+des(Math.abs(v))+' kg';
+function painoOsio(v){
+ const e=q('koti-tilanne-paino');if(!v||!v.kaytossa){e.replaceChildren();return;}
+ const m=v.mittaukset,k=el('article',null,'koti-palvelin');
+ if(!m.length)k.append(el('p',v.virhe?'Painoa ei saatu Drivesta.':'Ei vielä mittauksia.','koti-tilanne-viesti'));
+ else{
+  const u=m[m.length-1],y=el('div',null,'koti-palvelin-yla'),dl=el('dl'),rivi=(a,b)=>dl.append(el('dt',a),el('dd',b)),T=x=>new Date(x.aika).getTime(),pv=new Map(),rasva=[...m].reverse().find(x=>x.rasva!=null);
+  y.append(el('strong',des(u.paino)+' kg','koti-paino-luku'),el('span',aika(u.aika)));k.append(y);
+  for(const x of m)pv.set(x.aika.slice(0,10),x);
+  for(const[n,p]of[['Viikossa',7],['Kuukaudessa',30]]){const v0=[...pv.values()].filter(x=>T(u)-T(x)>=(p-1)*864e5).pop();if(v0&&T(u)-T(v0)<(p+Math.max(3,p/3))*864e5)rivi(n,ero(u.paino-v0.paino));}
+  if(rasva)rivi('Rasva',des(rasva.rasva)+' %'+(rasva===u?'':' ('+aika(rasva.aika)+')'));
+  if(dl.children.length)k.append(dl);
+  const d=[...pv.values()];
+  if(d.length>1){
+   const NS='http://www.w3.org/2000/svg',s=(n,o,t)=>{const x=document.createElementNS(NS,n);for(const a in o)x.setAttribute(a,o[a]);if(t!=null)x.textContent=t;return x;},a=d.map(x=>x.paino);
+   let lo=Math.min(...a),hi=Math.max(...a);const kes=(lo+hi)/2,vali=Math.max(2,(hi-lo)*1.2);lo=kes-vali/2;hi=kes+vali/2;/* vähintään 2 kg, ettei heilahtelu näytä jyrkältä */
+   const t0=T(d[0]),t1=T(u),X=t=>40+(t-t0)/(t1-t0)*268,Y=p=>10+(hi-p)/(hi-lo)*98,f=n=>n.toFixed(1),svg=s('svg',{viewBox:'0 0 320 132',role:'img','aria-label':'Paino '+d.length+' päivänä: ensin '+des(d[0].paino)+' kg, viimeksi '+des(u.paino)+' kg'});
+   for(const p of[hi-vali*.1,kes,lo+vali*.1])svg.append(s('line',{x1:40,x2:308,y1:f(Y(p)),y2:f(Y(p))}),s('text',{x:34,y:f(Y(p)+4),'text-anchor':'end'},des(p)));
+   svg.append(s('polyline',{points:d.map(x=>f(X(T(x)))+','+f(Y(x.paino))).join(' ')}));if(d.length<=31)for(const x of d)svg.append(s('circle',{cx:f(X(T(x))),cy:f(Y(x.paino)),r:x===u?4:2.5}));
+   const pvm=x=>{const z=new Date(x.aika);return z.getDate()+'.'+(z.getMonth()+1)+'.';};svg.append(s('text',{x:40,y:128},pvm(d[0])),s('text',{x:308,y:128,'text-anchor':'end'},pvm(u)));
+   const fig=el('figure',null,'koti-paino-kayra');fig.append(svg);k.append(fig);
+  }else k.append(el('p','Käyrä tulee näkyviin, kun mittauksia on kahdelta päivältä.','koti-tilanne-viesti'));
+  if(v.virhe)k.append(el('p','⚠ Drive ei vastannut: luvut voivat olla vanhoja.','koti-tilanne-viesti'));
+ }
+ e.replaceChildren(el('h3','Oma paino'),k);
+}
+let painoNro=0;
+async function haePaino(){const nro=++painoNro,kuka=typeof puluKuka==='function'?puluKuka():'';if(q('koti-tilanne-paino').dataset.kuka!==kuka){painoOsio(null);q('koti-tilanne-paino').dataset.kuka=kuka;}
+ try{const r=await puluLocalAiPost('/v1/paino',{kuka},30000);if(nro===painoNro&&r&&Array.isArray(r.mittaukset))painoOsio(r);}catch(e){if(/HTTP 404/.test(String(e&&e.message||e)))painoOsio(null);}}
 async function paivita(){
  if(kesken)return;kesken=true;if(!tieto)viesti.textContent='Haetaan tietoja kotikoneelta…';
  try{
@@ -9723,8 +9756,8 @@ async function paivita(){
   viesti.textContent=syy+(tieto?' Näkyvissä tiedot klo '+klo(new Date(tieto.paivitetty))+'.':'');dlg.classList.toggle('koti-vanha',!!tieto);
  }finally{kesken=false;}
 }
-nappi.onclick=()=>{if(dlg.open)return;lokiKaikki=false;dlg.showModal();haeLoki();paivita();clearInterval(ajastin);ajastin=setInterval(()=>{if(document.hidden)return;paivita();if(loki&&Date.now()-lokiHaettu>55000)haeLoki();},VALI);};
-q('koti-tilanne-paivita').onclick=()=>{haeLoki();paivita();};
+nappi.onclick=()=>{if(dlg.open)return;lokiKaikki=false;dlg.showModal();haeLoki();haePaino();paivita();clearInterval(ajastin);ajastin=setInterval(()=>{if(document.hidden)return;paivita();if(loki&&Date.now()-lokiHaettu>55000)haeLoki();},VALI);};
+q('koti-tilanne-paivita').onclick=()=>{haeLoki();haePaino();paivita();};
 q('koti-tilanne-sulje').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();});/* napautus ikkunan ulkopuolelle */
 dlg.addEventListener('close',()=>{clearInterval(ajastin);ajastin=0;});
