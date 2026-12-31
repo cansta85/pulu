@@ -6497,6 +6497,8 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 .koti-lampo-osio .koti-lampo-saato output{min-width:92px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .koti-lampo-osio .koti-lampo-virta{margin-left:auto}
 .koti-lampo-osio .koti-tilanne-viesti{margin-top:8px}
+.koti-lampo-osio .koti-palvelin-yla{flex-wrap:wrap}
+.koti-lampo-osio .koti-lampo-suihku{margin-top:10px;justify-content:space-between}.koti-lampo-osio .koti-lampo-suihku button:only-child{flex:1}
 #koti-lampo .koti-palvelin{border:0;background:none;padding:0;margin:8px 0 0}
 #koti-lampo .koti-palvelin-yla{display:flex;justify-content:space-between}#koti-lampo h4{display:none}
 #koti-lampo .koti-tila{display:inline-flex;align-items:center;gap:7px;font-weight:600}
@@ -9729,7 +9731,10 @@ function lampoPiirra(e,ikkuna){
    const tav=lampoToive&&lampoToive.id===x.id&&lampoToive.tavoite!=null?lampoToive.tavoite:x.tavoite,r=el('div',null,'koti-lampo-saato'),
     b=(l,teksti,nimi,f,pois)=>{const n=el('button',teksti);n.type='button';n.dataset.l=x.id+l;if(nimi)n.setAttribute('aria-label',nimi);n.disabled=!!pois;n.onclick=f;return n;},o=el('output','Tavoite '+aste(tav));
    if(x.paalla)r.append(b('-','−','Laske tavoitetta',()=>lampoSaada(x,tav-.5),tav==null||tav<=x.alin),o,b('+','+','Nosta tavoitetta',()=>lampoSaada(x,tav+.5),tav==null||tav>=x.ylin));
-   const w=b('v',x.paalla?'Sammuta':'Käynnistä','',()=>{lampoToive={id:x.id,paalla:!x.paalla};lampoLaheta();},lampoKesken);w.className='koti-lampo-virta';r.append(w);k.append(r);}
+   const w=b('v',x.paalla?'Sammuta':'Käynnistä','',()=>{lampoToive={id:x.id,paalla:!x.paalla};lampoLaheta();},lampoKesken);w.className='koti-lampo-virta';r.append(w);k.append(r);
+   /* 25 °C neljäksi tunniksi, sitten palvelu palauttaa entisen tavoitteen */
+   if('tehostus'in x){const p=x.tehostus,s=el('div',null,'koti-lampo-saato koti-lampo-suihku'),n=b('s',p?'Lopeta':'Suihku / sauna 25 °C','',()=>{clearTimeout(lampoAjastin);lampoToive={id:x.id,tehostus:!p};lampoLaheta();},lampoKesken);
+    if(p)s.append(el('span','Suihku: 25 °C klo '+p.asti.slice(11,16).replace(':','.')+' asti'));s.append(n);k.append(s);if(!p)k.append(el('p','Lattia lämpenee arviolta 2–3 tuntia. Entinen tavoite palaa 4 tunnin kuluttua.','koti-tilanne-viesti'));}}
   for(const s of x.viat||[])k.append(el('p','⚠ '+s[0].toUpperCase()+s.slice(1)+'.','koti-tilanne-viesti'));
   if(ikkuna&&x.kulutus){const t=el('table',null,'koti-kulutus');
    for(const[a,n]of[['tanaan','Tänään'],['eilen','Eilen'],['viikko','7 päivää'],['kuukausi','Tässä kuussa']]){const j=x.kulutus[a];if(!j||!j.mitattu)continue;const r=el('tr');r.append(el('th',n),el('td',luku(j.kwh,2)+' kWh'),el('td',j.hinta_puuttuu?'hinta puuttuu':hintana(j.eur)));t.append(r);}
