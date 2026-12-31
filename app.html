@@ -7922,6 +7922,7 @@ const VS='attribute vec3 p,n,c;attribute float m;uniform mat4 u;uniform vec3 y;v
 const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
  +'varying vec3 P,N,C;varying float M;uniform sampler2D valo,aine,lvalo,lamppu,tvalo,nvalo;uniform float tausta,aika;uniform vec3 laatta;uniform float tiili;uniform vec3 tv1,tv2,tv3,tv4,tvp1,tvp2,tvp3,tvp4;uniform vec2 koko;uniform float alfa;uniform vec3 silma;uniform float lampo;uniform vec4 la0,la1,la2,la3;'
  +'float ala(vec4 a){vec2 d=min(P.xz-a.xy,a.zw-P.xz);return smoothstep(0.,9.,min(d.x,d.y));}'
+ +'float sis(vec4 a,vec2 q){vec2 d=min(q-a.xy,a.zw-q);return smoothstep(-7.,3.,min(d.x,d.y));}'
  +'float h(float a){return fract(sin(a*12.9898)*43758.5453);}'
  +'void main(){vec3 c=C;float M0=M;if(M>3.5){vec3 k=M>6.5?tv4:M>5.5?tv3:M>4.5?tv2:tv1;float a=aika+M;/* ruudun kuva: hitaasti liikkuvia vaaleampia ja tummempia alueita */float b=.62+.24*sin(P.x*.07+P.z*.07+a*.9)*sin(P.y*.09-a*.6)+.2*sin((P.x+P.z)*.031-a*1.3+P.y*.04);gl_FragColor=vec4(min(vec3(1.),k*b*.8+.03),1.);return;}if(M>2.5){if(dot(N,silma-P)<0.)discard;M0=M>2.8?0.:2.;/* 2.6 = yksipuolinen ja itsevalaiseva */}if(M0>1.5){gl_FragColor=vec4(c,1.);return;}'
  +'float ao=1.;if(M0>.5){vec2 t=texture2D(aine,P.xz/koko).rg;ao=1.-.75*t.r;'
@@ -7938,6 +7939,8 @@ const FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprec
  +'r+=c*(.5+.5*ao)*(tv1*tl.x*(.12+1.1*max(0.,dot(N,normalize(tvp1-P))))+tv2*tl.y*(.12+1.1*max(0.,dot(N,normalize(tvp2-P))))+tv3*nl2.x*(.12+1.1*max(0.,dot(N,normalize(tvp3-P))))+tv4*nl2.y*(.12+1.1*max(0.,dot(N,normalize(tvp4-P)))));'
  /* lattialämmitys: lattian alla kulkeva kaapeli hehkuu ja lämpö virtaa sitä pitkin hitaasti */
  +'if(lampo>.001&&M0>.5&&M0<1.5&&N.y>.5){float w=max(max(ala(la0),ala(la1)),max(ala(la2),ala(la3)));if(w>0.){float k=P.z/17.,i=floor(k),e=(fract(k)-.5)*17.,s=mod(i,2.)*2.-1.;float o=exp(-e*e/7.),l=exp(-e*e/60.),v=.5+.5*sin(P.x*.04*s-aika*1.5+i*.9);r+=vec3(1.,.33,.06)*w*lampo*(.16+.30*l*(.45+.55*v)+.75*o*(.25+.75*v));}}'
+ /* lämmin lattia valaisee huoneen seinät ja kalusteiden kyljet punaisella, voimakkaimmin lattian rajassa; seinän toinen puoli jää pimeäksi */
+ +'if(lampo>.001&&M0<.5&&N.y<.5){vec2 q=P.xz+N.xz*10.;float w=max(max(sis(la0,q),sis(la1,q)),max(sis(la2,q),sis(la3,q)));if(w>0.){float y=max(0.,P.y);r+=(c*.95+.05)*vec3(1.,.10,.03)*w*lampo*(1.05*exp(-y/26.)+.55*exp(-y/95.))*(1.-.45*max(0.,-N.y))*(.86+.14*sin(aika*.9+(P.x+P.z)*.02));}}'
  +'gl_FragColor=vec4(1.-exp(-1.35*r),alfa);}';
 function alusta(){
  gl=cv.getContext('webgl',{antialias:true,alpha:false,powerPreference:'low-power'});if(!gl)return false;
