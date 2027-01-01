@@ -233,7 +233,7 @@ let bootFetch=null;
 /* Uusi versio (nopea tila). versio.json kertoo uusimman; app.html ladataan kokonaan, tarkistetaan (sha256) ja vaihdetaan välimuistiin.
    Avattaessa uusi versio ladataan heti ja Pulu aukeaa siihen. Jos Pulu on jo auki, näytetään ilmoitus ja käyttäjä päättää, milloin vaihdetaan. */
 const puluPaivitys=(()=>{
-  const SIVU='pulu-sivu',NAHTY='pulu-kuori-nahty-versio',VALI=180000,AVAUS_MS=1500,LATAUS_MS=20000;
+  const SIVU='pulu-sivu',NAHTY='pulu-kuori-nahty-versio',VALI=60000,AVAUS_MS=1500,LATAUS_MS=20000;
   let uusin=null,valmis=0,lataa=null,tarkistettu=0,lykatty=0,ohi=0,auki=false;
   const P={avaus:Promise.resolve()};
   const nyt=()=>{try{const e=$('pulu').contentDocument.querySelector('meta[name="pulu-versio"]');return e?Number(e.content)||0:0;}catch(_){return 0;}};
@@ -306,7 +306,7 @@ const puluPaivitys=(()=>{
   };
   $('paivitys-nyt').onclick=()=>P.vaihda();
   $('paivitys-myohemmin').onclick=()=>{varmistettu=false;lykatty=uusin?uusin.v:0;$('paivitys').hidden=true;};
-  const palattu=()=>{if(!document.hidden&&Date.now()-tarkistettu>30000)P.tarkista();};
+  const palattu=()=>{if(!document.hidden&&Date.now()-tarkistettu>10000)P.tarkista();};
   document.addEventListener('visibilitychange',palattu);addEventListener('online',palattu);
   return P;
 })();
@@ -346,7 +346,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=156;
+const SHELL_VERSION=157;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 /* Viesti Pululta: Apps Scriptin sisältöalue tai nopean tilan app.html tästä kuoresta (sama alkuperä, oma kehys). */
 function fromPulu(e){return PULU_ORIGIN.test(e.origin)||(e.origin===location.origin&&!!e.source&&e.source===$('pulu').contentWindow);}
