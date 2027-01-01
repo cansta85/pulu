@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="pulu-versio" content="163"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fi"><head><meta name="pulu-versio" content="164"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulu Assistant</title>
 <script>/* Teema tältä laitteelta ennen piirtoa (asetus: Asetukset → Ulkoasu). */(()=>{let t="oliivi";try{const v=localStorage.getItem("pw:pulu-theme-v1");if(v==="oliivi"||v==="vaahtokarkki"||v==="ruusuinen"||v==="punainen"||v==="minttu"||v==="perus")t=v;}catch(_){}document.documentElement.dataset.teema=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="vaahtokarkki"?"#f7e9e4":t==="ruusuinen"?"#fde6f0":t==="punainen"?"#240000":t==="minttu"?"#1b1c1e":t==="perus"?"#202224":"#18191b";if(t==="vaahtokarkki"||t==="ruusuinen")document.documentElement.style.colorScheme="light";})();</script>
 <meta name="theme-color" content="#18191b">
@@ -6639,6 +6639,8 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 .koti-osio-taulu [aria-expanded=true]>.koti-osio-tiivis{display:none}
 :is(#koti-tilanne,#koti-sivu) .koti-tila[data-tila=tuntematon]{color:var(--muted)}:is(#koti-tilanne,#koti-sivu) .koti-tila[data-tila=tuntematon]::before{box-sizing:border-box;background:none;border:2px solid #8a8d94}
 .koti-piilossa{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.koti-osio-nappi{position:relative}
+/* lämmitys: tavoite ja nykyinen vierekkäin, nimi väistää */
+#koti-tilanne-lampo .koti-osio-nappi{gap:6px}#koti-tilanne-lampo .koti-osio-nimi{flex:1 1 0;min-width:min-content;max-width:none}#koti-tilanne-lampo .koti-osio-tiivis{flex:0 1 auto;gap:3px 9px}
 /* Terveys: omat terveystiedot samassa paikassa */
 #terveys .terveys-kortit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
 #terveys .terveys-kortti{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;min-width:0}
@@ -9911,7 +9913,7 @@ function osio(id,nimi,tiivis,...sis){
  const e=q('koti-tilanne-'+id);if(!nimi){e.replaceChildren();e.hidden=true;return e;}
  if(!e.firstChild){const h=el('h3'),b=el('button',null,'koti-osio-nappi'),s=el('div',null,'koti-osio-sisus');b.type='button';s.id='koti-osio-'+id;b.setAttribute('aria-controls',s.id);b.append(el('span',nimi,'koti-osio-nimi'),el('span',null,'koti-osio-tiivis'),el('i',null,'koti-osio-nuoli'));
   b.onclick=()=>{auki[auki.has(id)?'delete':'add'](id);muistaOsiot();};h.append(b);e.append(h,s);}
- e.querySelector('.koti-osio-tiivis').replaceChildren(...tiivis.filter(Boolean).map(([t,x,selite])=>{const n=el('span',x,t?'koti-tila':'');if(t)n.dataset.tila=t;if(selite){n.title=x+': '+selite;n.append(el('span',' '+selite,'koti-piilossa'));}return n;}));
+ e.querySelector('.koti-osio-nimi').textContent=nimi;e.querySelector('.koti-osio-tiivis').replaceChildren(...tiivis.filter(Boolean).map(([t,x,selite])=>{const n=el('span',x,t?'koti-tila':'');if(t)n.dataset.tila=t;if(selite){n.title=x+': '+selite;n.append(el('span',' '+selite,'koti-piilossa'));}return n;}));
  e.querySelector('.koti-osio-sisus').replaceChildren(...sis);e.hidden=false;osioTila();return e;
 }
 const sijoita=()=>{const k=levea.matches?sivu:dlg;if(levea.matches&&dlg.open)dlg.close();if(sisus.parentNode!==k)k.append(sisus);};sijoita();
@@ -9990,7 +9992,7 @@ function lampoPiirra(e,ikkuna){
  const fok=e.contains(document.activeElement)?document.activeElement.dataset.l:'',osat=[];if(ikkuna)q('koti-lampo-ots').textContent=lampo[0].nimi;
  for(const x of lampo){
   const k=el('article',null,'koti-palvelin'),y=el('div',null,'koti-palvelin-yla'),t=el('span',!x.tavoitettavissa?'Ei yhteyttä':!x.paalla?'Pois':x.lammittaa?'Lämmittää'+(x.teho?' '+Math.round(x.teho)+' W':''):ikkuna?'Päällä, ei lämmitä nyt':'Päällä','koti-tila');
-  t.dataset.tila=!x.tavoitettavissa?'ei_vastaa':!x.paalla?'pois':x.lammittaa?'lammittaa':'paalla';y.append(el('h4',x.nimi),t);k.append(y);
+  t.dataset.tila=!x.tavoitettavissa?'ei_vastaa':!x.paalla?'pois':x.lammittaa?'lammittaa':'paalla';y.append(...(ikkuna||lampo.length>1?[el('h4',x.nimi)]:[]),t);k.append(y);/* yhden laitteen nimi on jo osion otsikkona */
   if(x.tavoitettavissa){
    const n=el('p',aste(x.lampo),'koti-lampo-nyt');if(x.anturi)n.append(el('small',x.anturi+' nyt'));k.append(n);
    const tav=lampoToive&&lampoToive.id===x.id&&lampoToive.tavoite!=null?lampoToive.tavoite:x.tavoite,r=el('div',null,'koti-lampo-saato'),
@@ -10008,7 +10010,7 @@ function lampoPiirra(e,ikkuna){
    k.append(t,el('p','Laskettu lämmityskaapelin tehosta ja käyntiajasta. Pörssisähkö sis. ALV 25,5 %, ilman marginaalia ja siirtoa.','koti-tilanne-viesti'));}
   osat.push(k);}
  const m=el('p',lampoViesti,'koti-tilanne-viesti');m.setAttribute('role','status');if(lampoViesti)osat.push(m);
- if(ikkuna)e.replaceChildren(...osat);else osio('lampo','Lämmitys',lampo.flatMap(x=>[!x.tavoitettavissa?['ei_vastaa','Ei yhteyttä']:!x.paalla?['pois','Pois']:[x.lammittaa?'lammittaa':'paalla',aste(x.lampo)+(x.lammittaa?' · lämmittää':'')],x.viat&&x.viat.length?['','⚠ vika']:null]),...osat);if(fok){const n=[...e.querySelectorAll('button')].find(b=>b.dataset.l===fok);if(n)n.focus();}
+ if(ikkuna)e.replaceChildren(...osat);else osio('lampo',lampo.length===1?lampo[0].nimi:'Lämmitys',lampo.flatMap(x=>{const tav=lampoToive&&lampoToive.id===x.id&&lampoToive.tavoite!=null?lampoToive.tavoite:x.tavoite,n=lampo.length>1?x.nimi+' ':'';return[x.tavoitettavissa&&x.paalla&&tav!=null?['',n+'Tavoite:\u00a0'+luku(tav,1)]:null,!x.tavoitettavissa?['ei_vastaa',n+'Ei yhteyttä']:!x.paalla?['pois',n+'Pois, nyt\u00a0'+aste(x.lampo)]:[x.lammittaa?'lammittaa':'paalla','Nyt:\u00a0'+aste(x.lampo).replace(' ','\u00a0'),x.lammittaa?'lämmittää':'ei lämmitä nyt'],x.viat&&x.viat.length?['','⚠ vika']:null];}),...osat);if(fok){const n=[...e.querySelectorAll('button')].find(b=>b.dataset.l===fok);if(n)n.focus();}
 }
 function lampoSaada(x,t){lampoToive={id:x.id,tavoite:Math.max(x.alin,Math.min(x.ylin,Math.round(t*2)/2))};lampoViesti='';lampoOsio();clearTimeout(lampoAjastin);lampoAjastin=setTimeout(lampoLaheta,900);}
 async function lampoLaheta(){
