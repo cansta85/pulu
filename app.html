@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="pulu-versio" content="164"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fi"><head><meta name="pulu-versio" content="165"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulu Assistant</title>
 <script>/* Teema tältä laitteelta ennen piirtoa (asetus: Asetukset → Ulkoasu). */(()=>{let t="oliivi";try{const v=localStorage.getItem("pw:pulu-theme-v1");if(v==="oliivi"||v==="vaahtokarkki"||v==="ruusuinen"||v==="punainen"||v==="minttu"||v==="perus")t=v;}catch(_){}document.documentElement.dataset.teema=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="vaahtokarkki"?"#f7e9e4":t==="ruusuinen"?"#fde6f0":t==="punainen"?"#240000":t==="minttu"?"#1b1c1e":t==="perus"?"#202224":"#18191b";if(t==="vaahtokarkki"||t==="ruusuinen")document.documentElement.style.colorScheme="light";})();</script>
 <meta name="theme-color" content="#18191b">
@@ -2283,14 +2283,15 @@ function calShowForm(index=-1){
 function calFormRepeat(){$('cal-until').disabled=$('cal-repeat').value==='none';$('cal-until').min=$('cal-date').value;}
 function calSelect(day){if(!calValidDate(day))return;calSelected=day;$('cal-status').textContent='';renderCalendar();}
 function calDayRows(day){return googleDayRows(day).sort((a,b)=>a.e.time.localeCompare(b.e.time));}
+/* Seuraavat merkinnät alkamispäivän mukaan kuten VAIO-Pulussa: aiemmin alkanut monipäiväinen (esim. loma) ei ole "seuraava" eikä peitä tulevia. */
+function calNextRows(day,clock){return calDayRows(day).filter(r=>!(r.google&&r.span.first<day)&&(!r.e.time||day+'T'+r.e.time>=clock));}
 function calPrint(e){return [e.time||'Koko p\u00e4iv\u00e4',e.title,calRepeatLabels[e.repeat],e.lead>=0?'Muistutus':''].filter(Boolean).join(' \u00b7 ');}
 function calUpcoming(){
  const list=$('cal-upcoming');list.replaceChildren();let count=0;
  const clock=calClock(), today=clock.slice(0,10), start=Date.parse(today);
  for(let offset=0;offset<=366&&count<3;offset++){
  const day=calStamp(start+offset*calDayMs);
- for(const {e} of calDayRows(day)){
- if(e.time&&day+'T'+e.time<clock)continue;
+ for(const {e} of calNextRows(day,clock)){
  const item=el('article');item.className='pulu-card';item.append(el('small',calDayFmt.format(new Date(day)).toUpperCase()),el('div',calPrint(e)));list.append(item);
  if(++count===3)break;
  }
@@ -3553,7 +3554,7 @@ function headerCalendar(){
  const clock=calClock(), today=clock.slice(0,10), start=Date.parse(today);
  for(let i=0;i<367;i++){
  const day=calStamp(start+i*calDayMs);
- const rows=calDayRows(day).filter(({e})=>!e.time||day+'T'+e.time>=clock), row=rows[0];
+ const rows=calNextRows(day,clock), row=rows[0];
  if(row){
  headerLines('header-calendar',[day.slice(8)+'.'+day.slice(5,7)+'. · '+(row.e.time||'Koko päivä'),row.e.title,row.google?'Google-kalenteri':row.e.repeat==='yearly'?'Vuosittainen tapahtuma':'Kalenteri']);
  if(rows.length>1){const more=el('span','+'+(rows.length-1)+' muuta');more.className='top-more';$('header-calendar').append(more);}
