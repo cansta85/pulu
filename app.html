@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="pulu-versio" content="157"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fi"><head><meta name="pulu-versio" content="158"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulu Assistant</title>
 <script>/* Teema tältä laitteelta ennen piirtoa (asetus: Asetukset → Ulkoasu). */(()=>{let t="oliivi";try{const v=localStorage.getItem("pw:pulu-theme-v1");if(v==="oliivi"||v==="vaahtokarkki"||v==="ruusuinen"||v==="punainen"||v==="minttu"||v==="perus")t=v;}catch(_){}document.documentElement.dataset.teema=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="vaahtokarkki"?"#f7e9e4":t==="ruusuinen"?"#fde6f0":t==="punainen"?"#240000":t==="minttu"?"#1b1c1e":t==="perus"?"#202224":"#18191b";if(t==="vaahtokarkki"||t==="ruusuinen")document.documentElement.style.colorScheme="light";})();</script>
 <meta name="theme-color" content="#18191b">
@@ -6634,11 +6634,11 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #terveys .terveys-harja-viikko{width:100%;margin-top:10px;border-collapse:separate;border-spacing:2px;table-layout:fixed;text-align:center;font-size:13px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #terveys .terveys-harja-viikko th{font-weight:400;font-size:12px;color:var(--muted)}#terveys .terveys-harja-viikko tr>:first-child{text-align:left;width:40px}
 #terveys .terveys-harja-viikko td{padding:5px 0;border-radius:7px;color:var(--muted)}#terveys .terveys-harja-viikko .terveys-harja-tehty{background:rgba(79,191,103,.22);color:var(--text);font-weight:600}
-#terveys .terveys-pylvaat rect{fill:color-mix(in srgb,var(--text) 78%,var(--card))}
+#terveys .terveys-pylvaat rect{fill:var(--text);opacity:.78}
 #terveys .terveys-selaa{display:flex;align-items:center;gap:6px}#terveys .terveys-selaa button{min-width:44px;min-height:40px;padding:0;font-size:20px;line-height:1}#terveys .terveys-selaa button:disabled{opacity:.35}#terveys .terveys-selaa span{min-width:5.5em;text-align:center}
 #terveys .terveys-uni rect{fill:#a9abaf}#terveys .terveys-uni rect[data-v=syva]{fill:var(--text)}#terveys .terveys-uni rect[data-v=hereilla]{fill:#e0913a}
 #terveys .terveys-syke rect{fill:#8a8d94;opacity:.55}#terveys .terveys-syke polyline{stroke:var(--text);stroke-width:1.6}
-#terveys .terveys-pylvaat:has([data-valittu]) rect{fill:color-mix(in srgb,var(--text) 50%,var(--card))}#terveys .terveys-pylvaat rect[data-valittu]{fill:var(--text)}#terveys [data-kortti=maski] .terveys-jakso button[aria-pressed=true]{outline-color:var(--text)}
+#terveys .terveys-pylvaat:has([data-valittu]) rect{opacity:.5}#terveys .terveys-pylvaat rect[data-valittu]{opacity:.9}#terveys [data-kortti=maski] .terveys-jakso button[aria-pressed=true]{outline-color:var(--text)}
 #terveys .terveys-yla:has(.terveys-selaa){flex-wrap:wrap}#terveys .terveys-selaa{margin-left:auto}
 #terveys .terveys-kortti h3{margin:14px 0 0;font-size:14px;font-weight:600}#terveys .terveys-kortti h3+figure{margin-top:6px}#terveys dd{text-wrap:balance}
 /* työpöytä: kaikki kortit yhtä korkeita, viimeinen kuvaaja kortin alareunaan */
@@ -10097,7 +10097,7 @@ let maskiJakso=30;
 const tunnit=min=>Math.floor(min/60)+' h '+String(Math.round(min%60)).padStart(2,'0')+' min',pvm=s=>{const[,k,p]=s.split('-');return+p+'.'+ +k+'.';},ka=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
 /* tasavälinen asteikko, vähintään 6 viivaa: suurin askel, jolla viivoja riittää; päät osuvat viivoille */
 function asteikko(lo,hi,askeleet){for(const s of[...askeleet,0]){const k=s||askeleet[askeleet.length-1],a=Math.floor(lo/k+1e-9),b=Math.ceil(hi/k-1e-9);if(b-a>=5||!s)return Array.from({length:b-a+1},(_,i)=>+((a+i)*k).toFixed(2));}}
-const TUNNIT=[8,[2,1,.5]],SYKE=[60,[20,10,5]],ASKELEET=[5000,[10000,5000,2500,2000,1000,500]];
+const TUNNIT=[8,[1]],SYKE=[60,[20,10,5]],ASKELEET=[5000,[10000,5000,2500,2000,1000,500]];
 /* joka viivalle teksti, jos ne mahtuvat (vähintään 11 yksikköä väliä) */
 const tekstiVali=(v,kork)=>Math.ceil(11/(kork/(v.length-1)));
 /* 30 päivän pylväät: l = [{pv, arvo}], arvo 0 = ×, puuttuva päivä jää tyhjäksi */
