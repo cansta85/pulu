@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="pulu-versio" content="160"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fi"><head><meta name="pulu-versio" content="161"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulu Assistant</title>
 <script>/* Teema tältä laitteelta ennen piirtoa (asetus: Asetukset → Ulkoasu). */(()=>{let t="oliivi";try{const v=localStorage.getItem("pw:pulu-theme-v1");if(v==="oliivi"||v==="vaahtokarkki"||v==="ruusuinen"||v==="punainen"||v==="minttu"||v==="perus")t=v;}catch(_){}document.documentElement.dataset.teema=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="vaahtokarkki"?"#f7e9e4":t==="ruusuinen"?"#fde6f0":t==="punainen"?"#240000":t==="minttu"?"#1b1c1e":t==="perus"?"#202224":"#18191b";if(t==="vaahtokarkki"||t==="ruusuinen")document.documentElement.style.colorScheme="light";})();</script>
 <meta name="theme-color" content="#18191b">
@@ -6652,6 +6652,11 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 #terveys .terveys-yhteenveto span,#terveys .terveys-yhteenveto small{color:var(--muted);font-size:13px}#terveys .terveys-yhteenveto strong{font-size:19px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 #terveys .terveys-kortti{scroll-margin-top:12px}#terveys .terveys-kortti:focus{outline:none}#terveys .terveys-kortti:focus-visible{outline:2px solid var(--text)}
 @media(min-width:900px){#terveys .terveys-kortti>.terveys-jakso:has(+figure:last-of-type),#terveys .terveys-kortti>.terveys-jakso:has(+.terveys-pieni+figure){margin-top:auto;padding-top:12px}#terveys .terveys-jakso+figure:last-of-type,#terveys .terveys-jakso+.terveys-pieni+figure:last-of-type{margin-top:0!important}}
+/* kuvaajat valitun teeman korostusvärillä (--green vaihtuu teeman mukana); hereillä ja huomiot pysyvät oranssina */
+#terveys .terveys-pylvaat rect{fill:var(--green);opacity:.6}#terveys .terveys-pylvaat:has([data-valittu]) rect{opacity:.42}#terveys .terveys-pylvaat rect[data-valittu]{opacity:1}
+#terveys .terveys-uni rect{fill:color-mix(in srgb,var(--green) 40%,var(--card))}#terveys .terveys-uni rect[data-v=rem]{fill:color-mix(in srgb,var(--green) 68%,var(--card))}#terveys .terveys-uni rect[data-v=syva]{fill:var(--green)}#terveys .terveys-uni rect[data-v=hereilla]{fill:#e0913a}
+#terveys .terveys-syke rect{fill:var(--green);opacity:.35}#terveys .terveys-paino-kayra polyline{stroke:var(--green)}#terveys .terveys-paino-kayra circle{fill:var(--green)}
+#terveys .terveys-jakso button[aria-pressed=true],#terveys [data-kortti=maski] .terveys-jakso button[aria-pressed=true]{outline-color:var(--green)}
 </style>
 <script>
 /* Kodin 3D-näkymän tyylit: 1 = sarjakuva (ääriviivat, väriportaat, rasteripisteet), 2 = satu (kuin animaatioelokuva: varjokartta, pehmeä valo, kasvillisuus, Pulu).
@@ -10125,7 +10130,7 @@ const ENEMMAN=['tavallista enemmän','tavallista vähemmän'],KORKEAMPI=['tavall
 /* verrataan näkyvään tarkkuuteen, jotta teksti ja luvut täsmäävät */
 const vertaa=(v,t,f,sanat)=>f(v)===f(t[0])||f(v)===f(t[1])||v>=t[0]&&v<=t[1]?'tavallinen':v>t[1]?sanat[0]:sanat[1],valiTeksti=(t,f)=>f(t[0])===f(t[1])?f(t[0]):f(t[0]).replace(/ (kcal|%)$/,'')+'–'+f(t[1]);
 /* työpöydällä kortit ovat yhtä korkeita: matalan sisällön kortteihin korkeampi kuvaaja */
-const kuvaK=n=>matchMedia('(min-width:900px)').matches?n+100:n;
+const kuvaK=(n,lisa=100)=>matchMedia('(min-width:900px)').matches?n+lisa:n;
 const valiRivi=(k,v,t,f,sanat=ENEMMAN)=>{if(t)k.append(el('p',iso(vertaa(v,t,f,sanat))+' · yleensä '+valiTeksti(t,f),'terveys-pieni terveys-vali'));};
 /* viikko ja sitä edeltävä viikko */
 const viikkoRivi=(l,f)=>{const a=l.slice(-7),b=l.slice(-14,-7);return f(ka(a))+(b.length===7?' (edelliset\u00a07: '+f(ka(b))+')':'');};
@@ -10149,11 +10154,11 @@ function unikaavio(u){
 }
 /* päivän syke: harmaa alue = pienin–suurin 10 minuutissa, viiva = keskiarvo; yli 40 min tauko katkaisee viivan */
 function sykekayra(x){
- const k=x.kayra,v=asteikko(Math.min(50,x.ala),Math.max(110,x.yla),[50,20,10]),lo=v[0],hi=v[v.length-1],X=m=>34+m/1440*278,Y=v=>10+(hi-v)/(hi-lo)*104,svg=svgE('svg',{viewBox:'0 0 320 136',role:'img','aria-label':'Päivän syke '+x.ala+'–'+x.yla+', keskiarvo '+x.ka});
+ const k=x.kayra,v=asteikko(Math.min(50,x.ala),Math.max(110,x.yla),[50,20,10]),lo=v[0],hi=v[v.length-1],X=m=>34+m/1440*278,K=kuvaK(104,90),Y=v=>10+(hi-v)/(hi-lo)*K,svg=svgE('svg',{viewBox:'0 0 320 '+(K+32),role:'img','aria-label':'Päivän syke '+x.ala+'–'+x.yla+', keskiarvo '+x.ka});
  for(const z of v)svg.append(svgE('line',{x1:34,x2:312,y1:Y(z),y2:Y(z)}),svgE('text',{x:29,y:Y(z)+4,'text-anchor':'end'},z));
  for(const[m,a,b]of k)svg.append(svgE('rect',{x:X(m).toFixed(1),y:Y(b).toFixed(1),width:1.9,height:Math.max(1,Y(a)-Y(b)).toFixed(1)}));
  let o=[];const piirto=()=>{if(o.length>1)svg.append(svgE('polyline',{points:o.join(' ')}));o=[];};k.forEach(([m,,,c],i)=>{if(i&&m-k[i-1][0]>40)piirto();o.push((X(m)+1).toFixed(1)+','+Y(c).toFixed(1));});piirto();
- for(const h of[0,6,12,18,24])svg.append(svgE('text',{x:X(h*60),y:130,'text-anchor':h?h===24?'end':'middle':'start'},h));
+ for(const h of[0,6,12,18,24])svg.append(svgE('text',{x:X(h*60),y:K+26,'text-anchor':h?h===24?'end':'middle':'start'},h));
  const f=el('figure',null,'terveys-paino-kayra terveys-syke');f.append(svg);return f;
 }
 /* nukkumisajat öittäin: palkki nukahtamisesta (ylhäällä) heräämiseen; tunnit keskipäivästä */
@@ -10236,7 +10241,7 @@ function maskiKortti(v){
  if(l.length>1){const j=el('div',null,'terveys-jakso');j.setAttribute('role','group');j.setAttribute('aria-label','Maskin jakso');
   for(const[p,n]of[[30,'30 yötä'],[90,'90 yötä'],[365,'Vuosi']]){const b=el('button',n);b.type='button';b.dataset.maskijakso=p;b.setAttribute('aria-pressed',String(p===maskiJakso));b.onclick=()=>{maskiJakso=p;piirra();const f=sec.querySelector('[data-maskijakso="'+p+'"]');if(f)f.focus();};j.append(b);}
   const d2=el('dl'),r2=(a,b)=>d2.append(el('dt',a),el('dd',b)),a=kay.filter(x=>x.ahi!=null).map(x=>x.ahi);r2('Maski käytössä',kay.length+' / '+vk.length+' yötä');if(kay.length)r2('Käyttö keskimäärin',tunnit(ka(kay.map(x=>x.min))));if(a.length)r2('AHI keskimäärin',des(ka(a)));
-  k.append(j,d2);if(kay.length>1){k.append(pylvaat(vk.map(x=>({pv:x.pv,arvo:x.min/60})),TUNNIT,h=>h+' h','Maskin käyttö, '+(maskiJakso>90?'viikon keskiarvot':'öittäin'),maskiJakso,maskiJakso>90?7:1,u.pv,130,{vali:t&&t.map(x=>x/60),laji:'maski'}));if(maskiJakso>90)k.append(el('p','Pylväs = viikon keskiarvo, käyttämättömät yöt mukana.','terveys-pieni'));}}
+  k.append(j,d2);if(kay.length>1){k.append(pylvaat(vk.map(x=>({pv:x.pv,arvo:x.min/60})),TUNNIT,h=>h+' h','Maskin käyttö, '+(maskiJakso>90?'viikon keskiarvot':'öittäin'),maskiJakso,maskiJakso>90?7:1,u.pv,kuvaK(130,60),{vali:t&&t.map(x=>x/60),laji:'maski'}));if(maskiJakso>90)k.append(el('p','Pylväs = viikon keskiarvo, käyttämättömät yöt mukana.','terveys-pieni'));}}
  if(huom)k.append(el('p','⚠ '+huom,'terveys-pieni'));return k;
 }
 /* mittaukset järjestyksessä: palkki alapaineesta yläpaineeseen */
