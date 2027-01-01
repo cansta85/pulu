@@ -53,6 +53,14 @@ html[data-teema=punainen] #load-time{background:linear-gradient(180deg,#6c0102,#
 html[data-teema=minttu],html[data-teema=minttu] body,html[data-teema=minttu] #pulu{background:#202224;color:#f2f2f2}
 html[data-teema=minttu] #load-time{background:linear-gradient(180deg,#257f57,#1d6645);color:#eafff5;border-color:#50d49a}
 html[data-teema=perus] #load-time{background:#1f5f3a;color:#fff;border-color:#1f5f3a}
+#paivitys{position:fixed;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);width:max-content;max-width:94vw;background:#2b2e31;color:#f2f2f2;border:1px solid #6b7076;border-radius:12px;padding:10px 14px;box-shadow:0 4px 18px #000a}
+#paivitys[hidden],#paivitys .row[hidden],.palkki[hidden]{display:none}
+#paivitys p{color:inherit;margin:0}
+#paivitys .row{margin-top:8px}
+#paivitys button.primary{background:#e8eaed;border-color:#e8eaed;color:#202224;font-weight:600}
+.palkki{height:6px;margin-top:8px;border-radius:3px;background:#55595e;overflow:hidden}
+.palkki i{display:block;height:100%;width:0;background:#e8eaed;transition:width .2s}
+@media(min-width:851px){#paivitys{bottom:20px}}
 </style>
 </head>
 <body>
@@ -61,8 +69,9 @@ html[data-teema=perus] #load-time{background:#1f5f3a;color:#fff;border-color:#1f
   allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 
 <div id="load-time" role="status" hidden></div>
+<div id="paivitys" role="status" hidden><p id="paivitys-teksti"></p><div class="palkki" id="paivitys-palkki" hidden><i></i></div><div class="row" id="paivitys-napit" hidden><button id="paivitys-myohemmin" type="button">Myöhemmin</button><button id="paivitys-nyt" class="primary" type="button">Päivitä</button></div></div>
 <div id="wait" hidden><div class="card"><img src="icon-192.png" alt=""><h1>Pulu käynnistyy…</h1>
-<p id="wait-text">Ladataan Pulua Google Apps Scriptistä.</p>
+<p id="wait-text">Ladataan Pulua Google Apps Scriptistä.</p><div class="palkki" id="wait-palkki" hidden><i></i></div>
 <div class="row" style="justify-content:center"><button id="wait-settings" type="button">Vaihda osoite</button></div></div></div>
 
 <div id="apitest" class="wrap" hidden><div class="card"><img src="icon-192.png" alt="">
@@ -221,18 +230,100 @@ function modeLine(){
 }
 $('mode-toggle').onclick=()=>{try{localStorage.setItem(MODE_KEY,mode()==='nopea'?'vanha':'nopea');}catch(_){}modeLine();};
 let bootFetch=null;
+/* Uusi versio (nopea tila). versio.json kertoo uusimman; app.html ladataan kokonaan, tarkistetaan (sha256) ja vaihdetaan välimuistiin.
+   Avattaessa uusi versio ladataan heti ja Pulu aukeaa siihen. Jos Pulu on jo auki, näytetään ilmoitus ja käyttäjä päättää, milloin vaihdetaan. */
+const puluPaivitys=(()=>{
+  const SIVU='pulu-sivu',NAHTY='pulu-kuori-nahty-versio',VALI=180000,AVAUS_MS=1500,LATAUS_MS=20000;
+  let uusin=null,valmis=0,lataa=null,tarkistettu=0,lykatty=0,ohi=0,auki=false;
+  const P={avaus:Promise.resolve()};
+  const nyt=()=>{try{const e=$('pulu').contentDocument.querySelector('meta[name="pulu-versio"]');return e?Number(e.content)||0:0;}catch(_){return 0;}};
+  const muistissa=async()=>{try{const r=await (await caches.open(SIVU)).match('app.html');if(!r)return 0;const m=(await r.text()).slice(0,3000).match(/name="pulu-versio" content="(\d+)"/);return m?+m[1]:0;}catch(_){return 0;}};
+  const palkki=(id,o)=>{$(id).hidden=o==null;if(o!=null)$(id).firstElementChild.style.width=Math.round(o*100)+'%';};
+  function nayta(teksti,o,napit){clearTimeout(ohi);$('paivitys-teksti').textContent=teksti;palkki('paivitys-palkki',o);$('paivitys-napit').hidden=!napit;$('paivitys').hidden=false;}
+  async function hae(ms){
+    const r=await fetch('versio.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(ms)});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const x=await r.json();if(!(x.v>0&&x.koko>0&&/^[0-9a-f]{64}$/.test(x.sha)))throw new Error('versio.json');
+    tarkistettu=Date.now();return uusin=x;
+  }
+  /* Keskeytynyt tai väärä lataus ei koske käytössä olevaan versioon. */
+  function lataaUusi(x,edistyy){
+    if(lataa)return lataa;
+    return lataa=(async()=>{
+      const r=await fetch('app.html?lataa='+x.v+'-'+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(120000)});if(!r.ok)throw new Error('HTTP '+r.status);
+      const osat=[],l=r.body.getReader();let n=0;
+      for(;;){const{done,value}=await l.read();if(done)break;osat.push(value);n+=value.length;edistyy(Math.min(1,n/x.koko));}
+      const b=new Uint8Array(await new Blob(osat).arrayBuffer()),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(v=>v.toString(16).padStart(2,'0')).join('');
+      if(h!==x.sha)throw new Error('tarkiste');
+      await (await caches.open(SIVU)).put('app.html',new Response(b,{headers:{'Content-Type':'text/html; charset=utf-8'}}));valmis=x.v;
+    })().finally(()=>{lataa=null;});
+  }
+  const varattu=()=>!!(recording||speech||pendingPuhu||pendingAction);
+  /* Avaus: odotetaan enintään AVAUS_MS versiotietoa ja LATAUS_MS latausta; muuten Pulu aukeaa nykyiseen versioon ja lataus jatkuu taustalla. */
+  P.avaa=()=>{
+    if(auki||!window.caches||!window.crypto||!crypto.subtle||varattu())return;
+    P.avaus=(async()=>{
+      try{
+        const[x,v]=await Promise.all([hae(AVAUS_MS),muistissa()]);if(!v||v>=x.v||varattu())return;
+        $('wait-text').textContent='Ladataan uusi versio v'+x.v+'…';palkki('wait-palkki',0);
+        await Promise.race([lataaUusi(x,o=>{palkki('wait-palkki',o);if(!$('paivitys').hidden)palkki('paivitys-palkki',o);}),new Promise((_,e)=>setTimeout(()=>e(new Error('hidas')),LATAUS_MS))]);
+        if(varattu())return;
+        $('wait-text').textContent='Avataan uusi versio v'+x.v+'…';
+        await new Promise(ok=>{const f=$('pulu'),vanha=f.onload;const t=setTimeout(ok,15000);f.onload=()=>{clearTimeout(t);f.onload=vanha;ok();vanha();};f.contentWindow.location.replace(new URL('app.html',location.href).href+'?v='+x.v);});
+      }catch(_){}finally{palkki('wait-palkki',null);}
+    })();
+  };
+  P.avattu=()=>{
+    if(auki)return;auki=true;const v=nyt();let ed=0;
+    try{ed=Number(localStorage.getItem(NAHTY))||0;if(v)localStorage.setItem(NAHTY,v);}catch(_){}
+    if(v&&ed&&v>ed){nayta('Pulu päivitettiin versioon v'+v+'.');ohi=setTimeout(()=>{$('paivitys').hidden=true;},4000);}
+    setTimeout(()=>P.tarkista(),uusin?6000:0);setInterval(()=>{if(!document.hidden)P.tarkista();},VALI);
+  };
+  /* → 'uusin' | 'valmis' | 'virhe' | '' (ei käytössä) */
+  P.tarkista=async kasin=>{
+    if(!auki||!window.caches||!window.crypto||!crypto.subtle)return'';
+    let x;try{x=await hae(8000);}catch(_){return'virhe';}
+    const v=nyt();
+    if(v>=x.v)return'uusin';
+    if(kasin)lykatty=0;
+    if(valmis<x.v&&await muistissa()>=x.v)valmis=x.v;
+    if(valmis<x.v){
+      const teksti='Uusi versio v'+x.v+' ladataan…',hiljaa=lykatty>=x.v;if(!hiljaa)nayta(teksti,0);
+      try{await lataaUusi(x,o=>{if(!hiljaa&&!$('paivitys-palkki').hidden)palkki('paivitys-palkki',o);});}
+      catch(_){if(!hiljaa)$('paivitys').hidden=true;return'virhe';}
+    }
+    if(lykatty<x.v)nayta('Uusi versio v'+x.v+' on valmis.',null,true);
+    return'valmis';
+  };
+  P.tila=()=>({versio:nyt(),uusin:uusin?uusin.v:0,tarkistettu});
+  let varmistettu=false;
+  P.vaihda=()=>{
+    const w=$('pulu').contentWindow;let kesken=false;
+    try{kesken=!!(recording||speech)||(w.puluKesken?w.puluKesken():false);}catch(_){}
+    if(kesken&&!varmistettu){varmistettu=true;nayta('Jokin teksti tai nauhoitus on kesken ja katoaa päivityksessä. Päivitetäänkö silti?',null,true);return;}
+    try{if(w.puluJatka)w.puluJatka();}catch(_){}
+    nayta('Päivitetään…');location.reload();
+  };
+  $('paivitys-nyt').onclick=()=>P.vaihda();
+  $('paivitys-myohemmin').onclick=()=>{varmistettu=false;lykatty=uusin?uusin.v:0;$('paivitys').hidden=true;};
+  const palattu=()=>{if(!document.hidden&&Date.now()-tarkistettu>30000)P.tarkista();};
+  document.addEventListener('visibilitychange',palattu);addEventListener('online',palattu);
+  return P;
+})();
+window.puluPaivitys=puluPaivitys;
 function openPulu(){
   const url=saved();
   if(!url)return showSetup();
   $('setup').hidden=true;$('wait').hidden=false;
   const frame=$('pulu'),useFast=fast();
   $('wait-text').textContent=useFast?'Avataan Pulua.':'Ladataan Pulua Google Apps Scriptistä.';
-  frame.onload=()=>{clearTimeout(waitTimer);$('wait').hidden=true;frame.hidden=false;frame.focus();};
+  frame.onload=async()=>{if(useFast)await puluPaivitys.avaus;clearTimeout(waitTimer);$('wait').hidden=true;frame.hidden=false;frame.focus();if(useFast)puluPaivitys.avattu();};
   waitTimer=setTimeout(()=>{$('wait-text').textContent='Lataus kestää. Jos Pulu ei aukea, tarkista osoite ja että olet kirjautunut Googleen tässä selaimessa.';},20000);
   if(!T.frame)T.frame=performance.now();
   const show=src=>{if(frame.src!==src)frame.src=src;};
   if(!useFast)return show(frameUrl());
   const app=new URL('app.html',location.href).href;
+  puluPaivitys.avaa();
   if(hasBoot())return show(app);
   // Ensimmäinen avaus tällä laitteella: haetaan tiedot ennen sivua, ettei Pulu käynnisty tyhjillä tiedoilla.
   $('wait-text').textContent='Haetaan Pulun tiedot ensimmäistä kertaa tälle laitteelle…';
@@ -255,7 +346,7 @@ $('cancel').onclick=openPulu;
 $('wait-settings').onclick=()=>showSetup();
 /* Puhesilta: Googlen kehys ei päästä mikrofonia Pululle, joten kuori kuuntelee ja
    lähettää tekstin Pululle. Pyynnöt hyväksytään vain Apps Scriptin sisältöalueelta. */
-const SHELL_VERSION=153;
+const SHELL_VERSION=154;
 const PULU_ORIGIN=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
 /* Viesti Pululta: Apps Scriptin sisältöalue tai nopean tilan app.html tästä kuoresta (sama alkuperä, oma kehys). */
 function fromPulu(e){return PULU_ORIGIN.test(e.origin)||(e.origin===location.origin&&!!e.source&&e.source===$('pulu').contentWindow);}

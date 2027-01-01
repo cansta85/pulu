@@ -1,16 +1,17 @@
 // Pulun kuoren service worker: välimuistissa vain kuoren omat tiedostot (myös nopean tilan sivu app.html).
 // Pulun tiedot (script.google.com) haetaan aina verkosta, niitä ei tallenneta tähän.
-const CACHE = 'pulu-kuori-v154';
+const CACHE = 'pulu-kuori-v155';
+const SIVU = 'pulu-sivu';       // app.html: kuori tarkistaa version (versio.json) ja vaihtaa tänne uuden, kun se on ladattu kokonaan
 const SHARED = 'pulu-jaetut';  // jaetut tiedostot odottamassa Pulua (poistetaan, kun Pulu on saanut ne)
-const FILES = ['./', 'index.html', 'app.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== SHARED).map(key => caches.delete(key))))
+    .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== SIVU && key !== SHARED).map(key => caches.delete(key))))
     .then(() => self.clients.claim()));
 });
 
@@ -40,15 +41,15 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  // app.html (Pulun sivu, ~450 kt): heti välimuistista, päivitys haetaan taustalla seuraavaa avausta varten.
+  if (url.pathname.endsWith('/versio.json') || url.searchParams.has('lataa')) return;   // päivityksen tarkistus ja lataus aina suoraan verkosta
+  // app.html (Pulun sivu): heti välimuistista. Uuden version hakee kuori.
   if (url.pathname.endsWith('/app.html')) {
-    const update = fetch(event.request, { cache: 'no-cache' }).then(response => {
-      if (response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put('app.html', copy)); }
+    event.respondWith(caches.open(SIVU).then(async cache => {
+      const hit = await cache.match('app.html');
+      if (hit) return hit;
+      const response = await fetch(event.request, { cache: 'no-cache' });
+      if (response.ok) event.waitUntil(cache.put('app.html', response.clone()));
       return response;
-    });
-    event.respondWith(caches.match('app.html').then(hit => {
-      if (hit) { event.waitUntil(update.catch(() => {})); return hit; }
-      return update;
     }));
     return;
   }
