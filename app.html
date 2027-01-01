@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="pulu-versio" content="158"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fi"><head><meta name="pulu-versio" content="159"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulu Assistant</title>
 <script>/* Teema tältä laitteelta ennen piirtoa (asetus: Asetukset → Ulkoasu). */(()=>{let t="oliivi";try{const v=localStorage.getItem("pw:pulu-theme-v1");if(v==="oliivi"||v==="vaahtokarkki"||v==="ruusuinen"||v==="punainen"||v==="minttu"||v==="perus")t=v;}catch(_){}document.documentElement.dataset.teema=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="vaahtokarkki"?"#f7e9e4":t==="ruusuinen"?"#fde6f0":t==="punainen"?"#240000":t==="minttu"?"#1b1c1e":t==="perus"?"#202224":"#18191b";if(t==="vaahtokarkki"||t==="ruusuinen")document.documentElement.style.colorScheme="light";})();</script>
 <meta name="theme-color" content="#18191b">
@@ -6644,6 +6644,7 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
 /* työpöytä: kaikki kortit yhtä korkeita, viimeinen kuvaaja kortin alareunaan */
 @media(min-width:900px){#terveys .terveys-kortit{grid-auto-rows:1fr;align-items:stretch}#terveys .terveys-kortti{display:flex;flex-direction:column}#terveys .terveys-kortti>figure:last-of-type{margin-top:auto;padding-top:12px}#terveys .terveys-kortti>h3{margin-top:auto;padding-top:14px}#terveys .terveys-kortti>h3+figure:last-of-type{margin-top:0;padding-top:6px}#terveys .terveys-hampaisto svg{max-width:250px}#terveys .terveys-kortti>.terveys-hampaisto:last-of-type{margin:auto 0}#terveys .terveys-yla{min-height:40px}}
 #terveys .terveys-paino-kayra svg{overflow:visible}#terveys .terveys-paino-kayra line{stroke:color-mix(in srgb,var(--text) 24%,var(--card))}
+@media(min-width:900px){#terveys .terveys-kortti>h3:not(:has(+figure)){margin-top:4px}}
 </style>
 <script>
 /* Kodin 3D-näkymän tyylit: 1 = sarjakuva (ääriviivat, väriportaat, rasteripisteet), 2 = satu (kuin animaatioelokuva: varjokartta, pehmeä valo, kasvillisuus, Pulu).
@@ -10108,7 +10109,7 @@ function pylvaat(l,[ylin,askeleet],nimi,kuvaus,yht=30,askel=1,valittuPv=null,K=1
  for(const x of l){const i=n-1-Math.floor((T0-D(x))/askel);if(i<0)continue;const X=35+i*w;svg.append(x.arvo?s('rect',{x:X.toFixed(1),y:Y(x.arvo).toFixed(1),width:(w>5?w-2:w*.72).toFixed(1),height:(Y(0)-Y(x.arvo)).toFixed(1),rx:Math.min(1.5,w/4),...(x.pv===valittuPv&&{'data-valittu':''})}):s('text',{x:(X+w/2-1).toFixed(1),y:Y(0)-3,'text-anchor':'middle'},'×'));}
  svg.append(s('text',{x:34,y:K+30},pvm(new Date((T0-n*askel+1)*864e5).toISOString().slice(0,10))),s('text',{x:312,y:K+30,'text-anchor':'end'},pvm(l[l.length-1].pv)));const fig=el('figure',null,'terveys-paino-kayra terveys-pylvaat');fig.append(svg);return fig;
 }
-const klo=iso=>{const d=new Date(iso);return d.getHours()+'.'+String(d.getMinutes()).padStart(2,'0');},paivaNimi=s=>{const d=new Date(),f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');if(s===f(d))return'tänään';d.setDate(d.getDate()-1);return s===f(d)?'eilen':pvm(s);},tuhat=n=>Math.round(n).toLocaleString('fi-FI');
+const klo=iso=>{const d=new Date(iso);return d.getHours()+'.'+String(d.getMinutes()).padStart(2,'0');},paivaNimi=s=>{s=s.slice(0,10);const d=new Date(),f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');if(s===f(d))return'tänään';d.setDate(d.getDate()-1);return s===f(d)?'eilen':pvm(s);},tuhat=n=>Math.round(n).toLocaleString('fi-FI');
 /* selattava yö tai päivä: kortti muistaa päivän, kunnes näkymä haetaan toiselle käyttäjälle */
 const valittu={};
 function selaaja(k,laji,l,nimi){
@@ -10144,12 +10145,42 @@ function uniKortti(v){
  if(l.length>1)k.append(pylvaat(l.map(x=>({pv:x.pv,arvo:x.min/60})),TUNNIT,h=>h+' h','Uni öittäin, keskimäärin '+tunnit(ka(l.map(x=>x.min))),30,1,u.pv));if(v.virhe)k.append(el('p','⚠ Drive ei vastannut: luvut voivat olla vanhoja.','terveys-pieni'));return k;
 }
 function sykeKortti(v){
- const k=el('article',null,'terveys-kortti'),y=el('div',null,'terveys-yla'),l=(v.syke||[]).filter(x=>x.kayra),s=v.leposyke||[],o=v.happi||[],dl=el('dl'),rivi=(a,b)=>dl.append(el('dt',a),el('dd',b));k.dataset.kortti='syke';y.append(el('h2','Syke'));k.append(y);
- if(!l.length&&!s.length&&!o.length){k.append(el('p',v.virhe?'⚠ Sykettä ei saatu Drivesta.':'Ei vielä mittauksia.','terveys-pieni'));return k;}
+ const k=el('article',null,'terveys-kortti'),y=el('div',null,'terveys-yla'),l=(v.syke||[]).filter(x=>x.kayra),s=v.leposyke||[],dl=el('dl'),rivi=(a,b)=>dl.append(el('dt',a),el('dd',b));k.dataset.kortti='syke';y.append(el('h2','Syke'));k.append(y);
+ if(!l.length&&!s.length){k.append(el('p',v.virhe?'⚠ Sykettä ei saatu Drivesta.':'Ei vielä mittauksia.','terveys-pieni'));return k;}
  if(l.length){const u=selaaja(k,'syke',l,'päivä'),m=u.kayra[u.kayra.length-1][0];k.append(el('strong',u.ala+'–'+u.yla+' / min','terveys-paino-luku'),sykekayra(u));rivi('Päivän keskiarvo',u.ka+' / min');if(paivaNimi(u.pv)==='tänään')rivi('Mitattu','klo '+Math.floor(m/60)+'.'+String(m%60).padStart(2,'0')+' asti');}
- if(s.length)rivi('Leposyke',s[s.length-1].arvo+' / min ('+paivaNimi(s[s.length-1].pv)+')');if(o.length)rivi('Happisaturaatio',des(o[o.length-1].arvo,o[o.length-1].arvo%1?1:0)+' % ('+paivaNimi(o[o.length-1].pv)+')');k.append(dl);
+ if(s.length)rivi('Leposyke',s[s.length-1].arvo+' / min ('+paivaNimi(s[s.length-1].pv)+')');k.append(dl);
  const y2=(v.uni||[]).filter(x=>x.syke_ka!=null);if(y2.length>1)k.append(el('h3','Syke unessa öittäin'),pylvaat(y2.map(x=>({pv:x.pv,arvo:x.syke_ka})),SYKE,String,'Syke unessa öittäin',30,1,null,110));
  if(v.virhe)k.append(el('p','⚠ Drive ei vastannut: luvut voivat olla vanhoja.','terveys-pieni'));return k;
+}
+const DRIVE='⚠ Drive ei vastannut: luvut voivat olla vanhoja.';
+function kelloKortti(id,otsikko,v,l,tyhja){const k=el('article',null,'terveys-kortti'),y=el('div',null,'terveys-yla');k.dataset.kortti=id;y.append(el('h2',otsikko));k.append(y);if(!l.length)k.append(el('p',v.virhe?'⚠ Tietoja ei saatu Drivesta.':tyhja,'terveys-pieni'));return k;}
+function energiaKortti(v){
+ const l=v.energia||[],k=kelloKortti('energia','Energiankulutus',v,l,'Ei vielä tietoja.');if(!l.length)return k;
+ const u=selaaja(k,'energia',l,'päivä'),dl=el('dl'),rivi=(a,b)=>dl.append(el('dt',a),el('dd',b)),kok=paivaNimi(l[l.length-1].pv)==='tänään'?l.slice(0,-1):l,vk=kok.slice(-7),kc=n=>tuhat(n)+' kcal';
+ k.append(el('strong',kc(u.arvo),'terveys-paino-luku'));if(paivaNimi(u.pv)==='tänään')rivi('Tilanne','tähän asti');if(u.aktiivinen)rivi('Liikkuminen',kc(u.aktiivinen));if(u.lepo)rivi('Lepokulutus',kc(u.lepo));
+ if(vk.length>1)rivi(vk.length+' päivän keskiarvo',kc(ka(vk.map(x=>x.arvo))));if(kok.length>7)rivi(kok.length+' päivän keskiarvo',kc(ka(kok.map(x=>x.arvo))));k.append(dl);
+ if(l.length>1)k.append(pylvaat(l,[2500,[1000,500,250]],h=>tuhat(h),'Energiankulutus päivittäin, kcal',30,1,u.pv,170));if(v.virhe)k.append(el('p',DRIVE,'terveys-pieni'));return k;
+}
+const LAJIT={WALKING:'Kävely',RUNNING:'Juoksu',CYCLING:'Pyöräily',BIKING:'Pyöräily',HIKING:'Vaellus',SWIMMING:'Uinti',SKIING:'Hiihto',CROSS_COUNTRY_SKIING:'Maastohiihto',STRENGTH_TRAINING:'Voimaharjoittelu',WEIGHTLIFTING:'Voimaharjoittelu',ELLIPTICAL:'Crosstrainer',ROWING:'Soutu',YOGA:'Jooga',TREADMILL:'Juoksumatto'},lajiNimi=s=>LAJIT[s]||(s?s[0]+s.slice(1).toLowerCase().replace(/_/g,' '):'Liikunta');
+function liikuntaKortti(v){
+ const l=(v.liikunta||[]).map(x=>({...x,pv:x.aika})),k=kelloKortti('liikunta','Lenkit',v,l,'Ei lenkkejä 30 päivään.');if(!l.length)return k;
+ const u=selaaja(k,'liikunta',l,'päivä'),dl=el('dl'),rivi=(a,b)=>dl.append(el('dt',a),el('dd',b)),kesto=s=>s<3600?Math.round(s/60)+' min':tunnit(s/60),km=x=>x.toFixed(2).replace('.',',')+' km';
+ k.append(el('strong',lajiNimi(u.laji)+(u.km?' '+km(u.km):''),'terveys-paino-luku'));rivi('Aloitit','klo '+klo(u.aika));rivi('Kesto',kesto(u.kesto_s));
+ if(u.km){rivi('Nopeus',des(u.km/(u.kesto_s/3600))+' km/h');const p=Math.round(u.kesto_s/u.km);if(p<3600)rivi('Vauhti',Math.floor(p/60)+'.'+String(p%60).padStart(2,'0')+' min/km');}
+ if(u.askeleet)rivi('Askeleet',tuhat(u.askeleet));if(u.kcal)rivi('Energia',tuhat(u.kcal)+' kcal');if(u.syke_ka)rivi('Syke','keskimäärin '+u.syke_ka+(u.syke_yla?', korkein '+u.syke_yla:''));k.append(dl);
+ if(l.length>1){const t=el('dl');for(const x of l.filter(x=>x!==u&&x.aika!==u.aika).slice(-5).reverse())t.append(el('dt',paivaNimi(x.pv)),el('dd',lajiNimi(x.laji)+(x.km?' '+km(x.km):'')+', '+kesto(x.kesto_s)));k.append(el('h3','Muut lenkit'),t);}
+ if(v.virhe)k.append(el('p',DRIVE,'terveys-pieni'));return k;
+}
+/* päivän pienin–suurin; asteikko ei ala nollasta, joten pisteet eikä pylväät */
+function happiKortti(v){
+ const l=v.happi||[],k=kelloKortti('happi','Happisaturaatio',v,l,'Ei vielä mittauksia.');if(!l.length)return k;
+ const u=selaaja(k,'happi',l,'päivä'),dl=el('dl'),rivi=(a,b)=>dl.append(el('dt',a),el('dd',b)),pr=n=>String(+n.toFixed(1)).replace('.',',')+' %',ala=x=>x.ala??x.arvo,yla=x=>x.yla??x.arvo;
+ k.append(el('strong',pr(u.arvo),'terveys-paino-luku'));if(ala(u)!==yla(u))rivi('Päivän vaihtelu',pr(ala(u))+'–'+pr(yla(u)));if(l.length>1){rivi(l.length+' päivän keskiarvo',pr(ka(l.map(x=>x.arvo))));rivi('Pienin–suurin',pr(Math.min(...l.map(ala)))+'–'+pr(Math.max(...l.map(yla))));}k.append(dl);
+ if(l.length>1){const D=x=>Date.parse(x.pv)/864e5,T0=D(l[l.length-1]),n=Math.min(30,Math.max(7,T0-D(l[0])+1)),as=asteikko(Math.min(90,...l.map(ala)),100,[5,2,1]),tv=tekstiVali(as,150),Y=z=>12+(100-z)/(100-as[0])*150,w=276/n,svg=svgE('svg',{viewBox:'0 0 320 186',role:'img','aria-label':'Happisaturaatio päivittäin'});
+  as.forEach((z,i)=>{if(z>100)return;svg.append(svgE('line',{x1:34,x2:312,y1:Y(z),y2:Y(z)}));if((as.length-1-i)%tv===0)svg.append(svgE('text',{x:29,y:Y(z)+4,'text-anchor':'end'},z+' %'));});
+  for(const x of l){const i=n-1-(T0-D(x));if(i<0)continue;const d=Math.min(7,w*.7);svg.append(svgE('rect',{x:(35+i*w+(w-d)/2).toFixed(1),y:(Y(yla(x))-d/2).toFixed(1),width:d.toFixed(1),height:(Y(ala(x))-Y(yla(x))+d).toFixed(1),rx:(d/2).toFixed(1),...(x===u&&{'data-valittu':''})}));}
+  svg.append(svgE('text',{x:34,y:180},pvm(new Date((T0-n+1)*864e5).toISOString().slice(0,10))),svgE('text',{x:312,y:180,'text-anchor':'end'},pvm(l[l.length-1].pv)));const f=el('figure',null,'terveys-paino-kayra terveys-pylvaat');f.append(svg);k.append(f);}
+ if(v.virhe)k.append(el('p',DRIVE,'terveys-pieni'));return k;
 }
 function liikeKortti(v){
  const k=el('article',null,'terveys-kortti'),y=el('div',null,'terveys-yla'),l=v.askeleet||[];k.dataset.kortti='liike';y.append(el('h2','Askeleet'));k.append(y);
@@ -10193,7 +10224,7 @@ function piirra(){
  if(!tieto){q('terveys-kortit').replaceChildren();return;}
  const h=Array.isArray(tieto.harjat)?tieto.harjat:[],omat=h.filter(x=>sama(x.nimi,kenen));/* vain omat, vaikka palvelu antaisi muutakin */
 /* palvelu rajaa nämä omistajalle */
- const onko=x=>x&&x.kaytossa;if(onko(tieto.maski))oma.push(maskiKortti(tieto.maski));if(onko(tieto.kello))oma.push(uniKortti(tieto.kello),sykeKortti(tieto.kello),liikeKortti(tieto.kello));if(onko(tieto.verenpaine))oma.push(verenpaineKortti(tieto.verenpaine));
+ const onko=x=>x&&x.kaytossa;if(onko(tieto.maski))oma.push(maskiKortti(tieto.maski));if(onko(tieto.kello))oma.push(uniKortti(tieto.kello),sykeKortti(tieto.kello),liikeKortti(tieto.kello),energiaKortti(tieto.kello),liikuntaKortti(tieto.kello));if(onko(tieto.verenpaine))oma.push(verenpaineKortti(tieto.verenpaine));if(onko(tieto.kello))oma.push(happiKortti(tieto.kello));
  if(onko(tieto.paino)||!oma.length)oma.push(painoKortti(tieto.paino));for(const x of omat)oma.push(harjaKortti(x));
  q('terveys-kortit').replaceChildren(...oma);
 }
