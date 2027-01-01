@@ -4540,8 +4540,8 @@ function puluImportantReminders(){
  const created=typeof r.created==='string'?r.created:today;
  for(let y=+created.slice(0,4);y<=year+1;y++){
  if(!puluValidDay(y,r.month,r.day))continue;
- const ev=y+'-'+String(r.month).padStart(2,'0')+'-'+String(r.day).padStart(2,'0'), due=calStamp(Date.parse(ev)-calDayMs);
- if(ev<created||due>today||(r.done||[]).includes(String(y)))continue;
+ const ev=y+'-'+String(r.month).padStart(2,'0')+'-'+String(r.day).padStart(2,'0');
+ if(ev<created||ev>today||(r.done||[]).includes(String(y)))continue;
  const until=(r.snooze||{})[String(y)];if(until&&Date.parse(until)>now)continue;
  out.push({...r,occurrence:y,event_date:ev});
  }
@@ -4566,7 +4566,7 @@ function puluImportantRows(day){
  calDayRows=function(day){return puluImportantRows(day).concat(origRows(day));};
  /* Hallintaikkuna */
  const dlg=document.createElement('dialog');dlg.id='imp-dialog';
- dlg.innerHTML='<h2>Tärkeät päivät</h2><p>Vuosittain · muistutus edellisenä päivänä · 29.2. näkyy vain karkausvuosina. Yhteinen VAIO-Pulun kanssa.</p>'+
+ dlg.innerHTML='<h2>Tärkeät päivät</h2><p>Vuosittain · muistutus samana päivänä · 29.2. näkyy vain karkausvuosina. Yhteinen VAIO-Pulun kanssa.</p>'+
  '<form id="imp-form" class="bar"><label>Otsikko <input id="imp-title" maxlength="200" required></label><label>Päivä <input id="imp-day" type="number" min="1" max="31" required></label><label>Kuukausi <input id="imp-month" type="number" min="1" max="12" required></label><button class="primary" id="imp-save">Tallenna</button><button type="button" id="imp-new">Uusi</button></form>'+
  '<p id="imp-status" role="status"></p><ul id="imp-list"></ul><div class="bar"><button type="button" id="imp-close">Sulje</button></div>';
  document.body.append(dlg);
@@ -4588,7 +4588,7 @@ function puluImportantRows(day){
  catch(err){$('imp-status').textContent=err.message;}};
  const open=button('Tärkeät päivät',()=>{reset();list();dlg.showModal();});open.id='cal-important-open';
  $('cal-open-notes').before(open);
- /* Muistutus edellisenä päivänä */
+ /* Muistutus merkittynä päivänä (jää näkyviin, kunnes kuitataan) */
  const bar=document.createElement('div');bar.id='imp-alert';bar.hidden=true;bar.setAttribute('role','status');
  const remote=$('pulu-remote');(remote||document.body.firstElementChild).after(bar);
  window.puluImportantCheck=function(){
