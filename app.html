@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="pulu-versio" content="165"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fi"><head><meta name="pulu-versio" content="166"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulu Assistant</title>
 <script>/* Teema tältä laitteelta ennen piirtoa (asetus: Asetukset → Ulkoasu). */(()=>{let t="oliivi";try{const v=localStorage.getItem("pw:pulu-theme-v1");if(v==="oliivi"||v==="vaahtokarkki"||v==="ruusuinen"||v==="punainen"||v==="minttu"||v==="perus")t=v;}catch(_){}document.documentElement.dataset.teema=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="vaahtokarkki"?"#f7e9e4":t==="ruusuinen"?"#fde6f0":t==="punainen"?"#240000":t==="minttu"?"#1b1c1e":t==="perus"?"#202224":"#18191b";if(t==="vaahtokarkki"||t==="ruusuinen")document.documentElement.style.colorScheme="light";})();</script>
 <meta name="theme-color" content="#18191b">
@@ -2560,8 +2560,8 @@ function showGoogleCalendarResult(){
  if(!googleResult)return;
  const visible=googleCalendarList.filter(googleCalendarVisible);
  const names=visible.map(cal=>cal.primary?'Pääkalenteri':cal.name).join(', ');
- const count=googleRows.filter(row=>googleCalendarVisible(row.calendar)).length;
  const {month,skipped}=googleResult;
+ const count=googleRows.filter(row=>googleCalendarVisible(row.calendar)&&row.first.slice(0,7)<=month&&month<=row.last.slice(0,7)).length;
  googleStatus((names?'Näytössä: '+names:'Ei Google-kalentereita näkyvissä')+': '+month+' · '+count+' tapahtumaa · '+(googleWrite?'pääkalenteri luku ja kirjoitus.':'vain luku.')+(skipped?' '+skipped+' kalenteria ei voitu lukea.':''));
 }
 $('google-origin').textContent=googleHost?location.origin:'Avaa Pulu HTTPS- tai localhost-osoitteesta.';
@@ -2577,6 +2577,24 @@ function googlePrepareOriginal(){
 }
 function googleDayRows(day){
  return googleRows.filter(row=>row.first<=day&&day<=row.last&&googleCalendarVisible(row.calendar)).map(row=>({e:{title:row.title+' ('+(row.cal||'Google')+')',time:row.first===day?row.time:'',repeat:'none',lead:-1,googleId:row.raw.id},google:true,span:row}));
+}
+/* Käynnistyksessä näytetään tämän laitteen viimeksi haetut merkinnät heti; haku korvaa ne. Vain kuluva kuukausi, käyttäjäkohtainen avain. */
+const googleMuistiKey='pulu-kalenteri-v1-'+PULU_UID;
+function googleMuistiTallenna(){
+ if(googleResult?.month!==calToday().slice(0,7))return;
+ try{localStorage.setItem(googleMuistiKey,JSON.stringify({rows:googleRows,cals:googleCalendarList,result:googleResult,at:Date.now()}));}
+ catch(_){googleMuistiPoista();}
+}
+function googleMuistiPoista(){try{localStorage.removeItem(googleMuistiKey);}catch(_){}}
+function googleMuistiLue(){
+ try{
+ const m=JSON.parse(localStorage.getItem(googleMuistiKey)||'null');
+ if(!m||m.result?.month!==calToday().slice(0,7)||!Array.isArray(m.rows)||!Array.isArray(m.cals))return false;
+ const rows=m.rows.filter(r=>r&&calValidDate(r.first)&&calValidDate(r.last)&&typeof r.time==='string'&&typeof r.title==='string'&&r.raw&&typeof r.calendar?.id==='string'&&typeof r.calendar.name==='string');
+ const cals=m.cals.filter(c=>c&&typeof c.id==='string'&&typeof c.name==='string');
+ googleRows=rows;googleCalendarList=cals;googleResult=m.result;
+ renderGoogleCalendarChoices();renderCalendar();return true;
+ }catch(_){return false;}
 }
 function googleNormalize(row){
  const a=row.start?.dateTime,b=row.end?.dateTime;
@@ -2595,7 +2613,7 @@ async function googleRefreshOriginal(){
  if(googleBusy)return;
  if(!googleToken||Date.now()>=googleExpires){googleReset();googleStatus('Anna lukuoikeus kohdassa F9 → Google-kalenteri → Yhdistä.');return;}
  const generation=googleGeneration, token=googleToken, month=calSelected.slice(0,7);
- const date=new Date(month+'-01'), next=calStamp(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,1));
+ const date=new Date(month+'-01'), next=calStamp(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+(month===calToday().slice(0,7)?2:1),1)); /* kuluvasta kuusta myös seuraava: kuun lopussa näkyy seuraava meno */
  const iso=d=>new Date(calEventTime(d,'00:00')).toISOString();
  const query=new URLSearchParams({timeMin:iso(month+'-01'),timeMax:iso(next), singleEvents:'true',orderBy:'startTime',maxResults:'250',timeZone:'Europe/Helsinki',fields:'nextPageToken,items(id,etag,summary,start,end,status,organizer(self,email),attendees(self),attendeesOmitted,locked,eventType,recurringEventId,recurrence)'});
  googleBusy=true;googleStatus('Haetaan Google-kalenteria…');
@@ -2615,13 +2633,14 @@ async function googleRefreshOriginal(){
  if(own)cals=own.concat(sel.sort((a,b)=>a.name.localeCompare(b.name,'fi')));
  else if(sel.length)cals=sel.sort((a,b)=>(b.primary-a.primary)||a.name.localeCompare(b.name,'fi'));}}
  }catch(e){if(e.name==='AbortError')throw e;}
- for(const cal of cals){
- const q=new URLSearchParams(query);
+ /* Kalenterit rinnakkain: jokainen haku kulkee palvelimen kautta, peräkkäin ne kestäisivät monta sekuntia. Järjestys säilyy. */
+ const haettu=await Promise.all(cals.map(async cal=>{
+ const q=new URLSearchParams(query), rows=[];
  for(let i=0;;i++){
  if(i>=10)throw new Error('Kuukaudessa on liikaa tapahtumia näytettäväksi.');
  const res=await fetch('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(cal.id)+'/events?'+q,opts);
- if(generation!==googleGeneration)return;
- if(res.status===401){googleReset();googleStatus('Google-istunto päättyi. Yhdistä uudelleen F9-valikossa.');return;}
+ if(generation!==googleGeneration)return rows;
+ if(res.status===401){googleReset();googleStatus('Google-istunto päättyi. Yhdistä uudelleen F9-valikossa.');return rows;}
  if(!res.ok){if(!cal.primary){skipped++;break;}
  if(res.status===403)throw new Error('Google esti luvun (403). Tarkista Calendar API ja käyttöoikeus.');
  throw new Error('Google-kalenterin haku epäonnistui (HTTP '+res.status+').');}
@@ -2633,9 +2652,11 @@ async function googleRefreshOriginal(){
  if(!data.nextPageToken)break;
  q.set('pageToken',data.nextPageToken);
  }
- }
+ return rows;
+ }));
+ for(const r of haettu)rows.push(...r);
  if(generation!==googleGeneration)return;
- googleRows=rows;googleCalendarList=cals;googleResult={month,skipped};window.puluGoogleAt=Date.now();
+ googleRows=rows;googleCalendarList=cals;googleResult={month,skipped};window.puluGoogleAt=Date.now();googleMuistiTallenna();
  renderGoogleCalendarChoices();renderCalendar();showGoogleCalendarResult();return;
  }catch(e){if(generation===googleGeneration)googleStatus(e instanceof TypeError||e.name==='AbortError'?'Yhteys Googleen ei onnistunut. Tarkista verkko ja yritä uudelleen.':e.message);}
  finally{clearTimeout(timer);if(generation===googleGeneration)googleBusy=false;}
@@ -2662,7 +2683,7 @@ function googleAuthorizeOriginal(write){
 }
 $('google-connect').onclick=()=>googleAuthorize(false);
 $('google-refresh').onclick=googleRefresh;
-$('google-disconnect').onclick=()=>{googleReset();googleStatus('Yhteys katkaistu tässä välilehdessä. Pysyvät käyttöoikeudet voit poistaa Google-tililtä.');};
+$('google-disconnect').onclick=()=>{googleReset();googleMuistiPoista();googleStatus('Yhteys katkaistu tässä välilehdessä. Pysyvät käyttöoikeudet voit poistaa Google-tililtä.');};
 function openIntegrationSetting(name){openTab(8);showSetting(name,true);}
 $('cal-google-settings').onclick=()=>openIntegrationSetting('google');
 $('cal-google-refresh').onclick=googleRefresh;
@@ -3829,6 +3850,7 @@ async function googleRefresh(){
  $('google-web-mode').textContent='Pulu käyttää Google-pääkalenteriasi Apps Scriptin kautta omilla tunnuksillasi. Yhteys avautuu automaattisesti.';
  $('google-disconnect').addEventListener('click',()=>{try{PuluStore.setItem('pulu-google-off-v1','1');}catch(_){}});
  let off=false;try{off=PuluStore.getItem('pulu-google-off-v1')==='1';}catch(_){}
+ if(off)googleMuistiPoista();else if(puluHasServer)googleMuistiLue();
  if(puluHasServer&&!off)googleAuthorize(true);
  else googleStatus('Google-yhteys on katkaistu. Paina Yhdistä.');
  setInterval(()=>{if(googleToken&&Date.now()>googleExpires-300000)puluGoogleToken(googleWrite);},60000);
