@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="pulu-versio" content="168"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fi"><head><meta name="pulu-versio" content="169"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulu Assistant</title>
 <script>/* Teema tältä laitteelta ennen piirtoa (asetus: Asetukset → Ulkoasu). */(()=>{let t="oliivi";try{const v=localStorage.getItem("pw:pulu-theme-v1");if(v==="oliivi"||v==="vaahtokarkki"||v==="ruusuinen"||v==="punainen"||v==="minttu"||v==="perus")t=v;}catch(_){}document.documentElement.dataset.teema=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="vaahtokarkki"?"#f7e9e4":t==="ruusuinen"?"#fde6f0":t==="punainen"?"#240000":t==="minttu"?"#1b1c1e":t==="perus"?"#202224":"#18191b";if(t==="vaahtokarkki"||t==="ruusuinen")document.documentElement.style.colorScheme="light";})();</script>
 <meta name="theme-color" content="#18191b">
@@ -10301,9 +10301,9 @@ function kelloKortti(id,otsikko,v,l,tyhja){const k=el('article',null,'terveys-ko
 function energiaKortti(v){
  const l=v.energia||[],k=kelloKortti('energia','Energiankulutus',v,l,'Ei vielä tietoja.');if(!l.length)return k;
  const u=selaaja(k,'energia',l,'päivä'),dl=el('dl'),rivi=(a,b)=>dl.append(el('dt',a),el('dd',b)),kok=paivaNimi(l[l.length-1].pv)==='tänään'?l.slice(0,-1):l,vk=kok.slice(-7),kc=n=>tuhat(n)+' kcal';
- k.append(el('strong',kc(u.arvo),'terveys-paino-luku'));const t=omaVali(l,u);if(paivaNimi(u.pv)==='tänään')rivi('Tilanne','tähän asti');else valiRivi(k,u.arvo,t,kc);if(u.aktiivinen)rivi('Liikkuminen',kc(u.aktiivinen));if(u.lepo)rivi('Lepokulutus',kc(u.lepo));if(lask('lepokulutus'))rivi('Laskettu lepokulutus',kc(lask('lepokulutus'))+' / vrk');
+ k.append(el('strong',kc(u.arvo),'terveys-paino-luku'));const t=omaVali(l,u);if(paivaNimi(u.pv)==='tänään')rivi('Tilanne','tähän asti');else valiRivi(k,u.arvo,t,kc);if(u.aktiivinen)rivi('Liikkuminen',kc(u.aktiivinen));if(u.lepo)rivi('Lepokulutus',kc(u.lepo)+(u.korjattu?' (laskettu)':''));if(lask('lepokulutus')&&!u.korjattu)rivi('Laskettu lepokulutus',kc(lask('lepokulutus'))+' / vrk');
  if(vk.length>1)rivi(vk.length+' päivän keskiarvo',viikkoRivi(kok.map(x=>x.arvo),kc));if(kok.length>7)rivi(kok.length+' päivän keskiarvo',kc(ka(kok.map(x=>x.arvo))));k.append(dl);
- if(l.length>1)k.append(pylvaat(l,[2500,[1000,500,250]],h=>tuhat(h),'Energiankulutus päivittäin, kcal',30,1,u.pv,kuvaK(170),{vali:t,laji:'energia'}));if(v.virhe)k.append(el('p',DRIVE,'terveys-pieni'));return k;
+ if(l.length>1)k.append(pylvaat(l,[2500,[1000,500,250]],h=>tuhat(h),'Energiankulutus päivittäin, kcal',30,1,u.pv,kuvaK(170),{vali:t,laji:'energia'}));if(l.some(x=>x.korjattu))k.append(el('p','Kellon lepokulutus tuli osin kahteen kertaan. Niinä päivinä käytetään tiedoistasi laskettua lepokulutusta.','terveys-pieni'));if(v.virhe)k.append(el('p',DRIVE,'terveys-pieni'));return k;
 }
 const LAJIT={WALKING:'Kävely',RUNNING:'Juoksu',CYCLING:'Pyöräily',BIKING:'Pyöräily',HIKING:'Vaellus',SWIMMING:'Uinti',SKIING:'Hiihto',CROSS_COUNTRY_SKIING:'Maastohiihto',STRENGTH_TRAINING:'Voimaharjoittelu',WEIGHTLIFTING:'Voimaharjoittelu',ELLIPTICAL:'Crosstrainer',ROWING:'Soutu',YOGA:'Jooga',TREADMILL:'Juoksumatto'},lajiNimi=s=>LAJIT[s]||(s?s[0]+s.slice(1).toLowerCase().replace(/_/g,' '):'Liikunta');
 function liikuntaKortti(v){
