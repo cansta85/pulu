@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="pulu-versio" content="178"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fi"><head><meta name="pulu-versio" content="179"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulu Assistant</title>
 <script>/* Teema tältä laitteelta ennen piirtoa (asetus: Asetukset → Ulkoasu). */(()=>{let t="oliivi";try{const v=localStorage.getItem("pw:pulu-theme-v1");if(v==="oliivi"||v==="vaahtokarkki"||v==="ruusuinen"||v==="punainen"||v==="minttu"||v==="perus")t=v;}catch(_){}document.documentElement.dataset.teema=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="vaahtokarkki"?"#f7e9e4":t==="ruusuinen"?"#fde6f0":t==="punainen"?"#240000":t==="minttu"?"#1b1c1e":t==="perus"?"#202224":"#18191b";if(t==="vaahtokarkki"||t==="ruusuinen")document.documentElement.style.colorScheme="light";})();</script>
 <meta name="theme-color" content="#18191b">
@@ -6853,7 +6853,9 @@ void main(){vec2 Pp=vec2(q.x*suhde,q.y);vec3 c=mix(vec3(.007,.008,.022),vec3(.03
    c=mix(c,p,pinta);}
   if(d.y<=0.)c=mix(c,rc,ra);}
  gl_FragColor=vec4(c,1.);}`);
-MUUNNOS[1]=Object.assign({},MUUNNOS[2],{taivasFS:avaruusTaivas});
+MUUNNOS[1]=Object.assign({},MUUNNOS[2],{taivasFS:avaruusTaivas,
+ /* dr = droonin kallistus, nyökkäys, –, päällä */
+ ulkoVS:s=>korvaa(MUUNNOS[2].ulkoVS(s),[['void main(){','uniform vec4 dr;vec3 dk(vec3 v){if(dr.w<.5)return v;float a=cos(dr.x),b=sin(dr.x),c=cos(dr.y),d=sin(dr.y);v=vec3(v.x*a-v.y*b,v.x*b+v.y*a,v.z);return vec3(v.x,v.y*c-v.z*d,v.y*d+v.z*c);}void main(){'],['N=n;','N=dk(n);'],['taivuta(p+siirto)','taivuta(dk(p)+siirto)']])});
 
 const varjostin=(t,nimi,koodi)=>{const f=MUUNNOS[t]&&MUUNNOS[t][nimi];return f?f(koodi):koodi;};
 
@@ -7032,7 +7034,7 @@ luo(gl,t){
      const pt=(u,d,y)=>{const o=kohta(RU,e,u,0),p=kohta(RU,e,u,d);return[X0+p[0],kansi(Z2+o[1])+y,Z2+p[1]];},F=(d0,y0,d1,y1)=>tahko(pt(u0,d0,y0),pt(u1,d0,y0),pt(u1,d1,y1),pt(u0,d1,y1),ref),K4=[[0,0],[1,0],[1,1],[0,1]],
       zm=Z2+kohta(RU,e,(u0+u1)/2,0)[1],piha=zm<-150||zm>H+150,alho=zm>-12&&zm<H+12,RUO=KUPU.ruoho,keski=((e===2||e===6)&&Math.abs(zm-H/2)<20)||((e===0||e===4)&&u0>.3&&u1<.7);
      /* kansi reunasta pihan alle: nurmi tai lumi, rinteessä multa, talon kohdalla metalli */
-     {const s=p=>[X0+(p[0]-X0)*(W/2+4)/428,p[1],Z2+(p[2]-Z2)*(1268-260)/1268],a=pt(u0,-4,0),b=pt(u1,-4,0);r.nelio(a,b,s(b),s(a),[0,1,0],piha?RUO:alho?HARM:[.17,.115,.08],piha?7:alho?0:22);levy(F(-4,0,-6,-13),K4,piha?RUO:VAAL,piha?7:M);}
+     {const s=p=>[X0+(p[0]-X0)*(W/2+4)/428,p[1],Z2+(p[2]-Z2)*(1268-260)/1268],a=pt(u0,-4,0),b=pt(u1,-4,0);r.nelio(a,b,s(b),s(a),[0,1,0],piha?RUO:alho?HARM:[.17,.115,.08],piha?7:alho?M:22);levy(F(-4,0,-6,-13),K4,piha?RUO:VAAL,piha?7:M);}
      /* valoura: syvennys, jossa porrastettu valojuova ja lohkoja */
      levy(F(-6,-13,16,-13),K4,HARM);const V=F(16,-13,16,-44);levy(V,K4,TUMMA);levy(F(16,-44,-3,-44),K4,VAAL);
      {const q=arpa(k,540);if(q<.5)juova(V,[[.04,.36],[.38,.36],[.46,.70],[.80,.70],[.86,.36],[.97,.36]],.085,-2);else if(q<.8)juova(V,[[.06,.64],[.58,.64],[.66,.34],[.95,.34]],.085,-2);else{juova(V,[[.05,.5],[.40,.5]],.085,-2);juova(V,[[.62,.5],[.95,.5]],.085,-2);}
@@ -7240,7 +7242,7 @@ function saari(r,avaruus){/* palauttaa reunan pisteet tyylejä varten */
  /* juuria reunuksen alla */
  const{palkki}=tyokalut(r);l.forEach((p,i)=>{if(p.laji==='k'||arpa(i,80)>.3||avaruus)return;const a=renkaat[i][3],b=renkaat[i][4],h=26+44*arpa(i,81),k=[b[0]+p.nx*5,b[1]-h*.4,b[2]+p.nz*5];palkki([a[0]-p.nx*3,a[1],a[2]-p.nz*3],k,2.6,2.6,hex('#54402f'));palkki(k,[k[0]+p.nx*4+(arpa(i,82)-.5)*18,k[1]-h*.6,k[2]+p.nz*4+(arpa(i,83)-.5)*18],1.5,1.5,hex('#54402f'));});
  /* irtolohkareet saaren ympärillä, aina palan alapuolella: eivät peitä huoneita */
- for(const[x,y,z,R,h,s]of LOHKAREET){
+ if(!avaruus)for(const[x,y,z,R,h,s]of LOHKAREET){
   const M=9,q=[];for(let i=0;i<M;i++){const a=i*2*Math.PI/M,f=R*(.78+.4*arpa(i,s*9)),P=(o,y1)=>[x+Math.cos(a)*o,y1,z+Math.sin(a)*o];q.push([[x,y+5,z],P(f*.8,y+2),P(f,y-4),P(f+1,y-14-8*arpa(i,s)),P(f*.82,y-h*.36),P(f*.42,y-h*(.62+.14*arpa(i,s+3))),[x+R*.08,y-h,z]]);}
   vaippa(r,q,(i,j)=>j<3?[RUOHO,7]:j<4?[MULTA,22]:[sek3(KALLIO,KALLIO2,(j-3)/4),21]);}
  return{l,renkaat};
@@ -7376,7 +7378,7 @@ function kaluste(k,s,osat){
 /* sivu: E/W-osat piilotetaan, kun katsotaan siltä puolelta (kuten sivuseinät) */
 function verkko(s,TY){lehtipallot=[];
  const osat={},KER=Y.map((_,i)=>'k'+i).concat('k'+(ylin+1));for(const n of['perus','E','W','N','Y',...KER])osat[n]=Rakentaja();kuori(KER.map(n=>osat[n]));maa(osat.perus);const reuna=saari(osat.perus,!!(TY&&TY.t===1));
- for(const o0 of U.osat){const o=Object.assign({},o0),r=osat[o.krs?'k'+o.krs:o.sivu||'perus'],f=MALLIT[o.l];if(!f)continue;const t=tyokalut(r);if(!OMA.has(o.l))r.paikka(o.x,o.z,o.kulma||0,o.y);f(r,o,t,s);r.nolla();}
+ for(const o0 of U.osat){const o=Object.assign({},o0),r=osat[o.krs?'k'+o.krs:o.sivu||'perus'],f=MALLIT[o.l];if(!f||TY&&TY.t===1&&(o.l==='lehtipuu'||o.l==='havupuu'))continue;const t=tyokalut(r);if(!OMA.has(o.l))r.paikka(o.x,o.z,o.kulma||0,o.y);f(r,o,t,s);r.nolla();}
  if(s.lenkki&&!(TY&&TY.t===1))nostolenkki(osat['k'+(ylin+1)]);
  if(s.takaovi)MALLIT.takaovi(osat.k1,s.takaovi,tyokalut(osat.k1));
  const v={};for(const n in osat)v[n]=osat[n].d;if(TY)TY.koristele(v,s,{reuna,arpa,U,Z0,Z1,Rakentaja,tyokalut,huippu,lehtipallot,KUPU});return v;
@@ -7422,7 +7424,7 @@ const TARKKUUS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else
   +'else if(m==20.){c*=1.6;}'
   +'else if(m==21.){vec2 k=vec2(P.x+P.z*.8,P.y);c*=.60+.40*ko(vec2(k.x/95.,k.y/12.+2.2*ko(k/64.)))+.30*ko(k/19.);}'
   +'else if(m==22.){vec2 k=vec2(P.x+P.z*.9,P.y);c*=.68+.4*ko(k/8.)+.3*step(.88,h1(floor(k/5.)));}'
-  +'else if(m==28.){vec3 a=abs(n);vec2 k=a.y>.9?P.xz:vec2(a.x>a.z?P.z:P.x,P.y*1.15),g=k/vec2(168.,71.);g.x+=.37*floor(g.y);vec2 f=fract(g);float e=min(min(f.x,1.-f.x)*168.,min(f.y,1.-f.y)*71.);c*=(.93+.13*h1(floor(g)))*(1.-.30*(1.-smoothstep(.5,1.8,e)))*(.90+.20*ko(k/vec2(14.,60.)))*(.95+.10*ko(k/5.));}'
+  +'else if(m==28.||m==29.){vec3 a=abs(n);vec2 k=(a.y>.7&&(m==29.||a.y>.9)?P.xz:vec2(a.x>a.z?P.z:P.x,P.y*1.15))*(m==29.?6.:1.),g=k/vec2(168.,71.);g.x+=.37*floor(g.y);vec2 f=fract(g);float e=min(min(f.x,1.-f.x)*168.,min(f.y,1.-f.y)*71.);c*=(.93+.13*h1(floor(g)))*(1.-.30*(1.-smoothstep(.5,1.8,e)))*(.90+.20*ko(k/vec2(14.,60.)))*(.95+.10*ko(k/5.));}'
   +'else if(m==17.){float a=P.z+P.y*.6,l17=exp(-length(P-silma)/1500.);c*=.86+.2*l17*sin(a*.5)*sin(P.y*.9);}if(lumi>0.&&m==27.)c=mix(c,vec3(.84,.90,.96),.55*lumi*smoothstep(.45,.75,ko(P.xz/4.+P.y/9.))*smoothstep(.1,.7,n.y));'
   +'bool irti=m>20.5||P.x<-90.||P.x>'+(W+90).toFixed(1)+';float s=irti?0.:suoja(P+vec3(0.,1.,0.));if(marka>0.&&s<.5&&m!=9.){c*=1.-.34*marka*(y?1.:.4);if(y)kiilto=max(kiilto,.28*marka);}'
   +'if(lumi>0.&&s<.5&&m!=9.&&m!=15.&&m!=17.&&m!=22.&&m<24.5){float q=smoothstep(.5,.8,n.y+.25*(ko(P.xz/14.)-.5))*smoothstep(0.,.35,lumi+.6*(ko(P.xz/22.)-.5)*(1.-lumi));c=mix(c,vec3(.92,.95,.99)*(.94+.08*ko(P.xz/9.)),q);kiilto*=1.-q;}'
@@ -7514,9 +7516,56 @@ const KVS='attribute vec3 p;attribute vec2 k;uniform mat4 u;uniform vec3 o;unifo
 /* takapuoli näkyy talon takana kirkkaana, talon edessä oleva etupuoli vain hentona; reuna hehkuu */
 KFS='precision highp float;varying vec3 P;varying vec2 K;uniform vec3 silma,o,s;uniform float px,voima,iso;float kf(vec3 p){vec3 q=abs((p-o)/s);q.y=max((p.y-o.y)/s.y,0.);return pow(pow(q.x,'+KUPU.M.toFixed(2)+')+pow(length(q.yz),'+KUPU.M.toFixed(2)+'),'+(1/KUPU.M).toFixed(4)+');}void main(){float yk='+KUPU.yK.toFixed(1)+',kz=P.z<'+(H/2).toFixed(1)+'?mix(yk,'+KUPU.yT.toFixed(1)+',clamp((-12.-P.z)/138.,0.,1.)):mix(yk,'+KUPU.yE.toFixed(1)+',clamp((P.z-'+(H+12).toFixed(1)+')/138.,0.,1.)),ko=P.y-kz;if(ko<0.&&iso<=1.)discard;vec3 q=(P-o)/s;float y=max(q.y,0.),r=sqrt(y*y+q.z*q.z);vec3 n=normalize(vec3(sign(q.x)*pow(abs(q.x)+1e-4,'+(KUPU.M-1).toFixed(2)+'),vec2(y,q.z)*pow(r+1e-4,'+(KUPU.M-2).toFixed(2)+'))/s),e=silma-P;float l=length(e),f=dot(n,e/l),g=1.-abs(f),w=l*px,v=1.-smoothstep(2.6-w*.5,2.6+w,K.x),h=exp(-K.x/13.),re=pow(g,1.9),taka=step(f,0.);if(iso>1.){if(f<0.)discard;vec3 S0=(silma-o)/s,D0=-e/l/s;float t0=-dot(S0,D0)/dot(D0,D0),a=t0*.72,b=t0*1.28,m;if(kf(silma-e/l*t0)<1.)discard;for(int i=0;i<8;i++){float t1=mix(a,b,.382),t2=mix(a,b,.618);if(kf(silma-e/l*t1)<kf(silma-e/l*t2))b=t2;else a=t1;}m=kf(silma-e/l*(a+b)*.5)-1.;if(m<0.)discard;gl_FragColor=vec4((vec3(.27,.66,.88)*.60*exp(-m/.020)+vec3(.11,.40,.68)*.44*exp(-m/.062))*smoothstep(0.,80.,silma.y-e.y/l*(a+b)*.5-o.y)*(1.-smoothstep(.13,.22,m))*voima,0.);return;}'
  +'float viiva=(v*.80+h*.26)*mix(mix(.065,.60,taka),.95,mix(g*re,re,taka)),kalvo=mix(.020,.15,taka)*(.7+.6*K.y)+.36*re+.50*pow(g,8.);vec3 c=vec3(.36,.78,.98)*viiva+vec3(.17,.56,.80)*kalvo+vec3(.35,.45,.3)*v*re+vec3(.16,.55,.9)*(exp(-ko/7.)*.55+exp(-ko/45.)*.10);float a=clamp(viiva*.45+kalvo*.55,0.,.8);gl_FragColor=vec4(c,a)*voima;}';
+/* avaruusdroonit (F-302:n henki) lentävät muodostelmassa aluksen rinnalla, nokka kulkusuuntaan (-z). Neljä ensimmäistä ovat Pulun istumapaikat samassa järjestyksessä kuin pesat.
+   Mallin mitat: [sivuun, ylös, nokasta taaksepäin], mittakaava DK */
+const DK=.41,DROONIT=[[-392,30,-560],[-392,-5,960],[W+392,-40,980],[W+392,20,-580],[-590,-330,230]],
+ DSUIHKUT=[[0,0,1352,26],[-92,6,1330,12],[92,6,1330,12]],
+ drooniLiike=(i,t)=>{const f=i*2.1+.4;return{d:[9*Math.sin(t*.43+f*2),13*Math.sin(t*.71+f),16*Math.sin(t*.29+f*1.7)],roll:.075*Math.cos(t*.43+f*2)+.02*Math.sin(t*1.1+f),pitch:.035*Math.sin(t*.52+f)};},
+ droonipesat=DROONIT.slice(0,4).map(([x,y,z])=>[x,y+56*DK-6,z+(1128-1110)*DK]);
+function drooniverkko(){const r=Rakentaja(),M=29,V=[.355,.385,.40],K=[.255,.28,.295],T=[.135,.147,.16],MU=[.03,.034,.042],p=(x,y,z)=>[x*DK,y*DK,(z-1110)*DK],sk=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f),
+ N=(A,B,C,D,ref)=>{const a=C.map((v,i)=>v-A[i]),b=D.map((v,i)=>v-B[i]),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],h=Math.hypot(...n)||1,c=sk(sk(A,C,.5),sk(B,D,.5),.5).map((v,i)=>v-ref[i]),e=n[0]*c[0]+n[1]*c[1]+n[2]*c[2]<0?-1:1;return n.map(v=>v/h*e);},
+ Q=(A,B,C,D,ref,v,m)=>r.nelio(A,B,C,D,N(A,B,C,D,ref),v,m===undefined?M:m),
+ /* lieriö pitkin z-akselia */
+ putki=(x,y,z0,r0,z1,r1,v,uria,m)=>{const n=uria?24:14;for(let i=0;i<n;i++){const a=i/n*6.28319,b=(i+1)/n*6.28319,k=uria&&i%2?.9:1,P=(w,R,z)=>p(x+Math.cos(w)*R*k,y+Math.sin(w)*R*k,z);Q(P(a,r0,z0),P(b,r0,z0),P(b,r1,z1),P(a,r1,z1),p(x,y,(z0+z1)/2),uria&&i%2?v.map(q=>q*.6):v,m);}},
+ kiekko=(x,y,z,R,v,m,s)=>{for(let i=0;i<14;i++){const a=i/14*6.28319,b=(i+1)/14*6.28319;r.nelio(p(x,y,z),p(x+Math.cos(a)*R,y+Math.sin(a)*R,z),p(x+Math.cos(b)*R,y+Math.sin(b)*R,z),p(x,y,z),[0,0,s],v,m);}};
+ for(const s of[-1,1]){
+  /* siipi: suora keskiosa, pyöristyvä taite ja alas viettävä ulkosiipi */
+  const L=[[0,0,950,1290,34],[112,0,950,1288,31],[138,-3,957,1278,28],[165,-11,962,1250,24],[195,-23,961,1222,20],[300,-69,946,1134,13],[408,-117,931,1044,8]],F=[0,.07,.44,.56,.74,1],HY=[.10,.72,1,.95,.72,.08],VA=[V,K,V,V,T];
+  for(let i=1;i<L.length;i++){const A=L[i-1],B=L[i],P=(S0,f,e)=>p(s*S0[0],S0[1]+e*S0[4]/2*HY[f],S0[2]+(S0[3]-S0[2])*F[f]),ref=p(s*(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+A[3]+B[2]+B[3])/4);
+   for(const e of[-1,1])for(let f=1;f<F.length;f++){let v=VA[f-1];if(e<0)v=v.map(q=>q*.9);if(i<3&&f===5)v=V;Q(P(A,f-1,e),P(B,f-1,e),P(B,f,e),P(A,f,e),ref,v);}}
+  {const q=(f,o)=>{const a=L[4],b=L[6],x=a[0]+(b[0]-a[0])*f;return p(s*x,a[1]+(b[1]-a[1])*f+12,a[2]+(b[2]-a[2])*f+(a[3]-a[2]+(b[3]-b[2]-a[3]+a[2])*f)*o);};r.nelio(q(.30,.50),q(.44,.50),q(.44,.66),q(.30,.66),[s*.35,.93,0],T,M);r.nelio(q(.05,.12),q(.20,.12),q(.20,.34),q(.05,.34),[s*.35,.93,0],V,M);}
+  /* kärkikisko: varoitusraidat ja punainen valo */
+  {const B=(x0,x1,y0,y1,z0,z1,v,m)=>{const c=p(s*(x0+x1)/2,(y0+y1)/2,(z0+z1)/2),a=(x,y,z)=>p(s*x,y,z);Q(a(x0,y1,z0),a(x1,y1,z0),a(x1,y1,z1),a(x0,y1,z1),c,v,m);Q(a(x0,y0,z0),a(x1,y0,z0),a(x1,y0,z1),a(x0,y0,z1),c,v,m);for(const x of[x0,x1])Q(a(x,y0,z0),a(x,y1,z0),a(x,y1,z1),a(x,y0,z1),c,v,m);for(const z of[z0,z1])Q(a(x0,y0,z),a(x1,y0,z),a(x1,y1,z),a(x0,y1,z),c,v,m);};
+   B(404,420,-127,-110,916,1046,T);for(let i=0;i<5;i++)B(403,421,-128,-109,968+i*10,973+i*10,[.95,.72,.08]);B(407,417,-124,-113,908,917,[1,.12,.08],2);
+   /* ilmanotto ja moottorikotelo siiven alla */
+   B(70,114,-46,-12,1010,1200,K);B(74,110,-43,-17,1006,1011,MU);for(let i=0;i<3;i++)B(74,110,-39+i*9,-36+i*9,1003,1008,K);
+   /* punaiset huomiomerkit siiven tyvessä */
+   B(128,131,11,15,975,1000,[.75,.10,.08]);}
+  /* sivumoottorit */
+  putki(s*92,8,1138,3,1168,19,V);putki(s*92,8,1168,19,1252,19,K);putki(s*92,8,1252,21,1276,21,T,1);putki(s*92,7,1276,18,1332,14,[.16,.17,.18],1);kiekko(s*92,7,1331,12,[1.,.62,.16],2,1);
+  /* ohjukset */
+  for(const[x,y]of[[150,-34],[182,-44]]){putki(s*x,y,1000,5.5,1128,5.5,V);putki(s*x,y,976,.5,1000,5.5,[.72,.10,.08]);Q(p(s*x-11,y,1108),p(s*x+11,y,1108),p(s*x+11,y,1130),p(s*x-11,y,1130),p(s*x,y-9,1119),K);Q(p(s*x,y+20,1030),p(s*x,y+20,1070),p(s*x,y,1070),p(s*x,y,1030),p(0,y,1050),T);}
+  /* kallistetut pyrstöevät */
+  {const a=[p(s*40,28,1112),p(s*40,28,1188),p(s*66,92,1194),p(s*66,92,1146)],b=a.map(q=>[q[0]+s*1.7,q[1]-.6,q[2]]);Q(...a,p(s*90,50,1160),K);Q(...b,p(0,50,1160),V);for(let i=0;i<4;i++){const e=(i+1)%4;Q(a[i],a[e],b[e],b[i],p(s*53,60,1155),T);}}
+  for(const x of[10,18])putki(s*x,-4,852,1.6,874,1.6,T);}
+ /* runko: kahdeksankulmaiset poikkileikkaukset [z, puolileveys, pohja, katto] */
+ const R=[[870,19,-11,6],[905,27,-19,11],[925,31,-23,16],[968,34,-28,40],[1018,37,-32,50],[1040,38,-33,52]],R2=[[1040,60,-34,58],[1052,62,-35,64],[1100,55,-35,62],[1150,42,-32,46],[1186,33,-28,34]],
+  kehys=([z,w,a,b])=>[[-w*.55,b],[w*.55,b],[w,b*.30],[w,a*.35],[w*.62,a],[-w*.62,a],[-w,a*.35],[-w,b*.30]].map(([x,y])=>p(x,y,z));
+ for(const S0 of[R,R2])for(let i=1;i<S0.length;i++){const A=kehys(S0[i-1]),B=kehys(S0[i]),c=p(0,(S0[i][2]+S0[i][3])/2,(S0[i-1][0]+S0[i][0])/2);for(let j=0;j<8;j++){const e=(j+1)%8;Q(A[j],A[e],B[e],B[j],c,j===0||j===4?V:j===2||j===6?K:V);
+   /* ohjaamon lasit pokineen */
+   if(S0===R&&(i===3||i===4)&&(j===0||j===1||j===7)){const m=(u,v)=>sk(sk(A[j],A[e],u),sk(B[j],B[e],u),v),n=N(A[j],A[e],B[e],B[j],c),G=[m(.10,.10),m(.90,.10),m(.90,.90),m(.10,.90)].map(q=>q.map((v,w)=>v+n[w]*.35));r.nelio(...G,n,MU,M);const H1=[m(.18,.16),m(.42,.16),m(.34,.52),m(.18,.52)].map(q=>q.map((v,w)=>v+n[w]*.5));r.nelio(...H1,n,[.20,.27,.33],M);}}}
+ {const a=kehys(R[0]);r.nelio(a[7],a[2],a[1],a[0],[0,0,-1],V,M);r.nelio(a[6],a[3],a[2],a[7],[0,0,-1],V,M);r.nelio(a[5],a[4],a[3],a[6],[0,0,-1],V,M);}
+ {const a=kehys(R2[0]);r.nelio(a[7],a[2],a[1],a[0],[0,0,-1],MU,M);r.nelio(a[6],a[3],a[2],a[7],[0,0,-1],MU,M);r.nelio(a[5],a[4],a[3],a[6],[0,0,-1],K,M);for(let i=0;i<5;i++)for(const s of[-1,1]){const y=14+i*9,w=56-Math.max(0,y-18)*.50;r.nelio(p(s*36,y,1034),p(s*w,y,1037),p(s*w,y+4,1037),p(s*36,y+4,1034),[0,.3,-.95],K,M);}}
+ for(let i=0;i<4;i++)putki(-27+i*18,67,1052,2.6,1066,2.6,T);
+ /* sininen kyljen kilpi ja selän paneelit */
+ for(const s of[-1,1])r.nelio(p(s*56.5,26,1066),p(s*56.5,26,1090),p(s*56,34,1090),p(s*56,34,1066),[s,.3,0],[.10,.18,.62],M);
+ r.nelio(p(-20,62.5,1108),p(20,62.5,1108),p(15,48,1148),p(-15,48,1148),[0,.94,.33],T,M);
+ /* päämoottori */
+ putki(0,0,1180,27,1196,27,V);putki(0,0,1196,21,1272,21,[.20,.21,.22],1);for(const z of[1212,1232,1252])putki(0,0,z,27,z+7,27,K);putki(0,0,1272,33,1290,37,T);putki(0,0,1290,37,1356,31,[.15,.16,.17],1);kiekko(0,0,1352,28,[.12,.09,.07],M,1);kiekko(0,0,1353,23,[1.,.58,.12],2,1);kiekko(0,0,1354,9,[1.,.92,.62],2,1);
+ return r.d;}
 /* suihkuliekki: akselinsa ympäri kameraan kääntyvä pinta, pehmeä ydin ja sulkamainen reuna */
 const LVS='attribute vec4 a,b;attribute float k;uniform mat4 u;uniform vec3 silma;varying vec3 q;void main(){vec3 s=normalize(cross(b.xyz,silma-a.xyz));q=vec3(b.w,k,a.x+a.z);gl_Position=u*vec4(a.xyz+b.xyz*(k*1.12-.12)+s*b.w*a.w*2.2,1.);}',
-LFS='precision highp float;varying vec3 q;uniform float aika,voima;float h(float x){return fract(sin(x*12.9898)*43758.5453);}float no(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}void main(){float y=(q.y*1.12-.12),x=abs(q.x)*2.2,e=max(y,0.);float w=mix(.95,.16,pow(e,.75)),su=no(q.x*9.+q.z)*.6+no(q.x*23.+q.z*3.)*.4,pi=1.-smoothstep(.35+.65*su,1.05*(.45+.55*su)+.25,e+.04*sin(aika*9.+q.z));float ydin=exp(-pow(x/(w*.36),2.)*1.6)*(1.-smoothstep(.05,.60,e)),runko=exp(-pow(x/w,2.)*1.5)*pi*(1.-.55*e),alku=smoothstep(-.12,.0,y);vec3 c=vec3(.10,.40,.95)*runko*1.15+vec3(.34,.74,1.)*runko*runko*1.1+vec3(.75,.95,1.)*ydin;gl_FragColor=vec4(c*alku*voima,0.);}';
+LFS='precision highp float;varying vec3 q;uniform float aika,voima,lampo;float h(float x){return fract(sin(x*12.9898)*43758.5453);}float no(float x){float i=floor(x),f=fract(x);return mix(h(i),h(i+1.),f*f*(3.-2.*f));}void main(){float y=(q.y*1.12-.12),x=abs(q.x)*2.2,e=max(y,0.);float w=mix(.95,.16,pow(e,.75)),su=no(q.x*9.+q.z)*.6+no(q.x*23.+q.z*3.)*.4,pi=1.-smoothstep(.35+.65*su,1.05*(.45+.55*su)+.25,e+.04*sin(aika*9.+q.z));float ydin=exp(-pow(x/(w*.36),2.)*1.6)*(1.-smoothstep(.05,.60,e)),runko=exp(-pow(x/w,2.)*1.5)*pi*(1.-.55*e),alku=smoothstep(-.12,.0,y);vec3 c=vec3(.10,.40,.95)*runko*1.15+vec3(.34,.74,1.)*runko*runko*1.1+vec3(.75,.95,1.)*ydin;if(lampo>.5)c=c.zyx*vec3(1.,.72,.55);gl_FragColor=vec4(c*alku*voima,0.);}';
 function kupuverkko(){const{x:ox,y:oy,z:oz,a,b,c,M}=KUPU,V=166,
  pinta=p=>{const q=[(p[0]-ox)/a,(p[1]-oy)/b,(p[2]-oz)/c],y=Math.max(q[1],0),f=Math.pow(Math.pow(Math.abs(q[0]),M)+Math.pow(Math.hypot(y,q[2]),M),1/M)||1;return[ox+q[0]/f*a,oy+(q[1]>0?q[1]/f:q[1])*b,oz+q[2]/f*c];},
  normaali=p=>{const q=[(p[0]-ox)/a,(p[1]-oy)/b,(p[2]-oz)/c],y=Math.max(q[1],0),r=Math.hypot(y,q[2]),R=Math.pow(r,M-2),n=[Math.sign(q[0])*Math.pow(Math.abs(q[0]),M-1)/a,R*y/b,R*q[2]/c],h=Math.hypot(...n)||1;return n.map(v=>v/h);},
@@ -7542,9 +7591,9 @@ function luo(gl,TY){const X=(n,s)=>TY?TY.varjostin(n,s):s,satu=!!(TY&&TY.t),avar
  {const d=new Float32Array(NMAX*10);for(let i=0;i<NMAX;i++){const q=[-70+Math.random()*(W+140),Z0-30+Math.random()*(Z1-Z0+60),Math.random(),.75+Math.random()*.5];for(const k of[0,1])d.set([...q,k],(i*2+k)*5);}gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);}
  let PN=0;{const d=[],PO=U.maa.pohja;for(let i=0;i<19;i++){const x=-3000+6000*(i+arpa(i,90)*.8)/19,z=(Z0+Z1)/2+(arpa(i,91)-.5)*4200,y=PO-520-520*arpa(i,92),K1=190+190*arpa(i,93);for(let k=0;k<5;k++){const o=k-2,c=K1*(1.25-.26*Math.abs(o))*(.85+.3*arpa(i*5+k,94)),q=[x+o*K1*.95,y+c*.2,z+(arpa(i*5+k,95)-.5)*K1,c],e=arpa(i*5+k,96);for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])d.push(...q,a,b,e);}}gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);PN=d.length/7;}
  const suojat=(p,auki)=>{gl.uniform4fv(p.u('katos'),new Float32Array(KA.flatMap(k=>k.slice(0,4))));gl.uniform4f(p.u('katosY'),...KA.map(k=>k[4]));const a=auki?U.sokkeli:0;gl.uniform4f(p.u('talo'),0,H,a||huippu(0),a||huippu(H/2));};/* kun kerrokset on liu'utettu erilleen, talo ei varjosta pihaa */
- const nippu=PALLOT&&PALLOT.luo(gl,ohjelma);let KU=null,kb=null,LI=null,lb=null,kn=0,avain='',v=null,kAvain='',kv3={},lv={},tv=null,tAvain=0,pv={},pAvain='',pMalli=null;
+ const nippu=PALLOT&&PALLOT.luo(gl,ohjelma);let dv=null,DA=0,LD=null,KU=null,kb=null,LI=null,lb=null,kn=0,avain='',v=null,kAvain='',kv3={},lv={},tv=null,tAvain=0,pv={},pAvain='',pMalli=null;
  return{
-  tuhoa(){if(nippu)nippu.tuhoa();for(const l of[v,kv3,lv,pv,{tv:tv||{}}])for(const n in l||{})if(l[n]&&l[n].b)gl.deleteBuffer(l[n].b);for(const b of[kt,sb,pb,kb,lb])if(b)gl.deleteBuffer(b);for(const p of[A,T,S,PI,KU,LI])if(p)gl.deleteProgram(p.o);},
+  tuhoa(){if(nippu)nippu.tuhoa();for(const l of[v,kv3,lv,pv,{tv:tv||{}}])for(const n in l||{})if(l[n]&&l[n].b)gl.deleteBuffer(l[n].b);for(const b of[kt,sb,pb,kb,lb,LD,dv&&dv.b])if(b)gl.deleteBuffer(b);for(const p of[A,T,S,PI,KU,LI])if(p)gl.deleteProgram(p.o);},
   taivas(s,L,suhde){gl.useProgram(T.o);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,kt);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);for(const i of[1,2,3])gl.disableVertexAttribArray(i);
    for(const k of['yla','ala','pilviV'])gl.uniform3f(T.u(k),...L[k]);gl.uniform1f(T.u('pilvi'),s.pilvi);gl.uniform1f(T.u('tahdet'),L.tahdet);gl.uniform1f(T.u('aika'),(s.ms/1e3%36000)*.0006*(1+s.tuuli));gl.uniform1f(T.u('suhde'),suhde);gl.uniform1f(T.u('sade'),s.sade||0);gl.uniform1f(T.u('lumi'),s.lumi||0);gl.drawArrays(gl.TRIANGLES,0,3);for(const i of[1,2,3])gl.enableVertexAttribArray(i);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);},
   piha(s,L,mat,silma,etais,piilo,puskuri,piirra,siirrot,kaari,katto=1){s.kalut=ctx.pihaKal();s.takaovi=ctx.takaovi&&ctx.takaovi();s.ulkoovi=ctx.ulkoovi?ctx.ulkoovi():0;s.valot=ctx.pihaValot();const kv=U.valot&&U.valot[0],oma=kv&&s.valot.find(l=>Math.hypot(l.p[0]-kv[0],l.p[2]-kv[2])<130);s.kuisti=oma?oma.on:s.pimea;/* kuistin valo seuraa pihalle sijoitettua lamppua, muuten hämärää */
@@ -7571,14 +7620,19 @@ function luo(gl,TY){const X=(n,s)=>TY?TY.varjostin(n,s):s,satu=!!(TY&&TY.t),avar
      const n=pMalli.niska,kaula=yhd(keho,ympari(kz(-(l.kallistus||0)),n)),np=yhd(kaula,[kierto(0,0),n])[1],dw=(t.katse||silma).map((v,i)=>v-np[i]),[dx,dy,dz]=[0,1,2].map(c=>(kaula[0][0][c]*dw[0]+kaula[0][1][c]*dw[1]+kaula[0][2][c]*dw[2])/K),raj=(v,a,b)=>Math.max(a,Math.min(b,v)),unessa=uni;const ky=unessa?0:t.paa?t.paa[0]:Math.atan2(dx,dz);const kp=unessa?0:t.paa?t.paa[1]:Math.atan2(dy,Math.hypot(dx,dz)),R1=t.lento?1.1:1.7,hy=raj(ky,-R1,R1),hp=raj(kp,-.45,.7),kk=[hy,hp,ky,kp].map(v=>v.toFixed(3)).join();
      if(pv.k!==kk){const p1=yhd(kaula,ympari(kierto(hy,hp),n));pv.h=puskuri(verkko1([[pMalli.paa,p1]].concat(pMalli.silmat.map(q=>[q.d,yhd(p1,ympari(kierto(q.e*.16+raj(ky-hy,-.5,.5),raj(kp-hp,-.4,.4)),q.c))]))),pv.h);pv.k=kk;}
      piirra(pv.h);piirra(pv.m);}}
-   if(auki)suojat(A);siirrot.forEach((d,i)=>{/* häipyvä katto läpikuultavana; puolivälin jälkeen se ei enää kirjoita syvyyttä, jotta ääriviivat ja varjot häviävät */const haipyy=i>ylin&&katto<1;if(haipyy){if(katto<=0)return;gl.enable(gl.BLEND);gl.depthMask(katto>=.5);gl.uniform1f(A.u('nakyy'),katto);}gl.uniform3f(A.u('siirto'),d[0],d[1],0);gl.uniform3f(A.u('silma'),silma[0]-d[0],silma[1]-d[1],silma[2]);piirra(v['k'+i]);if(haipyy){gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(A.u('nakyy'),1);}});if(satu)TY.irti();},
+   if(auki)suojat(A);siirrot.forEach((d,i)=>{/* häipyvä katto läpikuultavana; puolivälin jälkeen se ei enää kirjoita syvyyttä, jotta ääriviivat ja varjot häviävät */const haipyy=i>ylin&&katto<1;if(haipyy){if(katto<=0)return;gl.enable(gl.BLEND);gl.depthMask(katto>=.5);gl.uniform1f(A.u('nakyy'),katto);}gl.uniform3f(A.u('siirto'),d[0],d[1],0);gl.uniform3f(A.u('silma'),silma[0]-d[0],silma[1]-d[1],silma[2]);piirra(v['k'+i]);if(haipyy){gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1f(A.u('nakyy'),1);}});
+   if(avaruus&&!ctx.muokataan()){if(!dv)dv=puskuri(drooniverkko());DA=ctx.drooniAika();gl.uniform3fv(A.u('lamppuV'),new Float32Array(12));DROONIT.forEach((q,i)=>{const e=drooniLiike(i,DA),s=q.map((v,j)=>v+e.d[j]);gl.uniform4f(A.u('dr'),e.roll,e.pitch,0,1);gl.uniform3f(A.u('siirto'),...s);gl.uniform3f(A.u('silma'),silma[0]-s[0],silma[1]-s[1],silma[2]-s[2]);piirra(dv);});gl.uniform4f(A.u('dr'),0,0,0,0);}
+   if(satu)TY.irti();},
   /* o = {koko 0–1, aika, siirto, ruutu, taivuta}. Keskituuli kallistaa nippua tuulen suuntaan */
   pallot(s,L,mat,silma,o){if(!nippu||avaruus)return;const S1=p=>{const q=o.taivuta(p);return[q[0]+o.siirto[0],q[1]+o.siirto[1],q[2]];},a=(s.suunta-U.suunta+180)*Math.PI/180,k=Math.min(13,s.tuuli),t=o.aika,e=3.4*k+(7+2.2*k)*Math.sin(t*.53),f=(5+1.1*k)*Math.sin(t*.37+1.3),d=[-Math.sin(a),Math.cos(a)];nippu.piirra({mat,silma,L,koko:o.koko,aika:t,val:satu?1.85:1.45,ruutu:o.ruutu,kiinni:S1(NIPPU.kiinni),keski:S1(NIPPU.keski),heitto:[d[0]*e-d[1]*f,0,d[1]*e+d[0]*f]});},
   /* voima 0–1; px = kuvapisteen koko etäisyysyksikköä kohti */
   kupu(mat,silma,px,voima,aika){if(!avaruus||voima<=0)return;if(!KU){LI=ohjelma(LVS,LFS,['a','b','k']);{const d=[];for(const q of KUPU.suihkut)for(const[x,y]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]])d.push(...q.p,q.r,...q.d,x,y);lb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,lb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);}KU=ohjelma(KVS,KFS,['p','k']);const d=kupuverkko();kb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,kb);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);kn=d.length/5;}
    gl.useProgram(KU.o);gl.uniformMatrix4fv(KU.u('u'),false,mat);gl.uniform3f(KU.u('silma'),...silma);gl.uniform3f(KU.u('o'),KUPU.x,KUPU.y,KUPU.z);gl.uniform3f(KU.u('s'),KUPU.a,KUPU.b,KUPU.c);gl.uniform1f(KU.u('px'),px);gl.uniform1f(KU.u('voima'),voima);
    gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);gl.bindBuffer(gl.ARRAY_BUFFER,kb);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);for(const i of[2,3])gl.disableVertexAttribArray(i);for(const e of[1,1.24]){gl.uniform1f(KU.u('iso'),e);gl.drawArrays(gl.TRIANGLES,0,kn);}
-   gl.useProgram(LI.o);gl.uniformMatrix4fv(LI.u('u'),false,mat);gl.uniform3f(LI.u('silma'),...silma);gl.uniform1f(LI.u('aika'),aika||0);gl.uniform1f(LI.u('voima'),voima);gl.enableVertexAttribArray(2);gl.bindBuffer(gl.ARRAY_BUFFER,lb);gl.vertexAttribPointer(0,4,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,36,16);gl.vertexAttribPointer(2,1,gl.FLOAT,false,36,32);gl.drawArrays(gl.TRIANGLES,0,KUPU.suihkut.length*6);gl.enableVertexAttribArray(3);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);gl.depthMask(true);},
+   gl.useProgram(LI.o);gl.uniformMatrix4fv(LI.u('u'),false,mat);gl.uniform3f(LI.u('silma'),...silma);gl.uniform1f(LI.u('aika'),aika||0);gl.uniform1f(LI.u('voima'),voima);gl.enableVertexAttribArray(2);gl.bindBuffer(gl.ARRAY_BUFFER,lb);gl.vertexAttribPointer(0,4,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,36,16);gl.vertexAttribPointer(2,1,gl.FLOAT,false,36,32);gl.uniform1f(LI.u('lampo'),0);gl.drawArrays(gl.TRIANGLES,0,KUPU.suihkut.length*6);
+   /* droonien liekit seuraavat niiden liikettä */
+   {const d=[];DROONIT.forEach((q,i)=>{const e=drooniLiike(i,DA),c=Math.cos(e.roll),s=Math.sin(e.roll);for(const[x,y,z,R]of DSUIHKUT){const X=x*DK,Y=y*DK,Z=(z-1110)*DK;for(const[a,b]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]])d.push(q[0]+e.d[0]+X*c-Y*s,q[1]+e.d[1]+X*s+Y*c-Z*e.pitch,q[2]+e.d[2]+Z,R*DK,0,-e.pitch*R*3,R*3.1,a,b);}});if(!LD)LD=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,LD);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,4,gl.FLOAT,false,36,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,36,16);gl.vertexAttribPointer(2,1,gl.FLOAT,false,36,32);gl.uniform1f(LI.u('lampo'),1);gl.drawArrays(gl.TRIANGLES,0,d.length/9);}
+   gl.enableVertexAttribArray(3);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);gl.depthMask(true);},
   pilvet(s,L,mat,silma,yaw,pitch){if(avaruus)return;const sp=Math.sin(pitch),cp=Math.cos(pitch),sy=Math.sin(yaw),cy=Math.cos(yaw);gl.useProgram(PI.o);gl.uniformMatrix4fv(PI.u('u'),false,mat);gl.uniform3f(PI.u('silma'),...silma);gl.uniform3f(PI.u('oik'),cy,0,-sy);gl.uniform3f(PI.u('ylo'),-sy*sp,cp,-cy*sp);
    gl.uniform1f(PI.u('aika'),(s.ms/1e3%86400)*(1.2+s.tuuli*.5));const yo=k=>L.ala.map((v,i)=>v*k+[.012,.014,.02][i]);gl.uniform3f(PI.u('vari'),...sek(yo(1.9),L.pilviV.map((v,i)=>Math.min(1,v*(s.pilvi>.8?1.04:1.34)+.015*i)),L.paiva));gl.uniform3f(PI.u('varjoV'),...sek(yo(1.25),L.pilviV.map((v,i)=>v*.74+L.yla[i]*.26),L.paiva));gl.uniform1f(PI.u('peitto'),.62+.26*s.pilvi);let n=PN;
    if(satu){/* kirkkaammat, lämpimämmät pilvet */gl.uniform3f(PI.u('vari'),...sek(yo(1.9),L.pilviV.map((v,i)=>Math.min(1.05,v*(s.pilvi>.8?1.1:1.62)+[.06,.03,0][i])),L.paiva));gl.uniform3f(PI.u('varjoV'),...sek(yo(1.25),L.pilviV.map((v,i)=>v*.86+L.yla[i]*.30),L.paiva));}
@@ -7590,7 +7644,7 @@ function luo(gl,TY){const X=(n,s)=>TY?TY.varjostin(n,s):s,satu=!!(TY&&TY.t),avar
    for(const i of[2,3])gl.enableVertexAttribArray(i);gl.disable(gl.BLEND);gl.depthMask(true);return true;}
  };
 }
-return{PALLOT,NIPPU,U,Y,Z0,Z1,SAUMA,TA,ET,huippu,aukot,luo,saa,havainnot,lumipeite,kuvaus,valaistus,aurinko,zPiha,maaY,kork,pesat,mallit:Object.keys(MALLIT)};
+return{PALLOT,NIPPU,U,Y,Z0,Z1,SAUMA,TA,ET,huippu,aukot,luo,saa,havainnot,lumipeite,kuvaus,valaistus,aurinko,zPiha,maaY,kork,pesat,droonipesat,drooniLiike,mallit:Object.keys(MALLIT)};
 };
 /* Koti 3D: sama pohja ja sijoittelu kolmiulotteisena. Muokkaus 3D:ssä on tiedostossa koti_muokkaus.js.
    Oma pieni WebGL-piirto ilman kirjastoja. Seinät, ovet, ikkunat ja portaat luetaan suoraan pohjan SVG-viivoista
@@ -8382,7 +8436,7 @@ const pihaPaikka=d=>{const z=ULK.zPiha(d.y);return[d.x,ULK.maaY(d.x,z)+laiteY2(d
 /* takapihan ovi 1. kerroksesta: ulkopinta piirretään koti_ulko.js:ssä, koska sisäpuolen valaistus ei kuulu ulos */
 const onTaka=d=>d.h&&d.kx!==undefined&&d.b<=0||!d.h&&d.kx!==undefined&&Math.min(d.a0,d.sz)<=0&&d.a1<=0;
 const takaoviNyt=()=>{const o=pohja(1),n=o.ovet.findIndex(onTaka);if(n<0)return null;const d=o.ovet[n];return{x0:Math.min(d.sx,d.kx),x1:Math.max(d.sx,d.kx),y:o.lattiaY((d.sx+d.kx)/2,30),kiinni:!!st.tilat['o:1:'+n]};};
-const teeUlko=()=>window.puluKotiUlko?window.puluKotiUlko({P,W,H,takaovi:takaoviNyt,pulu:()=>{const t=puluNyt();puluKohta=t?t.p:null;if(t){t.harjat=puluHarjat;t.pesu=ele1&&ele1.laji==='pesu'?pesuVari||[.1,.45,.6]:null;}return t;},ulkoovi:()=>{const n=pohja(1).ovet.findIndex(d=>d.h&&d.kx===undefined&&d.b>H/2);return n>=0&&st.tilat['o:1:'+n]?pohja(1).ovet[n].b-5:0;},/* 0 = kiinni, muuten avoimen oven tyven z */hex,kerroin,Rakentaja,pohja,yleinen,pihaKal:()=>st.nayta.kalusteet?kalNyt().filter(k=>k.krs===PIHA()):[],liikkuvat:()=>muokataan()?muokkain.pihaLiikkuvat():null,
+const teeUlko=()=>window.puluKotiUlko?window.puluKotiUlko({P,W,H,muokataan:()=>muokataan(),drooniAika:()=>dKello,takaovi:takaoviNyt,pulu:()=>{const t=puluNyt();puluKohta=t?t.p:null;if(t){t.harjat=puluHarjat;t.pesu=ele1&&ele1.laji==='pesu'?pesuVari||[.1,.45,.6]:null;}return t;},ulkoovi:()=>{const n=pohja(1).ovet.findIndex(d=>d.h&&d.kx===undefined&&d.b>H/2);return n>=0&&st.tilat['o:1:'+n]?pohja(1).ovet[n].b-5:0;},/* 0 = kiinni, muuten avoimen oven tyven z */hex,kerroin,Rakentaja,pohja,yleinen,pihaKal:()=>st.nayta.kalusteet?kalNyt().filter(k=>k.krs===PIHA()):[],liikkuvat:()=>muokataan()?muokkain.pihaLiikkuvat():null,
  pihaValot:()=>st.devs.filter(d=>d.krs===PIHA()&&d.tyyppi==='valo').map(d=>{const[vari,voima]=koti.valo(d);return{p:pihaPaikka(d),on:!!koti.paalla(d),vari,voima};})}):null,TAYSI=()=>st.ulko||st.taydet&&!st.talo,/* koko talossa takaseinät saavat olla täysikorkeita, kun ne eivät osu ylempään kerrokseen */takaseinat=()=>st.talo&&(st.porras>=.98||askel()>=KORK(1)+18);let ULK=teeUlko(),ulkoGl=null,saaNyt=null,ulkoAjastin=0,sadeAjastin=0;
 function sumenna(a,n){const b=new Float32Array(a.length);for(const[dx,dz]of[[1,GW],[GW,1]]){const s=dx===1?a:b.slice();for(let z=0;z<GH;z++)for(let x=0;x<GW;x++){const j=dx===1?x:z,m=dx===1?GW:GH,i=z*GW+x;let t=0;for(let k=-n;k<=n;k++)t+=s[i+(Math.max(0,Math.min(m-1,j+k))-j)*dx];b[i]=t/(2*n+1);}}return b;}
 
@@ -8609,8 +8663,10 @@ function sijoitaKupla(w,h){if(kupla.hidden)return;const p=puluKohta&&st.ulko&&!m
 /* laitteiden muutokset: valo, telkkari, pistorasia tai kone päälle tai pois, painettiinpa Pulusta tai katkaisijasta */
 let laiteTilat=null;const laitePaikka3=d=>{if(d.krs===PIHA())return pihaPaikka(d);const s=siirto(d.krs);return[d.x+s[0],s[1]+laiteY(d,pohja(d.krs).huippu(d.y)),d.y];};
 function tarkkaileLaitteita(){const uusi=new Map(st.devs.map(d=>[d.id,!!koti.paalla(d)])),v=laiteTilat;laiteTilat=uusi;if(!v||!st.ulko||muokataan())return;const m=st.devs.filter(d=>v.has(d.id)&&v.get(d.id)!==uusi.get(d.id));if(!m.length)return;const p=m.map(laitePaikka3),k=[0,1,2].map(j=>p.reduce((s,x)=>s+x[j],0)/p.length);puluEle(m.some(d=>uusi.get(d.id))?'ilahdu':'nyokkaa',m.length>3?k:p[0]);if(m.length===1)puhu(m[0].nimi+(uusi.get(m[0].id)?' päälle.':' pois.'),3500);}
+/* avaruusteeman droonit: kello käy vain, kun kuva elää, joten ne eivät hyppää tauon jälkeen */
+let dKello=0,dEdell=0;const avaruudessa=()=>!!TY&&TY.t===1,droonitElaa=()=>avaruudessa()&&!!ULK&&st.ulko&&!muokataan()&&!rauhallinen()&&tyyliTaso<2&&(!window.__kotiSaa||!!window.__kotiPallot);
 function puluNyt(){
- if(!TYYLIT)return null;const E=ULK.pesat,s=Math.sin(kam.yaw),c=Math.cos(kam.yaw),nyt=performance.now(),paikka=i=>[E[i][0],E[i][1]+6,E[i][2]],suunta=i=>[-2.35,-.79,.79,2.35][i];
+ if(!TYYLIT)return null;const av=avaruudessa(),E=av?ULK.droonipesat:ULK.pesat,s=Math.sin(kam.yaw),c=Math.cos(kam.yaw),nyt=performance.now(),paikka=i=>{const d=av?ULK.drooniLiike(i,dKello).d:[0,0,0];return[E[i][0]+d[0],E[i][1]+6+d[1],E[i][2]+d[2]];},suunta=i=>[-2.35,-.79,.79,2.35][i];
  /* puoli vaihtuu vasta selvästi keskikohdan ohi, ettei Pulu lennä edestakaisin */
  let ita=pesa>1,etu=pesa===1||pesa===2;if(pesa<0||Math.abs(s)>.2)ita=s>0;if(pesa<0||Math.abs(c)>.2)etu=c>0;const uusi=ita?(etu?2:3):etu?1:0;
  if(pesa<0||rauhallinen()){pesa=uusi;lento=null;}
@@ -8662,7 +8718,7 @@ function palauta(){keskita();const m=muistettu();if(!m)return;[kam.yaw,kam.pitch
 /* ilmapallonippu: näkyy, kun se on valittu eikä muokata. Väistyy, kun katto häipyy tai kun nippu jäisi kameran ja talon väliin */
 const LEPO=90000;let nippuEsilla=null,nippuAika=0,nippuEd=0,nippuAjastin=0,kosketus=performance.now();
 const nippuOn=()=>!!(ULK&&ULK.PALLOT&&st.ulko&&st.nayta.pallot!==false&&!muokataan()),nippuVoi=()=>nippuOn()&&kattoNakyy()>.02&&!rauhallinen()&&tyyliTaso<2&&(!window.__kotiSaa||window.__kotiPallot),
- heiluu=()=>nippuVoi()&&performance.now()-kosketus<LEPO;
+ heiluu=()=>(nippuVoi()||droonitElaa())&&performance.now()-kosketus<LEPO;
 function nippuNyt(t){const n=liuku(SISALLA().length);if(!nippuOn())return{koko:0,aika:0,siirto:[0,0],p:[0,0,0],r:[1,1]};
  /* oma kello: 90 s koskematta nippu rauhoittuu pysähdyksiin, jotta puhelin saa levätä */const d=Math.min(.1,Math.max(0,t-nippuEd)),j=LEPO-(performance.now()-kosketus);nippuEd=t;if(nippuVoi())nippuAika+=d*rajaa(j/6000,0,1);
  const K=ULK.NIPPU.keski,P0=ULK.PALLOT,c=[K[0]+n[0],K[1]+n[1],K[2]],e=silmanPaikka(),v=[kam.x,kam.y,kam.z].map((x,i)=>x-e[i]),l=Math.hypot(...v)||1,w=c.map((x,i)=>x-e[i]),q=rajaa(w.reduce((a,x,i)=>a+x*v[i],0)/l,0,l),et=Math.hypot(...w.map((x,i)=>x-v[i]/l*q));
@@ -8702,7 +8758,7 @@ function kuva(){
 }
 const silmanPaikka=()=>{const D=etaisyys(),cp=Math.cos(kam.pitch);return[kam.x+Math.sin(kam.yaw)*cp*D,kam.y+Math.sin(kam.pitch)*D,kam.z+Math.cos(kam.yaw)*cp*D];};
 function piirraKuva(){
- tvAika=performance.now()/1000;
+ tvAika=performance.now()/1000;if(droonitElaa())dKello+=Math.min(.1,tvAika-dEdell);dEdell=tvAika;
  const dpr=Math.min(3,window.devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
  const ker=kerrokset().map(i=>[i,paivitaKerros(i)]);/* ennen piirtoa: vaihtaa puskureita */
  if(TY)TY.alku(w,h,dpr,laatu(!!(st.ulko&&satoi)));else gl.viewport(0,0,w,h);gl.clearColor(.098,.106,.118,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
