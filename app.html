@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi"><head><meta name="pulu-versio" content="170"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fi"><head><meta name="pulu-versio" content="171"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulu Assistant</title>
 <script>/* Teema tältä laitteelta ennen piirtoa (asetus: Asetukset → Ulkoasu). */(()=>{let t="oliivi";try{const v=localStorage.getItem("pw:pulu-theme-v1");if(v==="oliivi"||v==="vaahtokarkki"||v==="ruusuinen"||v==="punainen"||v==="minttu"||v==="perus")t=v;}catch(_){}document.documentElement.dataset.teema=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="vaahtokarkki"?"#f7e9e4":t==="ruusuinen"?"#fde6f0":t==="punainen"?"#240000":t==="minttu"?"#1b1c1e":t==="perus"?"#202224":"#18191b";if(t==="vaahtokarkki"||t==="ruusuinen")document.documentElement.style.colorScheme="light";})();</script>
 <meta name="theme-color" content="#18191b">
@@ -1089,6 +1089,17 @@ function markdown(node, text) {
  inline(p,heading?heading[2]:line); node.append(p);
  }
 }
+/* Kotikoneen dokumenttivastaus: rivit "• p.k.vvvv lähettäjä: otsikko" linkeiksi (dokumentit.py _rivi). Tunniste haetaan vasta napautuksesta,
+   joten linkit toimivat myös vanhoissa ja synkatuissa keskusteluissa eikä viestiin tallenneta mitään ylimääräistä. */
+function puluDocLinks(box,text){
+ if(!/\[[^\]]*Paikallinen tekoäly \(dokumentit/.test(text))return;
+ const rows=text.split('\n').filter(x=>x.startsWith('• '));
+ [...box.querySelectorAll('p')].filter(p=>p.textContent.startsWith('• ')).forEach((p,i)=>{
+  const m=/^• (\d{1,2})\.(\d{1,2})\.(\d{4})(?: [^:]*)?: (.+)$/.exec(rows[i]||'');if(!m)return;
+  const row=rows[i].slice(2),b=button(row,()=>window.puluDocFromChat&&window.puluDocFromChat(row,m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')));
+  b.className='doc-link';p.replaceChildren(b);
+ });
+}
 function persist() {
  try { PuluStore.setItem(localKey,JSON.stringify(slots)); return true; }
  catch (_) { return false; }
@@ -1170,6 +1181,7 @@ function renderChat() {
  })); box.append(foot);
  markdown(box,m.content);
  {const ask=typeof puluShopAskRow==='function'?puluShopAskRow(m):null;if(ask)box.append(ask);}
+ if(m.role!=='user')puluDocLinks(box,m.content);
  feed.append(box);
  }
  /* Lähetetty viesti ja "Pulu miettii…" näkyvät heti; vastaus korvaa kuplan, kun se saapuu. */
@@ -5843,6 +5855,7 @@ html[data-teema=ruusuinen] ::-webkit-scrollbar-thumb{background:#f0bcd2;border-r
 html[data-teema=ruusuinen] ::-webkit-scrollbar-track{background:transparent}
 html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,system-ui,sans-serif}html[data-teema=ruusuinen] h1,html[data-teema=ruusuinen] h2{letter-spacing:-.01em}
 /* Ruusuinen: vihreät jäänteet roosaksi */html[data-teema=ruusuinen] body #cal-grid>button.cal-marked.cal-family[aria-pressed=true],html[data-teema=ruusuinen] #cal-grid>button.cal-marked.cal-family[aria-pressed=true]{background:linear-gradient(180deg,#ffc9e2,#f7b3d1);color:#5a0016}html[data-teema=ruusuinen] #shop-only[aria-pressed=true]{background:linear-gradient(180deg,#e07a9e,#c95c86);border-color:#b94e78;color:#fff;box-shadow:0 4px 10px rgba(190,90,130,.3)}html[data-teema=ruusuinen] body #chat-mic[aria-pressed=true],html[data-teema=ruusuinen] body form#composer #chat-mic[aria-pressed=true]{animation-name:pulu-mic-ruusu-on!important;background:#ffc9e2;color:#5a0016;border-color:#ea8eab!important}@keyframes pulu-mic-ruusu-on{0%,100%{background:#ffc9e2;color:#5a0016;box-shadow:0 0 0 0 rgba(234,142,171,.75)}50%{background:#ea8eab;color:#fff;box-shadow:0 0 0 10px rgba(234,142,171,0)}}html[data-teema=ruusuinen] #chat-mic.transcribing,html[data-teema=ruusuinen] body form#composer #chat-tidy.busy{border-color:#ea8eab;animation-name:pulu-mic-ruusu}html[data-teema=ruusuinen] body form#composer #mic-overlay{background:rgba(254,241,247,.9);color:#5a0016}</style><style>#doc-search input{flex:1;min-width:0}#doc-search select{max-width:42%}#doc-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.bubble button.doc-link{display:block;width:100%;min-height:44px;margin:2px 0;padding:9px 12px;text-align:left;font:inherit;font-weight:600;line-height:1.35;white-space:normal;overflow-wrap:anywhere;color:var(--text);text-decoration:underline;text-underline-offset:3px}
 #doc-list li button.doc-item{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2,var(--panel));color:var(--text);min-height:44px}
 .doc-item strong{display:block;font-size:16px;overflow-wrap:anywhere}.doc-item small{display:block;color:var(--muted);margin-top:2px}.doc-item .doc-ote{display:block;margin-top:4px;font-size:14px;overflow-wrap:anywhere}.doc-item mark{background:color-mix(in srgb,var(--green,#50d49a) 35%,transparent);color:inherit;border-radius:3px}
 #doc-detail .doc-meta{color:var(--muted);margin:4px 0 10px}#doc-detail .doc-pages{display:grid;gap:10px;margin:10px 0}#doc-detail .doc-pages img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
@@ -5915,11 +5928,11 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
    if(d.ote){const o=el('span');o.className='doc-ote';o.append(mark(d.ote,words));b.append(o);}
    b.onclick=()=>openDoc(d.id);li.append(b);ul.append(li);}
  }
- async function openDoc(id){
+ async function openDoc(id,fromChat){
   docOpenId=id;const box=$('doc-detail');st('Avataan…');
   let d;try{d=(await puluLocalAiPost('/v1/dokumentti',{id},20000)).dokumentti;}catch(e){st(String(e.message||e));return;}
   st('');$('doc-browse').hidden=true;box.hidden=false;box.replaceChildren();
-  const back=button('← Takaisin',closeDoc);const edit=button('Muokkaa tietoja',()=>editDoc(d));
+  const back=button(fromChat?'← Keskusteluun':'← Takaisin',()=>{closeDoc();if(fromChat)openTab(tabs.findIndex(t=>t[1]==='chat'));});const edit=button('Muokkaa tietoja',()=>editDoc(d));
   const copy=button('Kopioi teksti',async()=>{try{await navigator.clipboard.writeText(d.teksti);copy.textContent='Kopioitu';}catch(_){copy.textContent='Kopiointi ei onnistunut';}});
   let ready=null; // ladattu tiedosto (File) tämän avauksen ajan: Jaa ja Lataa käyttävät samaa
   async function getFile(){
@@ -6012,6 +6025,17 @@ html[data-teema=ruusuinen] html[data-teema=ruusuinen] body{font-family:Inter,sys
    catch(e){st(String(e.message||e));}});
   s.append(u);
  }
+ /* Linkki keskustelusta: sama päiväys ja rivi haetaan arkistosta; jos otsikkoa on muutettu, näytetään haku. */
+ window.puluDocFromChat=async(row,pv)=>{
+  closeDoc();openTab(tabs.findIndex(t=>t[1]==='documents'));st('Avataan…');
+  const c=puluLocalAiCfg();if(!c.url||!c.token)return;
+  const rivi=d=>fmtPv(d.pv)+(d.lahettaja?' '+d.lahettaja:'')+': '+d.otsikko;
+  try{
+   const r=await puluLocalAiPost('/v1/dokumentit',{haku:'',vuosi:pv.slice(0,4),raja:500},20000),d=(r.dokumentit||[]).find(x=>rivi(x)===row);
+   if(d)return openDoc(d.id,true);
+   $('doc-query').value=row.slice(row.indexOf(': ')+2);await load(false);st('Dokumenttia ei löytynyt samalla nimellä: otsikkoa on ehkä muutettu tai dokumentti on poistettu.');
+  }catch(e){st(String(e.message||e));}
+ };
  function closeDoc(){docOpenId=null;const box=$('doc-detail');box.querySelectorAll('img,a').forEach(x=>{if(x.src?.startsWith('blob:'))URL.revokeObjectURL(x.src);if(x.href?.startsWith('blob:'))URL.revokeObjectURL(x.href);});box.replaceChildren();box.hidden=true;$('doc-browse').hidden=false;}
  function ask(build){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='pulu-ask pulu-doc';const f=document.createElement('form');
   let done=false;const finish=v=>{if(done)return;done=true;try{d.close();}catch(_){}d.remove();resolve(v);};build(f,finish);

@@ -1,6 +1,6 @@
 // Pulun kuoren service worker: välimuistissa vain kuoren omat tiedostot (myös nopean tilan sivu app.html).
 // Pulun tiedot (script.google.com) haetaan aina verkosta, niitä ei tallenneta tähän.
-const CACHE = 'pulu-kuori-v171';
+const CACHE = 'pulu-kuori-v172';
 const SIVU = 'pulu-sivu';       // app.html: kuori tarkistaa version (versio.json) ja vaihtaa tänne uuden, kun se on ladattu kokonaan
 const SHARED = 'pulu-jaetut';  // jaetut tiedostot odottamassa Pulua (poistetaan, kun Pulu on saanut ne)
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
